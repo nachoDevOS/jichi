@@ -90,7 +90,8 @@ class GuiaTest extends TestCase
             $this->api('get', '/autorizaciones/'.urlencode($tipeado))
                 ->assertOk()
                 ->assertJsonPath('autorizacion.numero', $this->autJuan->numeroLegible())
-                ->assertJsonPath('autorizacion.pescador', 'Juan Carlos P. R.')
+                // 01/12/2026: el nombre completo, ya no «Juan Carlos P. R.».
+                ->assertJsonPath('autorizacion.pescador', 'Juan Carlos Pérez Rivero')
                 ->assertJsonPath('autorizacion.kilos_disponibles', 1000)
                 ->assertJsonPath('autorizacion.vendible', true)
                 ->assertJsonMissingPath('autorizacion.id');

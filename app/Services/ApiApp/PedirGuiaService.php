@@ -75,8 +75,12 @@ class PedirGuiaService
 
     /**
      * La autorización del pescador que le vendió, por su código. Solo lo que hace
-     * falta para elegirla: nombre abreviado, número y kilos libres, y si tiene foto
+     * falta para elegirla: nombre completo, número y kilos libres, y si tiene foto
      * (27/11/2026: la app la pide aparte, ver fotoDelPescador). Null si no existe.
+     *
+     * 01/12/2026 (decisión del responsable): el nombre va completo, como en el papel
+     * de la guía, no abreviado («Juan Carlos P. R.»): el comercializador ya ve la
+     * foto y tiene el papel del pescador en la mano.
      *
      * @return array{numero: string, pescador: string, kilos_disponibles: float, vence: string|null, vendible: bool, motivo: string|null, tiene_foto: bool}|null
      */
@@ -92,7 +96,7 @@ class PedirGuiaService
 
         return [
             'numero' => $a->numeroLegible(),
-            'pescador' => $a->beneficiario === null ? '' : self::nombreAbreviado($a->beneficiario),
+            'pescador' => $a->beneficiario?->nombre_completo ?? '',
             'kilos_disponibles' => (float) $a->kilos_disponibles,
             'vence' => $a->fecha_vencimiento?->toDateString(),
             'vendible' => $motivo === null,
@@ -154,21 +158,6 @@ class PedirGuiaService
             $datos['detalles'],
             $origen,
         );
-    }
-
-    /**
-     * «Juan Carlos Pérez Rivero» → «Juan Carlos P. R.»: lo justo para reconocer a quién
-     * le compró, sin entregar el nombre completo a quien tenga un código.
-     */
-    public static function nombreAbreviado(Beneficiario $b): string
-    {
-        $inicial = fn (?string $apellido): ?string => blank($apellido) ? null : mb_strtoupper(mb_substr(trim($apellido), 0, 1)).'.';
-
-        return implode(' ', array_filter([
-            trim($b->primerNombre.' '.$b->segundoNombre),
-            $inicial($b->apellidoPaterno),
-            $inicial($b->apellidoMaterno),
-        ]));
     }
 
     /** Su carnet de comercializador vigente; si no tiene, el último (para decir por qué no sirve). */

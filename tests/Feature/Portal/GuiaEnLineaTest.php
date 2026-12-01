@@ -93,15 +93,6 @@ class GuiaEnLineaTest extends TestCase
             ->assertSessionHasErrors(['guia' => PedirGuiaService::SIN_AUTORIZACION]);
     }
 
-    public function test_el_nombre_del_pescador_va_abreviado(): void
-    {
-        $b = Beneficiario::create([
-            'ci' => '1', 'primerNombre' => 'Pedro', 'apellidoPaterno' => 'Nuñez', 'apellidoMaterno' => 'Cuéllar', 'fechaNacimiento' => '1980-01-01',
-        ]);
-
-        $this->assertSame('Pedro N. C.', PedirGuiaService::nombreAbreviado($b));
-    }
-
     public function test_el_panel_sigue_ofreciendo_los_productos_de_la_guia(): void
     {
         Permission::findOrCreate('guias.crear', 'web');

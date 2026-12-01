@@ -125,7 +125,7 @@ export interface PedidoGuia {
 /** El pescador que le vendió, buscado por el código de su autorización. */
 export interface AutorizacionVendedor {
     numero: string;
-    /** Abreviado: «Juan Carlos P. R.». */
+    /** Nombre completo (01/12/2026; antes abreviado, «Juan Carlos P. R.»). */
     pescador: string;
     kilos_disponibles: number;
     vence: string | null;
