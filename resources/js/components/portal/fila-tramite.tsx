@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { AlertTriangle, Check, CheckCircle2, ExternalLink, Eye, Hourglass, QrCode, Search, XCircle } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, ExternalLink, Eye, FileWarning, Hourglass, QrCode, Search, XCircle } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { detalleDocumento, ICONO_DOCUMENTO } from '@/components/portal/documento';
 import { ConMontoResaltado, EstadoChip } from '@/components/portal/piezas';
@@ -22,6 +22,13 @@ const ESTADO_PAGO: Record<NonNullable<PapelPortal['pago']>, { texto: string; cla
     caida: { texto: 'Hace falta un nuevo código de pago', clase: 'bg-rose-50 text-rose-900 ring-rose-200', icono: <AlertTriangle className="size-5" /> },
 };
 
+/** SIREB rechazó su depósito antes de aprobarlo (`pago_rechazado`): manda sobre lo de arriba, salvo el cobro caído. */
+const DEPOSITO_OBSERVADO = {
+    texto: 'Recaudaciones observó su depósito',
+    clase: 'bg-amber-50 text-amber-950 ring-2 ring-amber-400',
+    icono: <FileWarning className="size-5" />,
+};
+
 /**
  * Un trámite abierto, compacto: qué es, la línea de pasos del circuito, qué le
  * falta y el código con el que se paga en SIREB.
@@ -29,6 +36,8 @@ const ESTADO_PAGO: Record<NonNullable<PapelPortal['pago']>, { texto: string; cla
 export function FilaTramite({ tramite }: { tramite: PapelPortal }) {
     const { icono: Icono, tono } = ICONO_DOCUMENTO[tramite.clase];
     const actual = tramite.etapa ? PASO_ACTUAL[tramite.etapa] : 0;
+    const estadoPago =
+        tramite.pago_rechazado && tramite.pago !== 'caida' ? DEPOSITO_OBSERVADO : tramite.pago ? ESTADO_PAGO[tramite.pago] : null;
     const [viendo, setViendo] = useState(false);
     const [pagando, setPagando] = useState(false);
     const [anulando, setAnulando] = useState(false);
@@ -107,11 +116,11 @@ export function FilaTramite({ tramite }: { tramite: PapelPortal }) {
             </ol>
 
             {/* En qué está el pago: lo primero que busca quien ya pagó. */}
-            {tramite.pago && (
-                <div className={cn('mt-3 rounded-xl px-3 py-2.5 ring-1', ESTADO_PAGO[tramite.pago].clase)}>
+            {estadoPago && (
+                <div className={cn('mt-3 rounded-xl px-3 py-2.5 ring-1', estadoPago.clase)}>
                     <p className="flex items-center gap-2 font-bold">
-                        {ESTADO_PAGO[tramite.pago].icono}
-                        {ESTADO_PAGO[tramite.pago].texto}
+                        {estadoPago.icono}
+                        {estadoPago.texto}
                     </p>
                     {tramite.siguiente_paso && (
                         <p className="mt-1 text-sm leading-relaxed">

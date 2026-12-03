@@ -152,6 +152,12 @@ SIREB lo vuelve a dar por pagado queda «regularizado». No hay recibo nuevo, y 
 app no lo muestran. Lo detectan el webhook y `jichi:revisar-pagos-observados` (06:00). Ver
 [modulos/SIREB.md](modulos/SIREB.md#pago-observado-por-tesorería-02122026).
 
+**Depósito observado** (03/12/2026): si SIREB rechaza un depósito ANTES de aprobarlo
+(`pago_rechazado`), el trámite **sigue pendiente**. Como la consulta ya no ve ese pago, Jichi
+guarda el aviso del webhook (`sireb_envio.rechazo`), lo avisa en vivo al panel y al portal, y el
+portal y la app explican que Recaudaciones lo revisa de nuevo en vez de ofrecer pagar otra vez.
+Ver [modulos/SIREB.md](modulos/SIREB.md#depósito-observado-el-pago_rechazado-03122026).
+
 **Aviso de aprobación en vivo** (03/12/2026): cuando `ConfirmarPagoService` aprueba y emite el
 recibo, el evento `TramiteAprobado` sale por **Reverb** (WebSockets) al canal privado `panel`, y
 todos los funcionarios con el panel abierto ven una tarjeta verde con «Ver», y **la pantalla

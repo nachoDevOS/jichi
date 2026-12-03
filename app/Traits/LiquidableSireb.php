@@ -156,6 +156,27 @@ trait LiquidableSireb
         return $observacion !== null && ($observacion['regularizado_el'] ?? null) === null;
     }
 
+    /**
+     * SIREB rechazó el depósito ANTES de aprobarlo (webhook `pago_rechazado`, 03/12/2026). Vale
+     * mientras siga abierto, el cobro no se haya caído y no se haya cargado OTRA boleta.
+     *
+     * @return array{desde: string, pago_id: string|null, numero_boleta: string|null, entidad_bancaria: string|null}|null
+     */
+    public function depositoObservado(): ?array
+    {
+        $rechazo = $this->sireb_envio['rechazo'] ?? null;
+
+        if ($rechazo === null || ! $this->estado->estaAbierto() || $this->liquidacionCaida() !== null) {
+            return null;
+        }
+
+        $rechazado = $rechazo['pago_id'] ?? null;
+        $actual = $this->sireb_envio['pago']['id'] ?? null;
+
+        // Sin el id no se puede comparar: el aviso queda hasta que se apruebe o se caiga el cobro.
+        return $rechazado !== null && $actual !== null && $actual !== $rechazado ? null : $rechazo;
+    }
+
     /** Los que tienen hoy el pago observado (sin regularizar). Mismo JSON en PostgreSQL y SQLite. */
     public function scopeConPagoObservado(Builder $consulta): Builder
     {
@@ -186,6 +207,8 @@ trait LiquidableSireb
             'puede_renovar' => $this->puedeRenovarLiquidacion(),
             // Solo un aviso del panel: no cambia el estado ni ofrece botones (02/12/2026).
             'observacion' => $this->observacionPago(),
+            // SIREB rechazó el depósito antes de aprobarlo: sigue pendiente (03/12/2026).
+            'deposito_observado' => $this->depositoObservado(),
             // Las cerradas: la vigente ya está arriba, con su código.
             'historial' => array_values(array_filter(
                 $this->sireb_historial ?? [],

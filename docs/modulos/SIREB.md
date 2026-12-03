@@ -448,6 +448,18 @@ consulta no llega a SIREB.
 | `TarjetaRecaudaciones` (React) | La tarjeta de las cuatro fichas: estado, código de pago, recibo y «Verificar pago» |
 | Flash `aviso` | El toast amarillo: se hizo, pero falta algo |
 
+### Los dos «rechazos» de un pago: no confundirlos (03/12/2026)
+
+SIREB tiene **dos eventos** para un pago que no cuadra, y en Jichi son casos distintos:
+
+| | `pago_rechazado` | `pago_observado` |
+|---|---|---|
+| **Cuándo** | Cargaron el pago (depósito) y SIREB lo revisa **ANTES de aprobarlo**: no cuadra | SIREB **ya** lo dio por pagado y Jichi **ya** aprobó; **después** Tesorería lo observa porque no cuadra con el banco |
+| **La liquidación en SIREB** | Sigue `pendiente` | Vuelve a `pendiente` |
+| **El trámite en Jichi** | Sigue **pendiente**: nunca se aprobó | Sigue **aprobado**: no le afecta (decisión del responsable) |
+| **Cómo se arregla** | SIREB lo corrige y lo vuelve a revisar; al aprobarlo llega `pago_confirmado` y Jichi aprueba como siempre | Tesorería lo corrige; llega otro `pago_confirmado` y Jichi lo marca «regularizado» |
+| **Qué hace Jichi hoy** | ✅ **«Depósito observado por Recaudaciones»** (03/12/2026): guarda la marca, avisa en vivo al panel (tarjeta ámbar) y al portal web (ventana al centro), y el portal y la app explican que lo revisan de nuevo (sección «Depósito observado», abajo) | ✅ El panel lo marca en la ficha y en el tablero, sin botones (sección siguiente) |
+
 ### Pago observado por Tesorería (02/12/2026)
 
 Tesorería puede **observar un pago que SIREB ya había confirmado** porque no cuadra con el
@@ -490,10 +502,51 @@ verificación pública, y **no se emite otro recibo**: lo corrige Recaudaciones,
   rojo, o verde si se regularizó), y en las alertas del tablero, con el total y enlaces a
   las fichas (`avisos.pagos_observados`).
 - **`pago_rechazado` es otra cosa:** SIREB observa un depósito *antes* de aprobarlo, con
-  el trámite todavía pendiente. Eso ya lo cubría la consulta normal: el pago deja de
-  venir y el trámite queda pendiente sin pago.
+  el trámite todavía pendiente. Ver la sección siguiente.
 
 Pruebas: `tests/Feature/Pagos/PagoObservadoTest.php` (12).
+
+### Depósito observado: el `pago_rechazado` (03/12/2026)
+
+SIREB revisa un depósito cargado y **no lo aprueba**. El trámite **sigue pendiente** —nunca
+se aprobó— y lo corrige Recaudaciones; cuando lo valida, llega `pago_confirmado` y Jichi
+aprueba como siempre.
+
+**Por qué hace falta el aviso:** después del rechazo, `GET /liquidaciones/{id}` ya **no
+muestra el pago** (su estado solo puede ser `pendiente` o `confirmado`). Sin la marca, la
+consulta siguiente diría «Falta pagar» y el portal ofrecería pagar otra vez —por QR— lo que
+SIREB todavía tiene en revisión. **El webhook es la única forma de enterarse.**
+
+- **La marca va en `sireb_envio.rechazo`** (JSON, sin migración): `desde`, `pago_id`,
+  `numero_boleta`, `entidad_bancaria`, sacados del cuerpo del aviso. La escribe
+  `DepositoObservadoService::anotar()` con `anotarEnvioSireb()`: solo si el trámite sigue
+  abierto y la liquidación del aviso es la suya.
+- **Cuándo deja de valer** (`LiquidableSireb::depositoObservado()`, sin borrar nada): se
+  aprobó, el cobro venció o se anuló (`caida`), o la consulta ya ve **otro** pago (otro
+  `pago_id`: cargaron otra boleta). Una liquidación nueva (`preparar()`) reinicia
+  `sireb_envio` y la marca se va con ella.
+- **Cómo llega:** `AvisoSirebController`, con `pago_rechazado`, lanza
+  `AnotarDepositoObservadoJob` **antes** del `VerificarPagoJob` (los dos después de
+  responder), así la consulta ya encuentra la marca.
+- **Dónde se ve:**
+  - **Panel:** tarjeta **ámbar** en vivo (Reverb, evento `DepositoObservado`, nombre
+    `deposito.observado`), con «Ver» y la misma recarga de la pantalla abierta que la
+    aprobación; y un recuadro ámbar en la tarjeta «Pago en Recaudaciones» de la ficha
+    (`sireb.deposito_observado`).
+  - **Portal web:** una **ventana sobria en el centro** —«Recaudaciones observó su
+    depósito», una boleta con una lupa y la línea de avance detenida en el pago— y la
+    recarga de Inicio, En curso, Papeles y Pagos (`DepositoObservadoPortal`). En la fila de
+    «En curso» el pago dice «Depósito observado» y en Inicio sale la tarjeta «Recaudaciones
+    observó su depósito».
+  - **Portal y app:** `ResumenPortal` suma `pago_rechazado: true`, cambia `siguiente_paso`
+    y apaga `puede_pagar_qr`. **`pago` conserva sus cuatro valores** (la app ya publicada no
+    conoce otro).
+- **No se ofrece volver a cargar la boleta** desde Jichi: lo corrige Recaudaciones, en SIREB.
+- **Sin confirmar con SIREB todavía:** que mande `pago_rechazado` de verdad (en los registros
+  locales solo se vio `pago_confirmado`) y que el cuerpo traiga `liquidacion.pago` con su `id`.
+  Sin `pago.id` la marca vale igual, solo no se invalida al cargar otra boleta.
+
+Pruebas: `tests/Feature/Pagos/DepositoObservadoTest.php` (7).
 
 ### Generar nueva liquidación (08/10/2026)
 

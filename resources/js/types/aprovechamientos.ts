@@ -95,6 +95,8 @@ export interface VentaSireb {
     puede_renovar: boolean;
     /** Tesorería observó el pago de un trámite ya aprobado. Solo un aviso, sin botones. */
     observacion: ObservacionPago | null;
+    /** SIREB rechazó el depósito ANTES de aprobarlo: sigue pendiente (03/12/2026). */
+    deposito_observado: DepositoObservado | null;
     /** Las liquidaciones ya cerradas, de la más vieja a la más nueva. */
     historial: LiquidacionHistorial[];
 }
@@ -111,6 +113,15 @@ export interface ObservacionPago {
     numero_boleta: string | null;
     entidad_bancaria: string | null;
     regularizado_el: string | null;
+}
+
+/** El depósito que SIREB rechazó antes de aprobarlo (`sireb_envio.rechazo`). */
+export interface DepositoObservado {
+    /** Instante en que SIREB lo rechazó. */
+    desde: string;
+    pago_id: string | null;
+    numero_boleta: string | null;
+    entidad_bancaria: string | null;
 }
 
 /** Lo que cobraría una nueva liquidación con la tarifa vigente. Prop `cotizacion_renovacion` de las fichas. */

@@ -198,6 +198,7 @@ Comunes a todos:
 | `codigo_pago` | string \| null | Con este código se paga en SIREB. Null si ya no cobra |
 | `puede_pagar_qr` | bool | Mostrar el botón «Pagar con QR»: liquidación sin pago cargado y con código. El QR se pide con `codigo` (parte B) |
 | `pago` | string \| null | Del trámite abierto: `sin_pago`, `revision`, `validado` o `caida` |
+| `pago_rechazado` | bool | *(03/12/2026)* SIREB observó su depósito antes de aprobarlo y lo revisa de nuevo. `pago` no cambia de valores (suele venir `sin_pago`): la app muestra `siguiente_paso` y no ofrece el QR |
 | `estado_etiqueta` | string | «Pendiente», «Aprobada», «Sin efecto»… |
 | `estado_color` | string | `sky`, `emerald`, `rose`… (la paleta de la web) |
 | `origen_tramite` | string \| null | *(26/11/2026)* Desde dónde se registró: `ventanilla`, `portal_web` o `app`. Lo pone el sistema según la puerta del pedido; lo pedido desde la app trae siempre `app` |
@@ -415,6 +416,9 @@ Lo que espera el pago: lo que pidió en la app o en la web, y lo que le registra
 - `codigo` es la llave para pedir el QR de ese trámite (parte B).
 - Con `pago: "caida"` (venció o se anuló el cobro), `siguiente_paso` le dice que vaya a ventanilla
   por un código nuevo y `puede_pagar_qr` es `false`.
+- Con `pago_rechazado: true` (03/12/2026), `siguiente_paso` dice «Recaudaciones observó su
+  depósito y lo está revisando de nuevo…» y `puede_pagar_qr` es `false`: el depósito sigue en
+  SIREB, no se paga otra vez.
 - Solo trae lo del titular del token (`EnCursoTest::test_solo_ve_lo_suyo`).
 
 ## `GET /faenas/nueva` — antes de pedir un permiso de faena

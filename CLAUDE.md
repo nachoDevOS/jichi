@@ -340,13 +340,13 @@ El procedimiento detallado está en
 ## Verificar antes de dar algo por terminado
 
 ```sh
-php artisan test        # las pruebas (289; SIREB simulado: ninguna sale a la red)
+php artisan test        # las pruebas (296; SIREB simulado: ninguna sale a la red)
 npx tsc --noEmit        # tipos de TypeScript
 ./vendor/bin/pint       # formato del PHP
 npm run build           # que el frontend compile
 ```
 
-> **Las pruebas de hoy son 289** (03/12/2026). Empezaron el 13/10/2026 con 29, solo
+> **Las pruebas de hoy son 296** (03/12/2026). Empezaron el 13/10/2026 con 29, solo
 > de la guía; el pago por QR, el webhook y el pago observado están en `tests/Feature/Pagos/`. Las
 > 92 del 12/10/2026 **nunca se commitearon y se perdieron**: la carpeta `tests/`
 > no existía. **`tests/` va en el commit, siempre.** Corren sobre SQLite en
@@ -844,6 +844,10 @@ Los tres tienen que pasar.
   servidor de Vite, así que con `composer run dev` es `true` aunque el `.env` diga
   `production`: la franja «DESARROLLO» de la barra lateral no se iba nunca. Lo que dice
   el entorno es la prop compartida `entorno` (`HandleInertiaRequests`, solo al panel).
+- **Un depósito que SIREB rechaza DESAPARECE de la consulta** (03/12/2026). El pago de
+  `GET /liquidaciones/{id}` solo puede ser `pendiente` o `confirmado`: tras un `pago_rechazado`
+  vuelve `pago: null` y Jichi diría «Falta pagar» y ofrecería el QR. Solo el webhook lo cuenta;
+  se guarda en `sireb_envio.rechazo`. Ver `DepositoObservadoService`.
 - **El webhook de SIREB se firma sobre el CUERPO CRUDO.** `$request->getContent()`,
   nunca `json_encode($request->all())`: volver a serializar cambia espacios y
   escapes y la firma deja de coincidir, en silencio. Y va en `routes/api.php`: en

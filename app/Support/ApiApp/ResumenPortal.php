@@ -39,6 +39,8 @@ class ResumenPortal
             'codigo_pago' => self::codigoPago($a),
             'puede_pagar_qr' => self::puedePagarQr($a),
             'pago' => self::estadoPago($a),
+            // SIREB rechazó su depósito antes de aprobarlo (03/12/2026): el portal y la app lo explican.
+            'pago_rechazado' => $a->depositoObservado() !== null,
             'descargar' => self::urlDescargar($a),
             'escala' => $a->escala,
             'volumen_total_kg' => (float) $a->volumen_total_kg,
@@ -77,6 +79,7 @@ class ResumenPortal
             'codigo_pago' => self::codigoPago($c),
             'puede_pagar_qr' => self::puedePagarQr($c),
             'pago' => self::estadoPago($c),
+            'pago_rechazado' => $c->depositoObservado() !== null,
             // El carnet NO se descarga desde el portal: perdido, se repone en ventanilla.
             'descargar' => null,
             'asociacion' => $c->asociacion?->nombre,
@@ -117,6 +120,7 @@ class ResumenPortal
             'codigo_pago' => self::codigoPago($f),
             'puede_pagar_qr' => self::puedePagarQr($f),
             'pago' => self::estadoPago($f),
+            'pago_rechazado' => $f->depositoObservado() !== null,
             'descargar' => self::urlDescargar($f),
             'kilos' => (float) $f->kilos_extraidos,
             'embarcacion' => $f->embarcacion,
@@ -156,6 +160,7 @@ class ResumenPortal
             'codigo_pago' => self::codigoPago($g),
             'puede_pagar_qr' => self::puedePagarQr($g),
             'pago' => self::estadoPago($g),
+            'pago_rechazado' => $g->depositoObservado() !== null,
             'descargar' => self::urlDescargar($g),
             'ruta' => $g->ruta,
             'kilos' => (float) $g->peso_total_kg,
@@ -310,16 +315,25 @@ class ResumenPortal
         return self::estadoPago($documento) === 'caida' ? null : $documento->sireb_codigo_publico;
     }
 
-    /** Ofrece el QR según la última consulta; al abrirlo se vuelve a preguntar a SIREB (`PagoQrController`). */
+    /**
+     * Ofrece el QR según la última consulta; al abrirlo se vuelve a preguntar a SIREB (`PagoQrController`).
+     * Con el depósito observado no: SIREB lo sigue teniendo y respondería `PAGO_YA_EXISTE`.
+     */
     private static function puedePagarQr(Model $documento): bool
     {
-        return self::estadoPago($documento) === 'sin_pago' && $documento->sireb_codigo_publico !== null;
+        return self::estadoPago($documento) === 'sin_pago' && $documento->sireb_codigo_publico !== null
+            && $documento->depositoObservado() === null;
     }
 
     /** Qué le falta a un trámite abierto, dicho para el titular. Null si no está abierto. */
     private static function siguientePaso(Model $documento): ?string
     {
         $monto = self::bs($documento->porPagar());
+
+        // SIREB rechazó su depósito antes de aprobarlo (03/12/2026): lo corrige Recaudaciones.
+        if ($documento->depositoObservado() !== null) {
+            return 'Recaudaciones observó su depósito y lo está revisando de nuevo. Si tiene dudas, acérquese con su boleta: cuando lo validen, queda aprobado solo.';
+        }
 
         return match (self::estadoPago($documento)) {
             null => null,

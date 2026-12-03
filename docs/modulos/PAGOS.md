@@ -102,6 +102,7 @@ aprobó y emitió el recibo 000015 en el mismo segundo.
 | `ConfirmarPagoService` | Consulta `GET /liquidaciones/{id}`: aprueba y emite el recibo, y guarda el pago informado |
 | `VerificarPagosCommand` | `jichi:verificar-pagos`, cada `SIREB_MINUTOS_VERIFICACION` minutos (por defecto 10, de 1 a 59; 03/12/2026). Es el respaldo del webhook y necesita el cron de Laravel. Menos de 2 no adelanta nada: cada trámite se consulta como mucho una vez cada 2 min (`reservarConsulta()`) |
 | `PagoObservadoService` + `RevisarPagosObservadosCommand` | El pago que Tesorería observa después de confirmado: marca y regulariza, sin tocar el estado ni el recibo. Webhook y una pasada diaria a las 06:00. Ver [SIREB.md](SIREB.md#pago-observado-por-tesorería-02122026) |
+| `DepositoObservadoService` + `AnotarDepositoObservadoJob` | El depósito que SIREB rechaza ANTES de aprobar (`pago_rechazado`, 03/12/2026): el trámite sigue pendiente; se guarda el aviso y se avisa en vivo al panel (tarjeta ámbar) y al portal (ventana al centro). Ver [SIREB.md](SIREB.md#depósito-observado-el-pago_rechazado-03122026) |
 | `TarjetaRecaudaciones` | La tarjeta de las cuatro fichas: estado de la liquidación, código de pago copiable, pago informado o «Pago cargado: No / Sin verificar», «Cargar pago», «Verificar pago» y el recibo |
 | `TramiteAprobado` (evento de Reverb) + hook `useAprobaciones()` | El aviso flotante de aprobación en todo el panel (ver abajo) |
 | `TramiteAprobadoPortal` + hook `useAprobacionesPortal()` | La escena «¡Su trámite fue aprobado!» en el portal web del titular (ver abajo) |

@@ -38,6 +38,11 @@ interface PapelBase {
     etapa: 'pago' | null;
     /** En qué está el pago en SIREB. Null si no está abierto. */
     pago: 'sin_pago' | 'revision' | 'validado' | 'caida' | null;
+    /**
+     * SIREB rechazó su depósito ANTES de aprobarlo (webhook `pago_rechazado`, 03/12/2026): sigue
+     * pendiente y lo corrige Recaudaciones. Campo aparte para no sumarle un valor a `pago` (la app).
+     */
+    pago_rechazado: boolean;
     /** Dónde va en «Mis papeles». Null si está abierto: eso va en «En curso». */
     situacion: 'vigente' | 'vencido' | 'revocado' | null;
     /** Hasta cuándo vale (o valió). La guía trae hora: vale por horas. */

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Sireb;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\AnotarDepositoObservadoJob;
 use App\Jobs\VerificarPagoJob;
 use App\Models\AprovechamientoPesq;
 use App\Models\Carnet;
@@ -70,6 +71,13 @@ class AvisoSirebController extends Controller
             'estado' => $request->input('liquidacion.estado'),
             'tramite' => $documento ? class_basename($documento).' #'.$documento->getKey() : 'no es de Jichi o no existe',
         ]);
+
+        // SIREB rechazó el depósito antes de aprobarlo: la consulta no lo ve, solo este aviso. Va
+        // primero, así la consulta de abajo ya encuentra la marca. Ver DepositoObservadoService.
+        if ($documento !== null && $evento === 'pago_rechazado' && is_array($request->input('liquidacion'))) {
+            AnotarDepositoObservadoJob::dispatchAfterResponse($documento::class, $documento->getKey(),
+                $request->input('liquidacion'), is_string($request->input('ocurrido_en')) ? $request->input('ocurrido_en') : null);
+        }
 
         // Después de responder: SIREB espera 2xx en menos de 10 s. Lo aprobado solo se marca
         // como «pago observado» (o regularizado): no cambia de estado. Ver PagoObservadoService.

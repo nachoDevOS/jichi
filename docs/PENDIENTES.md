@@ -83,14 +83,22 @@ aprueba; el webhook está listo en `/api/sireb/eventos`. Ver
 1. ~~Reactivar la credencial `sedag` en test.sireb~~ ✅ 24/11/2026: reactivada, y el
    pago simulado se probó de punta a punta (QR → «Simular pago» → aprobado con recibo).
 2. Dar de alta `{APP_URL}/api/sireb/eventos` y entregar el secreto
-   (`SIREB_WEBHOOK_SECRETO`), en test y en producción. Sin eso funciona igual, más
+   (`SIREB_WEBHOOK_SECRETO`): ✅ **en test, 03/12/2026** (un pago confirmado aprobó y emitió
+   el recibo en el mismo segundo). **Falta en producción.** Sin eso funciona igual, más
    lento: espera al comando de cada 10 min.
 3. Credenciales de `sedag` en Paititi (`https://paititi.beni.gob.bo`).
 4. La pasarela real en Paititi: hasta entonces producción responde `503` y Jichi
    ofrece el depósito. **En Jichi no hay que cambiar nada ese día.**
 
 Probado en test el 24/11/2026 por el responsable: QR, «Simular pago (prueba)» y
-aprobación. Falta probar el webhook cuando SIREB dé de alta la dirección.
+aprobación. El webhook, probado en test el 03/12/2026.
+
+✅ **El `pago_rechazado` (03/12/2026): «Depósito observado por Recaudaciones».** Opción a:
+se guarda el aviso, sale en vivo en el panel (tarjeta ámbar) y en el portal web (ventana al
+centro), y el portal y la app explican que lo revisan de nuevo. Ver
+[modulos/SIREB.md](modulos/SIREB.md#depósito-observado-el-pago_rechazado-03122026).
+**Falta confirmar con Recaudaciones**, rechazando un depósito de prueba en test.sireb, que
+SIREB manda el aviso y que el cuerpo trae `liquidacion.pago.id`.
 
 ---
 

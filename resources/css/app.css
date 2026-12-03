@@ -678,6 +678,21 @@
     }
 }
 
+/* La lupa del aviso «Recaudaciones observó su depósito» (aviso-deposito-observado.tsx):
+   recorre la boleta tres veces y se queda quieta. */
+@keyframes escena-lupa {
+    0%,
+    100% {
+        transform: translate(0, 0) rotate(0);
+    }
+    35% {
+        transform: translate(-16px, -12px) rotate(-10deg);
+    }
+    70% {
+        transform: translate(-6px, 4px) rotate(6deg);
+    }
+}
+
 /* El papel recién aprobado, al aparecer en la lista: un halo verde que late tres veces. */
 @keyframes brillo-aprobado {
     0%,
@@ -730,6 +745,12 @@
     animation: brillo-aprobado 1.6s ease-in-out 3;
 }
 
+.escena-lupa {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: escena-lupa 2.2s ease-in-out 0.5s 3;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .escena-fondo,
     .escena-tarjeta,
@@ -739,6 +760,7 @@
     .escena-llenar,
     .escena-salta,
     .escena-destello,
+    .escena-lupa,
     .brillo-aprobado {
         animation: none;
     }

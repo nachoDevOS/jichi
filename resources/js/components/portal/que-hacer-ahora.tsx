@@ -5,6 +5,7 @@ import {
     CalendarClock,
     CheckCircle2,
     ChevronRight,
+    FileWarning,
     Hourglass,
     QrCode,
     Wallet,
@@ -18,8 +19,8 @@ import type { PapelPortal } from '@/types/portal';
 
 /**
  * Lo PRIMERO que tiene que hacer hoy, en una sola tarjeta. El orden es de urgencia:
- * código vencido, pagar, esperar la validación, renovar lo que vence y, si no hay
- * nada, todo en orden. Cada caso sale de lo que ya calculó ResumenPortal.
+ * código vencido, depósito observado, pagar, esperar la validación, renovar lo que vence
+ * y, si no hay nada, todo en orden. Cada caso sale de lo que ya calculó ResumenPortal.
  */
 export function QueHacerAhora({
     abiertos,
@@ -34,8 +35,11 @@ export function QueHacerAhora({
 }) {
     const [pagando, setPagando] = useState<PapelPortal | null>(null);
     const caidos = abiertos.filter((t) => t.pago === 'caida');
-    const porPagar = abiertos.filter((t) => t.pago === 'sin_pago' || (t.pago === null && t.debe > 0));
-    const enRevision = abiertos.filter((t) => t.pago === 'revision' || t.pago === 'validado');
+    // SIREB rechazó su depósito antes de aprobarlo (03/12/2026): no está «por pagar» ni «en revisión».
+    const observados = abiertos.filter((t) => t.pago !== 'caida' && t.pago_rechazado);
+    const resto = abiertos.filter((t) => !t.pago_rechazado);
+    const porPagar = resto.filter((t) => t.pago === 'sin_pago' || (t.pago === null && t.debe > 0));
+    const enRevision = resto.filter((t) => t.pago === 'revision' || t.pago === 'validado');
     const porVencer = vigentes.filter((p) => p.dias_restantes !== null && p.dias_restantes <= 30);
 
     let tarjeta: ReactNode;
@@ -50,6 +54,18 @@ export function QueHacerAhora({
                 texto="El trámite sigue abierto. Acérquese a ventanilla con su cédula y le dan un código nuevo para pagar."
             >
                 <ListaTramites tramites={caidos} />
+            </Tarjeta>
+        );
+    } else if (observados.length > 0) {
+        tarjeta = (
+            <Tarjeta
+                tono="dorado"
+                icono={<FileWarning className="size-6" />}
+                rotulo="Atención"
+                titulo={observados.length === 1 ? 'Recaudaciones observó su depósito' : 'Recaudaciones observó sus depósitos'}
+                texto="Lo están revisando de nuevo. Si tiene dudas, acérquese a Recaudaciones con su boleta. Cuando lo validen, su papel queda aprobado solo."
+            >
+                <ListaTramites tramites={observados} />
             </Tarjeta>
         );
     } else if (porPagar.length > 0) {

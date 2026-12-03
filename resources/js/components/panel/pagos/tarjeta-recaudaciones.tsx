@@ -1,5 +1,5 @@
 import { router, useForm, usePage } from '@inertiajs/react';
-import { AlertTriangle, Banknote, Check, FilePlus, Hourglass, Printer, QrCode, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Banknote, Check, FilePlus, FileWarning, Hourglass, Printer, QrCode, RefreshCw } from 'lucide-react';
 import { useCallback, useState, type ReactNode } from 'react';
 import { TextoCopiable } from '@/components/comunes/texto-copiable';
 import { EnlacePdf, type EnlaceDirecto } from '@/components/panel/comunes/ficha';
@@ -14,6 +14,7 @@ import { usePermisos } from '@/hooks/use-permisos';
 import { bs, cn, fecha, fechaHora } from '@/lib/utils';
 import type {
     CotizacionRenovacion,
+    DepositoObservado,
     LiquidacionHistorial,
     ObservacionPago,
     ReciboDelCupo,
@@ -169,6 +170,7 @@ export function TarjetaRecaudaciones({
                         </div>
                     )}
 
+                    {sireb?.deposito_observado && <AvisoDepositoObservado deposito={sireb.deposito_observado} />}
                     {sireb?.observacion && <AvisoPagoObservado observacion={sireb.observacion} />}
                 </div>
 
@@ -531,6 +533,31 @@ function PasosCobro({ paso, caido }: { paso: 1 | 2 | 3; caido: boolean }) {
                 );
             })}
         </ol>
+    );
+}
+
+/**
+ * SIREB rechazó el depósito ANTES de aprobarlo (webhook `pago_rechazado`, 03/12/2026). El trámite
+ * sigue pendiente y no se ofrece nada: lo corrige Recaudaciones y, al validarlo, se aprueba solo.
+ */
+function AvisoDepositoObservado({ deposito }: { deposito: DepositoObservado }) {
+    const banco = deposito.entidad_bancaria ? ` (${deposito.entidad_bancaria})` : '';
+    const boleta = deposito.numero_boleta ? `El depósito N° ${deposito.numero_boleta}${banco}` : 'El depósito';
+
+    return (
+        <div
+            role="alert"
+            className="flex gap-3 rounded-lg border-2 border-amber-500 bg-amber-50 p-4 text-amber-950 dark:border-amber-400 dark:bg-amber-500/15 dark:text-amber-100"
+        >
+            <FileWarning className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-300" />
+            <div className="space-y-1">
+                <p className="font-bold">Depósito observado por Recaudaciones — {fechaHora(deposito.desde)}</p>
+                <p>
+                    {boleta} no se aprobó: Recaudaciones lo está revisando de nuevo. El trámite sigue pendiente y se aprueba
+                    solo cuando lo validen.
+                </p>
+            </div>
+        </div>
     );
 }
 

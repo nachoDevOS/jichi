@@ -76,6 +76,8 @@ botón o el QR. Ver el diagrama por carriles de [PAGOS.md](PAGOS.md).
 | `app/Events/TramiteAprobadoPortal.php` | El aviso al **portal web** del titular (sección 6): a cada cuenta suya, canal `private-portal.{cuenta}`, mismo nombre `tramite.aprobado`. Lleva solo `papel` (`ResumenPortal::de()`). Sin cuenta del portal, ni llama a Reverb |
 | `resources/js/hooks/use-aprobaciones-portal.ts` | `useAprobacionesPortal()` (en `layout-portal.tsx`): escucha su canal, junta lo aprobado para la escena y recarga Inicio, En curso, Papeles y Pagos. `brillaPorAprobado()` y `EVENTO_APROBADO`, para la fila y la ventana del QR |
 | `components/portal/escena-aprobado.tsx` | La escena del centro: sello, línea de avance, destellos y botones (animaciones `.escena-*` en `app.css`) |
+| `app/Events/DepositoObservado.php` y `DepositoObservadoPortal.php` | El otro aviso: SIREB observó un depósito antes de aprobarlo (sección 6, al final). Mismos canales, nombre `deposito.observado`. Los dispara `DepositoObservadoService` con `DB::afterCommit` |
+| `components/portal/aviso-deposito-observado.tsx` | La ventana sobria del portal para ese aviso |
 | `AppServiceProvider` | Suma `reverb:start` a `composer run dev` si el `.env` tiene Reverb |
 | `docker/s6-overlay/s6-rc.d/reverb/` | Reverb como servicio s6 dentro del contenedor (lo levanta y lo reinicia) |
 | `docker/nginx/reverb.conf` | nginx pasa `/app/` (el WebSocket) a `127.0.0.1:8080` |
@@ -218,6 +220,24 @@ llega nada: no es su trámite. Si el beneficiario tuviera más de una cuenta, ll
 El id de la cuenta (`auth.user.id`) ya viaja a la página; el del beneficiario no, y no hace falta
 exponerlo. Además, el servidor sabe antes de llamar a Reverb si hay alguna cuenta que avisar.
 
+### El otro aviso: «Recaudaciones observó su depósito» (03/12/2026)
+
+Cuando SIREB **rechaza un depósito antes de aprobarlo** (webhook `pago_rechazado`; ver
+[SIREB.md](SIREB.md#depósito-observado-el-pago_rechazado-03122026)), el trámite sigue
+pendiente y viaja un segundo aviso por los mismos canales, con el nombre `deposito.observado`:
+
+| | Panel (`DepositoObservado`) | Portal web (`DepositoObservadoPortal`) |
+|---|---|---|
+| Qué se ve | La misma tarjeta, en **ámbar** con un ícono de documento: «Depósito observado por Recaudaciones», N°, titular y «Ver» | Una **ventana sobria** al centro, sin festejo: una boleta que recorre una lupa, «Recaudaciones observó su depósito», el trámite, la línea de avance **detenida en el pago** («!» ámbar) y «Entendido» / «Ver mis trámites en curso» |
+| Qué lleva | El mismo armado de `AvisoAprobacion` (`deDepositoObservado()`), con `aprobado_por` null: lo ven todos | Solo `papel` (`ResumenPortal`), ya con `pago_rechazado: true` |
+| Recarga | Igual que la aprobación (ficha por `ruta`, `useAlAprobar`) | Igual: Inicio, En curso, Papeles y Pagos |
+| Pestaña oculta | — | Título «⚠ Depósito observado · …» |
+
+- Si en la misma tanda llega una aprobación, **gana la escena de aprobado** y el aviso
+  observado de ese trámite se descarta (`useAprobacionesPortal`).
+- La lupa recorre la boleta tres veces y se queda; con «reducir movimiento», quieta
+  (`.escena-lupa` en `app.css`).
+
 ## 7. Seguridad
 
 - **Canal privado.** Para escuchar hay que autorizarse en `POST /broadcasting/auth` con la
@@ -307,9 +327,15 @@ Se comprobó que fallan rompiendo el `try` de `anunciar()`, el filtro del canal,
 portal, el filtro de su canal, el corte «sin cuenta» y la llamada a
 `TramiteAprobadoPortal::anunciar()`. El `fresh()` del papel es por las dudas: sacarlo no hace
 fallar nada hoy.
+`tests/Feature/Pagos/DepositoObservadoTest.php` (7) cubre el aviso `deposito.observado`: sale
+al panel y al portal del titular, la marca, cuándo deja de valer y la ficha. Se comprobó que
+fallan sacando el lanzamiento del job, la comparación de la liquidación, el control de «sigue
+abierto» y el freno del QR.
+
 **Las recargas y la escena en el navegador no las ven las pruebas**: se prueban a mano. La escena
 se miró en Chromium (celular, computadora, varios trámites y «reducir movimiento») con un
-armado temporal sobre Vite, sin errores en la consola.
+armado temporal sobre Vite, sin errores en la consola; igual la ventana del depósito observado
+y la tarjeta ámbar del panel.
 
 **Trampa de las pruebas:** corren con `BROADCAST_CONNECTION=null` (`phpunit.xml`), así que
 los canales quedan registrados en ese driver. Para probar Reverb hay que cambiar la

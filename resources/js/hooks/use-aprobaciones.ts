@@ -2,14 +2,17 @@ import { echo } from '@laravel/echo-react';
 import { router, usePage } from '@inertiajs/react';
 import { createElement, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
-import { AvisoAprobacion as TarjetaAviso, DURACION_AVISO_MS, TOASTER_APROBACIONES } from '@/components/panel/layout/aviso-aprobacion';
+import { AvisoAprobacion as TarjetaAviso, DURACION_AVISO_MS, TOASTER_APROBACIONES, type TonoAviso } from '@/components/panel/layout/aviso-aprobacion';
 import { usePermisos } from '@/hooks/use-permisos';
 import { hayReverb } from '@/lib/tiempo-real';
 import type { PageProps } from '@/types';
 
-/** Lo que manda Reverb (TramiteAprobado::broadcastWith, armado por Support/AvisoAprobacion). */
+/**
+ * Lo que manda Reverb (armado por Support/AvisoAprobacion): `TramiteAprobado` y, con la misma
+ * forma, `DepositoObservado` (SIREB rechazó el depósito antes de aprobarlo, 03/12/2026).
+ */
 export interface TramiteAprobado {
-    /** El id del RECIBO: cada aprobación emite uno. */
+    /** El id del RECIBO al aprobar; el del TRÁMITE en el depósito observado (no hay recibo). */
     id: number;
     titulo: string;
     detalle: string;
@@ -33,9 +36,9 @@ const criterios = new Set<{ current: Criterio }>();
 const ESPERA_RECARGA_MS = 2_000;
 
 /**
- * Aviso flotante en todo el panel cuando un trámite queda aprobado (webhook, cron, botón o QR),
- * y recarga de la pantalla abierta si ese trámite le toca. Solo por Reverb: sin consulta
- * periódica, a pedido del responsable. Ver docs/modulos/TIEMPO-REAL.md.
+ * Aviso flotante en todo el panel cuando un trámite queda aprobado (webhook, cron, botón o QR) o
+ * SIREB rechaza su depósito (naranja), y recarga de la pantalla abierta si ese trámite le toca.
+ * Solo por Reverb: sin consulta periódica, a pedido del responsable. Ver docs/modulos/TIEMPO-REAL.md.
  */
 export function useAprobaciones() {
     const { puede } = usePermisos();
@@ -72,12 +75,11 @@ export function useAprobaciones() {
 
         try {
             const instancia = echo();
-
-            instancia.private('panel').listen('.tramite.aprobado', (aviso: TramiteAprobado) => {
+            const alAvisar = (tono: TonoAviso) => (aviso: TramiteAprobado) => {
                 // Lo que aprobó este mismo funcionario ya se lo dijo el mensaje del botón; la
                 // recarga sí va, por sus otras pestañas.
                 if (aviso.aprobado_por === null || aviso.aprobado_por !== yoRef.current) {
-                    mostrar(aviso, puedeRef.current(`${aviso.modulo}.ver`) ? aviso.ruta : null);
+                    mostrar(aviso, puedeRef.current(`${aviso.modulo}.ver`) ? aviso.ruta : null, tono);
                 }
 
                 const leToca = aviso.ruta === window.location.pathname || [...criterios].some((c) => c.current(aviso));
@@ -86,7 +88,12 @@ export function useAprobaciones() {
                     window.clearTimeout(reloj);
                     reloj = window.setTimeout(recargar, ESPERA_RECARGA_MS);
                 }
-            });
+            };
+
+            instancia
+                .private('panel')
+                .listen('.tramite.aprobado', alAvisar('aprobado'))
+                .listen('.deposito.observado', alAvisar('observado'));
 
             dejarDeEscuchar = () => instancia.leave('panel');
         } catch {
@@ -120,9 +127,10 @@ export function useAlAprobar(criterio: Criterio) {
     }, []);
 }
 
-function mostrar(aviso: TramiteAprobado, url: string | null) {
-    toast.custom((idToast) => createElement(TarjetaAviso, { idToast, titulo: aviso.titulo, detalle: aviso.detalle, url }), {
-        id: `aprobacion-${aviso.id}`,
+function mostrar(aviso: TramiteAprobado, url: string | null, tono: TonoAviso) {
+    toast.custom((idToast) => createElement(TarjetaAviso, { idToast, titulo: aviso.titulo, detalle: aviso.detalle, url, tono }), {
+        // El id del depósito observado es el del trámite: va con su módulo para no chocar con un recibo.
+        id: tono === 'aprobado' ? `aprobacion-${aviso.id}` : `observado-${aviso.modulo}-${aviso.id}`,
         toasterId: TOASTER_APROBACIONES,
         duration: DURACION_AVISO_MS,
     });
