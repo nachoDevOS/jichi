@@ -343,6 +343,13 @@ boletas en Jichi y la firma de supervisión.)*
   pregunta a SIREB en el momento. La app y el portal web, además, solo para lo pedido en línea por el
   titular (ver Paso 8). Pruebas: `tests/Feature/Pagos/EliminarConPagoTest.php`.
 
+- *(02/12/2026, decidido por el responsable)* **Si Tesorería observa en SIREB un pago que
+  ya estaba confirmado** (no cuadra con el banco), **el trámite sigue aprobado** —autorización,
+  carnet, faena y guía—. **Solo el panel muestra un aviso**, sin ningún botón: ni cargar otro
+  pago ni pagar por QR. El portal web y la app no muestran nada. Cuando SIREB lo vuelve a dar
+  por pagado, el aviso pasa a «Pago regularizado». No cambia la vigencia ni el papel, y no
+  sale otro recibo: la corrección es de Recaudaciones.
+
 ## Paso 7 — La verificación pública (código de 16 caracteres)
 
 - Cada documento que se entrega —carnet, autorización de pesca, permiso de
@@ -531,6 +538,7 @@ desde el 19/11/2026:
 | Nada vale antes de pagarse en SIREB | `ConfirmarPagoService` (aprueba solo con la liquidación `pagada`) + los `Revisar*Service::aprobar()`; imprimir exige `yaFueAprobado()` |
 | Cada documento registra su cobro en SIREB y no lo duplica | `LiquidarSirebService` (clave guardada antes de llamar) + el trait `LiquidableSireb` |
 | Liquidación vencida → el trámite sigue pendiente (08/10/2026) | `ConfirmarPagoService::verificar()` solo avisa; ya no hay `marcarNoPagado()` |
+| Pago observado por Tesorería → sigue aprobado, solo el panel avisa (02/12/2026) | `PagoObservadoService::revisar()` (marca en `sireb_envio.observacion`) + webhook + `jichi:revisar-pagos-observados`; `AvisoPagoObservado` en la tarjeta |
 | Cargar el pago solo si la liquidación está pendiente y sin pago | `CargarPagoService::cargar()` (consulta antes) + SIREB (`422 PAGO_YA_EXISTE` / `LIQUIDACION_NO_PAGABLE`) |
 | No se elimina con un pago cargado; con el pago validado, se aprueba | `LiquidarSirebService::anular()` (`pagoEnRevision()` / `liquidacionPagada()`) + `ConfirmarPagoService::alNoPoderEliminar()` en los cuatro `destroy()` |
 | La autorización solo corrige la embarcación | `OtorgarCupoService::editar()` + `EditarCupoRequest` |

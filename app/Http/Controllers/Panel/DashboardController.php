@@ -29,6 +29,9 @@ class DashboardController extends Controller
      */
     private const DIAS_AVISO = 30;
 
+    /** Cuántos trámites con el pago observado se listan en las alertas; el total va aparte. */
+    private const MAXIMO_OBSERVADOS = 8;
+
     /** Las columnas que lee `nombreCompleto` y `foto_url`: la que falte vuelve null sin avisar. */
     private const COLUMNAS_NOMBRE = 'id,primerNombre,segundoNombre,apellidoPaterno,apellidoMaterno,apellidoCasado,foto';
 
@@ -363,6 +366,45 @@ class DashboardController extends Controller
                 'carnets' => $this->siPuedeVer('carnets', ['estado' => EstadoCarnet::Aprobado->value]),
                 'autorizaciones' => $this->siPuedeVer('aprovechamientos', ['estado' => EstadoAprovechamiento::Aprobado->value]),
             ],
+
+            'pagos_observados' => $this->pagosObservados(),
+        ];
+    }
+
+    /**
+     * Los trámites aprobados cuyo pago observó Tesorería en SIREB, el más nuevo primero.
+     * Solo un aviso: siguen aprobados (02/12/2026). Ver PagoObservadoService.
+     *
+     * @return array{total: int, tramites: list<array<string, mixed>>}
+     */
+    private function pagosObservados(): array
+    {
+        $modulos = [
+            'aprovechamientos' => [AprovechamientoPesq::class, 'Autorización de pesca', 'aprovechamiento'],
+            'carnets' => [Carnet::class, 'Carnet', 'carnet'],
+            'faenas' => [PermisoFaena::class, 'Permiso de faena', 'faena'],
+            'guias' => [GuiaMovimiento::class, 'Guía de transporte', 'guia'],
+        ];
+        $total = 0;
+        $tramites = collect();
+
+        foreach ($modulos as $modulo => [$clase, $nombre, $parametro]) {
+            $total += $clase::query()->conPagoObservado()->count();
+            $puedeVer = auth()->user()?->can("{$modulo}.ver") ?? false;
+
+            foreach ($clase::query()->conPagoObservado()->latest('id')->limit(self::MAXIMO_OBSERVADOS)->get(['id', 'nro', 'sireb_envio']) as $documento) {
+                $tramites->push([
+                    'clave' => "{$modulo}-{$documento->id}",
+                    'titulo' => $nombre.' N° '.str_pad((string) $documento->nro, 6, '0', STR_PAD_LEFT),
+                    'desde' => $documento->observacionPago()['desde'],
+                    'url' => $puedeVer ? route("{$modulo}.show", [$parametro => $documento->id]) : null,
+                ]);
+            }
+        }
+
+        return [
+            'total' => $total,
+            'tramites' => $tramites->sortByDesc('desde')->take(self::MAXIMO_OBSERVADOS)->values()->all(),
         ];
     }
 

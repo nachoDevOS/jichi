@@ -90,6 +90,8 @@ return [
         // Con el que SIREB firma sus avisos (webhook); lo entrega Recaudaciones, uno por entorno.
         // Vacío: se rechaza todo aviso y los pagos se ven por consulta (botón, comando, portal).
         'webhook_secreto' => env('SIREB_WEBHOOK_SECRETO'),
+        // Cuántos días hacia atrás busca la revisión diaria los pagos que Tesorería observó.
+        'dias_observacion' => (int) env('SIREB_DIAS_OBSERVACION', 90),
     ],
 
 ];

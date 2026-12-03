@@ -165,8 +165,8 @@ SIREB). Ahora el recibo y la ficha usan `fecha_deposito` si viene
 
 SIREB avisa con un `POST` firmado a **`{APP_URL}/api/sireb/aviso`** cuando una
 liquidación de Jichi se paga (`pago_confirmado`), se observa su depósito
-(`pago_rechazado`), vence (`liquidacion_vencida`) o se anula
-(`liquidacion_anulada`). La dirección y el secreto los da de alta el equipo de
+(`pago_rechazado`), Tesorería observa un pago ya confirmado (`pago_observado`), vence
+(`liquidacion_vencida`) o se anula (`liquidacion_anulada`). La dirección y el secreto los da de alta el equipo de
 SIREB en su panel; el secreto va en `SIREB_WEBHOOK_SECRETO`.
 
 `AvisoSirebController`:
@@ -179,7 +179,10 @@ SIREB en su panel; el secreto va en `SIREB_WEBHOOK_SECRETO`.
    hasta 24 h). → `200 {"repetido": true}`.
 4. Busca el trámite por `sireb_liquidacion_id` en los cuatro documentos y, si sigue
    pendiente, **lanza `VerificarPagoJob` después de responder**: SIREB espera un 2xx
-   en menos de 10 s.
+   en menos de 10 s. Si ya está **aprobado** (02/12/2026), lo lanza solo con
+   `pago_observado`, `pago_confirmado`, `liquidacion_vencida` o `liquidacion_anulada`, y
+   el job no aprueba nada: marca el pago observado o regularizado. Ver
+   [SIREB.md](SIREB.md#pago-observado-por-tesorería-02122026).
 5. **No cree en el aviso**: el job vuelve a consultar a SIREB. Un aviso que diga
    «pagada» de una liquidación que SIREB todavía tiene pendiente no aprueba nada
    (hay una prueba para eso).

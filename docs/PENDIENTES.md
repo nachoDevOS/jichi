@@ -6,6 +6,25 @@
 
 ---
 
+## 🟠 Pago observado por Tesorería: hecho en Jichi, falta confirmar con SIREB — 02/12/2026
+
+Si Tesorería observa un pago ya confirmado, el trámite **sigue aprobado** y el panel lo
+avisa en la ficha y en el tablero, sin botones; cuando SIREB lo vuelve a dar por pagado,
+queda «regularizado». El portal y la app no lo muestran. Ver
+[modulos/SIREB.md](modulos/SIREB.md#pago-observado-por-tesorería-02122026).
+
+**Sin migración:** la marca va en `sireb_envio.observacion`. **El comando nuevo**
+`jichi:revisar-pagos-observados` corre a las 06:00 con el mismo cron de Laravel.
+
+**Falta, con Recaudaciones:**
+- Probarlo en test: que un encargado observe un pago y ver llegar el aviso.
+- ¿Un pago por QR también se puede observar?
+- ¿Hasta cuántos días después de confirmado? La revisión diaria mira 90
+  (`SIREB_DIAS_OBSERVACION`).
+- ¿Qué pasa con la liquidación si vence mientras el pago está observado? Hoy el aviso
+  dice «acérquese a Recaudaciones».
+- ¿Pueden mandar el motivo? El contrato no lo trae; el aviso dice «no cuadra con el banco».
+
 ## 🔴 Origen del trámite: hay que rearmar la base de trabajo — 26/11/2026
 
 Columna nueva **`origen_tramite`** (ventanilla / portal web / app) en las migraciones de

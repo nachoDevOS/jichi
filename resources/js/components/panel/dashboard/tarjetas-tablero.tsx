@@ -4,6 +4,7 @@ import {
     BadgeCheck,
     BellRing,
     CalendarClock,
+    CircleAlert,
     CheckCircle2,
     ClipboardList,
     Fish,
@@ -260,7 +261,8 @@ export function Alertas({ avisos, casiAgotadas }: { avisos: Avisos; casiAgotadas
             href: avisos.urls.autorizaciones,
         },
     ].filter((a) => a.cantidad > 0);
-    const nada = vencen.length === 0 && casiAgotadas.length === 0;
+    const observados = avisos.pagos_observados;
+    const nada = vencen.length === 0 && casiAgotadas.length === 0 && observados.total === 0;
 
     return (
         <Card className="min-w-0">
@@ -269,7 +271,7 @@ export function Alertas({ avisos, casiAgotadas }: { avisos: Avisos; casiAgotadas
                     <BellRing className="size-4.5 text-primary" />
                     Alertas
                 </CardTitle>
-                <CardDescription>Lo que vence pronto o se está quedando sin kilos.</CardDescription>
+                <CardDescription>Lo que vence pronto, se queda sin kilos o tiene el pago observado.</CardDescription>
             </CardHeader>
 
             <CardContent className="space-y-2">
@@ -278,6 +280,39 @@ export function Alertas({ avisos, casiAgotadas }: { avisos: Avisos; casiAgotadas
                         <CheckCircle2 className="mt-0.5 size-4.5 shrink-0" />
                         Nada por vencer y ninguna autorización casi agotada.
                     </p>
+                )}
+
+                {/* Tesorería observó el pago: el trámite sigue aprobado, el aviso es solo para que se sepa. */}
+                {observados.total > 0 && (
+                    <div
+                        role="alert"
+                        className="space-y-1.5 rounded-lg border border-rose-600/25 bg-rose-50 px-3 py-2.5 dark:bg-rose-500/10"
+                    >
+                        <p className="flex items-center gap-2 text-sm text-rose-900 dark:text-rose-100">
+                            <CircleAlert className="size-4 shrink-0 text-rose-700 dark:text-rose-300" />
+                            <span>
+                                <strong className="tabular-nums">{observados.total}</strong> trámite(s) con el pago
+                                observado por Tesorería
+                            </span>
+                        </p>
+                        <ul className="space-y-0.5 pl-6 text-xs">
+                            {observados.tramites.map((t) => (
+                                <li key={t.clave}>
+                                    {t.url ? (
+                                        <Link
+                                            href={t.url}
+                                            className="font-medium text-rose-800 hover:underline dark:text-rose-200"
+                                        >
+                                            {t.titulo}
+                                        </Link>
+                                    ) : (
+                                        t.titulo
+                                    )}{' '}
+                                    <span className="text-muted-foreground">· desde el {fecha(t.desde)}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 )}
 
                 {vencen.map((a) => {

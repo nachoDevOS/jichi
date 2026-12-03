@@ -235,7 +235,7 @@ propia bolsa madre: el doble de cupo del que le corresponde.
 | `sireb_idempotency_key` | uuid **null**, único global | La `Idempotency-Key` de la venta en SIREB. Se guarda ANTES de llamar; corregir con otra tarifa genera otra (02/10/2026) |
 | `sireb_liquidacion_id`, `sireb_codigo_publico` | null | Lo que devuelve SIREB. Null mientras la venta está por enviar |
 | `sireb_estado` | string(20) **null** | `EstadoLiquidacionSireb`: `por_enviar` / `registrada` / `anulada`. Null si nunca se vendió |
-| `sireb_envio` | json **null** | Constancia: la clave, lo enviado, cuándo, y la respuesta o el error; al anular, el motivo; en `consulta`, el último estado que dio SIREB (08/10/2026). Las versiones anteriores quedan en `auditorias` |
+| `sireb_envio` | json **null** | Constancia: la clave, lo enviado, cuándo, y la respuesta o el error; al anular, el motivo; en `consulta`, el último estado que dio SIREB (08/10/2026); en `observacion`, la marca de pago observado por Tesorería de un trámite ya aprobado (`desde`, `estado_liquidacion`, boleta, `regularizado_el`; 02/12/2026, sin columna propia). Las versiones anteriores quedan en `auditorias` |
 | `sireb_historial` | json **null** | *(08/10/2026)* **Cada liquidación pedida**, desde que SIREB la registra: id, código, clave, ítems (tarifa, cantidad, precio), monto, `solicitada_en`, `vence_en`, `estado` (`registrada` / `vencida` / `anulada` / `pagada`), `cerrada_en` y `motivo`. La vigente es la última y coincide con las columnas `sireb_*`. Fuera de `auditorias` (`$noAuditable`): ya es el registro |
 | `tipo_embarcacion` | string(120) | El renglón del talonario. **Obligatorio** |
 | `estado` | string(20) | `EstadoAprovechamiento` |

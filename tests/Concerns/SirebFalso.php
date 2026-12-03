@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 
 /**
  * SIREB e Ibare en memoria: catálogo de la guía y de la faena, liquidaciones que
- * se registran, se consultan y se anulan. Nada sale a la red.
+ * se registran, se listan, se consultan, se anulan y se observan. Nada sale a la red.
  */
 trait SirebFalso
 {
@@ -43,6 +43,9 @@ trait SirebFalso
 
     /** Cuántas veces se pidió pagar un QR de prueba. */
     protected int $simulacionesDePago = 0;
+
+    /** Cuántas veces se pidió el listado `GET /liquidaciones`. */
+    protected int $listadosPedidos = 0;
 
     protected function simularSireb(): void
     {
@@ -80,6 +83,10 @@ trait SirebFalso
                 return Http::response(['data' => $servicios, 'meta' => ['total_paginas' => 1]]);
             }
 
+            if ($request->method() === 'GET' && str_ends_with($ruta, '/liquidaciones')) {
+                return $this->listadoFalso($request->data());
+            }
+
             if ($request->method() === 'POST' && str_ends_with($ruta, '/liquidaciones')) {
                 $id = (string) Str::uuid();
                 $monto = collect($request->data()['items'] ?? [])->sum(fn ($i) => ($tarifas[$i['tarifa_id']]['monto'] ?? 0) * $i['cantidad']);
@@ -114,6 +121,46 @@ trait SirebFalso
 
             return Http::response(['error' => "Ruta no simulada: {$request->method()} {$url}"], 500);
         });
+    }
+
+    /** `GET /liquidaciones?estado=&pagina=&por_pagina=`, paginado como SIREB. El filtro `desde` no se simula. */
+    private function listadoFalso(array $filtros)
+    {
+        $this->listadosPedidos++;
+        $porPagina = min(100, (int) ($filtros['por_pagina'] ?? 20));
+        $pagina = max(1, (int) ($filtros['pagina'] ?? 1));
+        $todas = array_values(array_filter(
+            $this->liquidaciones,
+            fn (array $l): bool => ! isset($filtros['estado']) || $l['estado'] === $filtros['estado'],
+        ));
+
+        return Http::response([
+            'data' => array_slice($todas, ($pagina - 1) * $porPagina, $porPagina),
+            'meta' => ['pagina' => $pagina, 'por_pagina' => $porPagina, 'total' => count($todas),
+                'total_paginas' => max(1, (int) ceil(count($todas) / $porPagina))],
+        ]);
+    }
+
+    /** Lo que hace la pasarela o un encargado de SIREB al confirmar un pago: la liquidación queda pagada. */
+    protected function confirmarPagoEnSireb(string $id, string $boleta = '88123', string $banco = 'Banco Unión'): void
+    {
+        $this->liquidaciones[$id]['estado'] = 'pagada';
+        $this->liquidaciones[$id]['pago'] = [
+            'tipo_pago' => 'manual', 'monto_pagado' => $this->liquidaciones[$id]['monto'], 'estado' => 'confirmado',
+            'fecha_pago' => now()->toIso8601String(), 'numero_boleta' => $boleta, 'entidad_bancaria' => $banco,
+            'fecha_deposito' => now()->toDateString(), 'fecha_validacion' => now()->toIso8601String(),
+            'medio' => 'deposito', 'transaccion_id' => null, 'simulado' => false,
+        ];
+    }
+
+    /**
+     * Tesorería observa un pago ya confirmado (`pago_observado`): la liquidación vuelve a
+     * `pendiente` y `GET /liquidaciones/{id}` ya no trae el pago (solo muestra pendientes y confirmados).
+     */
+    protected function observarPagoEnSireb(string $id): void
+    {
+        $this->liquidaciones[$id]['estado'] = 'pendiente';
+        $this->liquidaciones[$id]['pago'] = null;
     }
 
     /** `POST /liquidaciones/{id}/qr` como lo contesta SIREB: el mismo QR mientras siga vigente. */

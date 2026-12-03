@@ -150,6 +150,25 @@ class SirebService
     }
 
     /**
+     * Una página del listado de liquidaciones del SEDAG (`estado`, `desde`, `hasta`…), de a
+     * 100. Lo usa la revisión diaria de pagos observados.
+     *
+     * @param  array<string, string>  $filtros
+     * @return array{data: list<array<string, mixed>>, total_paginas: int}
+     *
+     * @throws SirebException
+     */
+    public function liquidaciones(array $filtros, int $pagina = 1): array
+    {
+        $respuesta = $this->get(self::RUTA_LIQUIDACIONES, [...$filtros, 'pagina' => $pagina, 'por_pagina' => 100]);
+
+        return [
+            'data' => array_values(array_filter($respuesta['data'] ?? [], 'is_array')),
+            'total_paginas' => max(1, (int) ($respuesta['meta']['total_paginas'] ?? 1)),
+        ];
+    }
+
+    /**
      * Carga la boleta con que se pagó. Queda `pendiente` hasta que la valida un encargado
      * de SIREB. Sin Idempotency-Key, pero reintentar es seguro: un segundo pago da `PAGO_YA_EXISTE`.
      *

@@ -12,7 +12,13 @@ import { ModalPagoQr } from '@/components/panel/pagos/modal-pago-qr';
 import type { DetallePago } from '@/components/panel/pagos/ventana-pago';
 import { usePermisos } from '@/hooks/use-permisos';
 import { bs, cn, fecha, fechaHora } from '@/lib/utils';
-import type { CotizacionRenovacion, LiquidacionHistorial, ReciboDelCupo, VentaSireb } from '@/types/aprovechamientos';
+import type {
+    CotizacionRenovacion,
+    LiquidacionHistorial,
+    ObservacionPago,
+    ReciboDelCupo,
+    VentaSireb,
+} from '@/types/aprovechamientos';
 
 /**
  * El cobro de un documento, que se paga en SIREB. La comparten las cuatro fichas:
@@ -162,6 +168,8 @@ export function TarjetaRecaudaciones({
                             </div>
                         </div>
                     )}
+
+                    {sireb?.observacion && <AvisoPagoObservado observacion={sireb.observacion} />}
                 </div>
 
                 <div className="space-y-3">
@@ -523,5 +531,45 @@ function PasosCobro({ paso, caido }: { paso: 1 | 2 | 3; caido: boolean }) {
                 );
             })}
         </ol>
+    );
+}
+
+/**
+ * Tesorería observó en SIREB un pago ya confirmado. Solo informa: el trámite sigue
+ * aprobado y no se ofrece ningún botón; lo corrige Recaudaciones (02/12/2026).
+ */
+function AvisoPagoObservado({ observacion }: { observacion: ObservacionPago }) {
+    const banco = observacion.entidad_bancaria ? ` (${observacion.entidad_bancaria})` : '';
+    const pago = observacion.numero_boleta ? `El pago N° ${observacion.numero_boleta}${banco}` : 'El pago';
+    const caida = { pendiente: null, vencida: 'vencido', anulada: 'anulado' }[observacion.estado_liquidacion];
+
+    if (observacion.regularizado_el) {
+        return (
+            <p className="flex items-start gap-2 rounded-lg border border-emerald-600/25 bg-emerald-50 p-3 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100">
+                <Check className="mt-0.5 size-4 shrink-0" />
+                <span>
+                    Pago regularizado el {fecha(observacion.regularizado_el)} (estuvo observado por Tesorería desde el{' '}
+                    {fecha(observacion.desde)}).
+                </span>
+            </p>
+        );
+    }
+
+    return (
+        <div
+            role="alert"
+            className="flex gap-3 rounded-lg border-2 border-rose-500 bg-rose-50 p-4 text-rose-950 dark:border-rose-400 dark:bg-rose-500/15 dark:text-rose-100"
+        >
+            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-rose-600 dark:text-rose-300" />
+            <div className="space-y-1">
+                <p className="font-bold">Pago observado por Tesorería — {fecha(observacion.desde)}</p>
+                <p>{pago} no cuadra con el banco y Recaudaciones lo está revisando. El trámite sigue aprobado.</p>
+                {caida && (
+                    <p className="font-medium">
+                        Recaudaciones dio el cobro por {caida}: el titular debe acercarse a Recaudaciones.
+                    </p>
+                )}
+            </div>
+        </div>
     );
 }

@@ -93,8 +93,24 @@ export interface VentaSireb {
     caida: 'vencida' | 'anulada' | null;
     /** Vencida o anulada: se ofrece «Generar nueva liquidación». */
     puede_renovar: boolean;
+    /** Tesorería observó el pago de un trámite ya aprobado. Solo un aviso, sin botones. */
+    observacion: ObservacionPago | null;
     /** Las liquidaciones ya cerradas, de la más vieja a la más nueva. */
     historial: LiquidacionHistorial[];
+}
+
+/**
+ * La marca de PagoObservadoService: el trámite sigue aprobado. Con `regularizado_el`,
+ * SIREB volvió a darlo por pagado y queda solo de historial.
+ */
+export interface ObservacionPago {
+    /** Instante en que Jichi lo detectó. */
+    desde: string;
+    /** Cómo está la liquidación en SIREB mientras tanto. */
+    estado_liquidacion: 'pendiente' | 'vencida' | 'anulada';
+    numero_boleta: string | null;
+    entidad_bancaria: string | null;
+    regularizado_el: string | null;
 }
 
 /** Lo que cobraría una nueva liquidación con la tarifa vigente. Prop `cotizacion_renovacion` de las fichas. */

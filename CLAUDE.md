@@ -340,14 +340,14 @@ El procedimiento detallado está en
 ## Verificar antes de dar algo por terminado
 
 ```sh
-php artisan test        # las pruebas (224; SIREB simulado: ninguna sale a la red)
+php artisan test        # las pruebas (280; SIREB simulado: ninguna sale a la red)
 npx tsc --noEmit        # tipos de TypeScript
 ./vendor/bin/pint       # formato del PHP
 npm run build           # que el frontend compile
 ```
 
-> **Las pruebas de hoy son 224** (26/11/2026). Empezaron el 13/10/2026 con 29, solo
-> de la guía; el pago por QR y el webhook están en `tests/Feature/Pagos/`. Las
+> **Las pruebas de hoy son 280** (02/12/2026). Empezaron el 13/10/2026 con 29, solo
+> de la guía; el pago por QR, el webhook y el pago observado están en `tests/Feature/Pagos/`. Las
 > 92 del 12/10/2026 **nunca se commitearon y se perdieron**: la carpeta `tests/`
 > no existía. **`tests/` va en el commit, siempre.** Corren sobre SQLite en
 > memoria con **SIREB e Ibare simulados** (`tests/Concerns/SirebFalso.php`,
@@ -795,6 +795,11 @@ Los tres tienen que pasar.
   `components/panel/manual/boton-manual.tsx`.
 - **`->withQueryString()`** en todo paginador con filtros, o al cambiar de página
   se pierden.
+- **`npx prettier --write` REFORMATEA EL ARCHIVO ENTERO** (02/12/2026). El proyecto no
+  tiene configuración de Prettier, así que toma la de fábrica: comillas dobles y otro largo
+  de línea. Una línea cambiada terminó en 400 líneas de diferencia en
+  `tarjeta-recaudaciones.tsx`, y tsc y el build pasaban igual. No se corre sobre los
+  `.tsx`; si ya pasó, `git checkout HEAD -- <archivo>` y volver a aplicar solo el cambio.
 - **Que `jichi:sireb` dé el token NO quiere decir que SIREB atienda a Jichi**
   (23/11/2026). Ibare entregó el token y test.sireb respondió
   `403 SISTEMA_NO_HABILITADO` a todo lo demás: la credencial `sedag` estaba

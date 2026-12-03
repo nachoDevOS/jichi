@@ -59,6 +59,18 @@ export interface Avisos {
     autorizaciones_por_vencer: number;
     /** Los listados ya filtrados; los arma el servidor con los enums. */
     urls: { carnets: string | null; autorizaciones: string | null };
+    /** Aprobados cuyo pago observó Tesorería en SIREB: siguen aprobados, es solo un aviso. */
+    pagos_observados: { total: number; tramites: PagoObservadoTablero[] };
+}
+
+/** Un trámite con el pago observado, para las alertas del tablero. */
+export interface PagoObservadoTablero {
+    clave: string;
+    titulo: string;
+    /** Un instante: cuándo lo detectó Jichi. */
+    desde: string;
+    /** La ficha, o null si el rol no ve ese módulo. */
+    url: string | null;
 }
 
 /** La pesca de las autorizaciones vigentes. Solo la guía descuenta: vendido = autorizado − disponible. */

@@ -6,6 +6,7 @@ use App\Enums\EstadoLiquidacionSireb;
 use App\Models\Beneficiario;
 use App\Models\Recibo;
 use App\Services\ConfirmarPagoService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -136,6 +137,34 @@ trait LiquidableSireb
         return $this->estado->estaAbierto() && $this->liquidacionCaida() !== null;
     }
 
+    /**
+     * La marca de «pago observado por Tesorería» de un trámite ya aprobado, o null. La
+     * escribe solo PagoObservadoService; queda también regularizada, como historial.
+     *
+     * @return array{desde: string, estado_liquidacion: string, numero_boleta: ?string, entidad_bancaria: ?string, regularizado_el: ?string}|null
+     */
+    public function observacionPago(): ?array
+    {
+        return $this->sireb_envio['observacion'] ?? null;
+    }
+
+    /** ¿Tesorería observó el pago y todavía no se regularizó? El trámite sigue aprobado igual. */
+    public function pagoObservado(): bool
+    {
+        $observacion = $this->observacionPago();
+
+        return $observacion !== null && ($observacion['regularizado_el'] ?? null) === null;
+    }
+
+    /** Los que tienen hoy el pago observado (sin regularizar). Mismo JSON en PostgreSQL y SQLite. */
+    public function scopeConPagoObservado(Builder $consulta): Builder
+    {
+        $columna = $consulta->qualifyColumn('sireb_envio');
+
+        return $consulta->whereNotNull($columna.'->observacion->desde')
+            ->whereNull($columna.'->observacion->regularizado_el');
+    }
+
     /** Lo que falta pagar en SIREB: el monto mientras esté pendiente, cero después. */
     public function porPagar(): float
     {
@@ -155,6 +184,8 @@ trait LiquidableSireb
             'pago_consultado' => array_key_exists('pago', $this->sireb_envio ?? []),
             'caida' => $this->liquidacionCaida(),
             'puede_renovar' => $this->puedeRenovarLiquidacion(),
+            // Solo un aviso del panel: no cambia el estado ni ofrece botones (02/12/2026).
+            'observacion' => $this->observacionPago(),
             // Las cerradas: la vigente ya está arriba, con su código.
             'historial' => array_values(array_filter(
                 $this->sireb_historial ?? [],

@@ -18,6 +18,10 @@ Jichi pregunta (botón «Verificar pago» / jichi:verificar-pagos cada 10 min)
           ├─ pendiente, pago en revisión ─▶ la ficha muestra «Pago informado · Por validar»
           ├─ pagada, pago confirmado     ─▶ APROBADO + RECIBO
           └─ vencida                     ─▶ sigue PENDIENTE (08/10/2026)
+
+Ya aprobado, Tesorería puede OBSERVAR el pago (no cuadra con el banco):
+          ├─ la liquidación vuelve a pendiente ─▶ sigue APROBADO; el panel avisa, sin botones
+          └─ SIREB lo vuelve a dar por pagado   ─▶ «Pago regularizado» (02/12/2026)
 ```
 
 | Pieza | Qué hace |
@@ -27,6 +31,7 @@ Jichi pregunta (botón «Verificar pago» / jichi:verificar-pagos cada 10 min)
 | `CargarPagoService` | «Cargar pago»: N° de transacción y banco, solo si la liquidación está pendiente y sin pago |
 | `ConfirmarPagoService` | Consulta `GET /liquidaciones/{id}`: aprueba y emite el recibo, y guarda el pago informado |
 | `VerificarPagosCommand` | `jichi:verificar-pagos`, cada 10 minutos (necesita el cron de Laravel) |
+| `PagoObservadoService` + `RevisarPagosObservadosCommand` | El pago que Tesorería observa después de confirmado: marca y regulariza, sin tocar el estado ni el recibo. Webhook y una pasada diaria a las 06:00. Ver [SIREB.md](SIREB.md#pago-observado-por-tesorería-02122026) |
 | `TarjetaRecaudaciones` | La tarjeta de las cuatro fichas: estado de la liquidación, código de pago copiable, pago informado o «Pago cargado: No / Sin verificar», «Cargar pago», «Verificar pago» y el recibo |
 
 ## Lo que se puede hacer según SIREB

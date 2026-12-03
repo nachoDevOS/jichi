@@ -4,16 +4,16 @@ namespace App\Jobs;
 
 use App\Models\Beneficiario;
 use App\Services\ConfirmarPagoService;
+use App\Services\PagoObservadoService;
 use App\Sireb\SirebService;
 use App\Support\ExpedienteBeneficiario;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
 /**
- * Consulta en SIREB el pago de UN trámite abierto. Lo dispara el portal cuando el
- * titular mira sus trámites, DESPUÉS de enviarle la página (`dispatchAfterResponse`):
- * no espera a SIREB y no hace falta un trabajador de cola (en Coolify corre un solo
- * contenedor). El estado se mueve sin que nadie apriete «Verificar pago».
+ * Consulta en SIREB el pago de UN trámite. Abierto: si está pagado, se aprueba. Ya
+ * aprobado (lo encola el webhook): si Tesorería observó el pago, se marca. Corre
+ * DESPUÉS de responder (`dispatchAfterResponse`): no hace falta un trabajador de cola.
  */
 class VerificarPagoJob implements ShouldQueue
 {
@@ -24,13 +24,20 @@ class VerificarPagoJob implements ShouldQueue
 
     public function __construct(public string $clase, public int $id) {}
 
-    public function handle(ConfirmarPagoService $pagos): void
+    public function handle(ConfirmarPagoService $pagos, PagoObservadoService $observados): void
     {
         $documento = $this->clase::query()->find($this->id);
 
-        // Se vuelve a mirar: entre que se encoló y ahora pudo aprobarse o caerse. SIREB caído: no se insiste.
-        if ($documento && self::corresponde($documento) && ! SirebService::sinRespuestaReciente()) {
+        // SIREB caído: no se insiste; lo retoma el comando.
+        if ($documento === null || SirebService::sinRespuestaReciente()) {
+            return;
+        }
+
+        // Se vuelve a mirar: entre que se encoló y ahora pudo aprobarse o caerse.
+        if (self::corresponde($documento)) {
             $pagos->verificar($documento);
+        } elseif (! $documento->estado->estaAbierto() && $documento->registradoEnSireb()) {
+            $observados->revisar($documento);
         }
     }
 

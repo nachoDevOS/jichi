@@ -62,6 +62,7 @@ llegan servicios del SEDAG**, nunca los de otras dependencias.
 | `tarifa($servicio, $tarifa)` | `GET /api/v1/catalogo/servicios/{servicio}/tarifas/{tarifa}` | **Una** tarifa con su `estado`, `monto` y el `servicio` adentro, o `null` si SIREB responde 404 | No: estado y precio de ahora | `SirebException` |
 | `qrDePago($liquidacion)` | `POST /api/v1/liquidaciones/{id}/qr` | El QR (`imagen`, `transaccion_id`, `vence_en`, `simulado`), o `null` con `503 PAGO_QR_NO_DISPONIBLE` | No (SIREB devuelve el mismo mientras vale) | `SirebException` |
 | `simularPagoQr($liquidacion, $transaccion)` | `POST …/qr/simular-pago` | La liquidación `pagada`. Solo en test | No | `SirebException` |
+| `liquidaciones($filtros, $pagina)` | `GET /api/v1/liquidaciones?estado=&desde=&pagina=N&por_pagina=100` | **Una página**: `data` + `total_paginas`. Lo usa la revisión diaria de pagos observados (02/12/2026) | No | `SirebException` |
 
 El cobro por QR está en [PAGO-QR.md](PAGO-QR.md) (23/11/2026).
 - **Mostrar** precios (escala, formularios) → `serviciosSiResponde()`: la
@@ -439,12 +440,60 @@ consulta no llega a SIREB.
 | --- | --- |
 | `SirebService::registrarLiquidacion()` / `liquidacion()` / `anularLiquidacion()` | El HTTP. Las escrituras reintentan ante red, timeout o 5xx con `Http::retry()` (`REINTENTOS = 2`, 1 s; un 4xx no). Todo pasa por `enviar()` (token + reintento ante 401) |
 | `LiquidarSirebService` | `preparar()` (dentro de la transacción), `enviar()`, `enviarSinFrenar()`, `anularSiCambia()` y `anular()` (fuera) |
-| Trait `LiquidableSireb` | Columnas y casts, `titularSireb()`, `itemsSireb()`, `registradoEnSireb()`, `porPagar()`, `resumenSireb()` y la relación `recibo` |
+| Trait `LiquidableSireb` | Columnas y casts, `titularSireb()`, `itemsSireb()`, `registradoEnSireb()`, `porPagar()`, `resumenSireb()`, la relación `recibo` y, desde el 02/12/2026, `observacionPago()`, `pagoObservado()` y el scope `conPagoObservado()` |
 | `ConfirmarPagoService` | Consulta, aprueba y emite el recibo; guarda en `sireb_envio.consulta` el estado de SIREB |
+| `PagoObservadoService` | Lo ya aprobado cuyo pago observó Tesorería: pone, actualiza o regulariza la marca. Ver abajo |
 | `RenovarLiquidacionService` | «Generar nueva liquidación»: la vencida al historial y otra con la tarifa vigente del catálogo |
 | `EstadoLiquidacionSireb` | `por_enviar` / `registrada` / `anulada` |
 | `TarjetaRecaudaciones` (React) | La tarjeta de las cuatro fichas: estado, código de pago, recibo y «Verificar pago» |
 | Flash `aviso` | El toast amarillo: se hizo, pero falta algo |
+
+### Pago observado por Tesorería (02/12/2026)
+
+Tesorería puede **observar un pago que SIREB ya había confirmado** porque no cuadra con el
+banco: la liquidación vuelve a `pendiente` y SIREB manda el aviso `pago_observado`. Pasa
+sobre todo con depósitos (boleta manual). Cuando Tesorería lo corrige y lo aprueba otra
+vez, llega otro `pago_confirmado`.
+
+**La decisión del responsable:** en Jichi el trámite **sigue aprobado** —autorización,
+carnet, faena y guía— y **solo el panel lo avisa, sin ningún botón**. Ni el portal web ni
+la app lo muestran. No cambia el estado, ni la vigencia, ni el papel impreso, ni la
+verificación pública, y **no se emite otro recibo**: lo corrige Recaudaciones, en SIREB.
+
+| SIREB dice, de un trámite ya aprobado | Jichi (`PagoObservadoService::revisar()`) |
+| --- | --- |
+| Liquidación `pendiente` | Marca **«Pago observado por Tesorería»**, con la boleta que se había visto y la fecha |
+| `vencida` o `anulada` mientras estaba observada | La misma marca, y el aviso agrega «acérquese a Recaudaciones» |
+| `pagada` otra vez | **Regularizado**: la marca queda con `regularizado_el`, como historial (aviso verde) |
+
+- **La marca va en `sireb_envio.observacion`** (JSON, sin columna ni migración):
+  `desde`, `estado_liquidacion`, `numero_boleta`, `entidad_bancaria`, `regularizado_el`.
+  Se escribe con `anotarEnvioSireb()`, que relee la fila bloqueada y no pisa una
+  liquidación nueva. No toca `sireb_envio.pago` ni `.consulta`: la tarjeta sigue
+  mostrando el pago con que se aprobó.
+- **No se consulta el pago manual** (`GET …/pago-manual`): solo serviría para ofrecer
+  botones, y no hay. Alcanza con el estado de la liquidación: un trámite aprobado con su
+  liquidación no pagada solo se explica por un pago observado.
+- **El contrato no trae el motivo** de la observación. El texto «no cuadra con el banco»
+  es el de la descripción del evento.
+- **Cómo se entera Jichi:**
+  - El **webhook**: para un trámite aprobado, `AvisoSirebController` lanza
+    `VerificarPagoJob` con `pago_observado`, `pago_confirmado`, `liquidacion_vencida` y
+    `liquidacion_anulada`; el job llama a `revisar()` en vez de `verificar()`.
+  - El **respaldo diario**, `jichi:revisar-pagos-observados` a las 06:00
+    (`withoutOverlapping(30)`). Recorre el listado de SIREB de las liquidaciones
+    `pendiente`, `vencida` y `anulada` de los últimos `SIREB_DIAS_OBSERVACION` días (90),
+    lo cruza con lo cerrado en Jichi, y vuelve a mirar uno por uno los ya marcados para
+    ver si se regularizaron. Tiene los mismos topes que `jichi:verificar-pagos`: 150
+    consultas (`--maximo`), 8 minutos, y se corta si SIREB no responde.
+- **Dónde se ve:** en la tarjeta «Pago en Recaudaciones» de las cuatro fichas (recuadro
+  rojo, o verde si se regularizó), y en las alertas del tablero, con el total y enlaces a
+  las fichas (`avisos.pagos_observados`).
+- **`pago_rechazado` es otra cosa:** SIREB observa un depósito *antes* de aprobarlo, con
+  el trámite todavía pendiente. Eso ya lo cubría la consulta normal: el pago deja de
+  venir y el trámite queda pendiente sin pago.
+
+Pruebas: `tests/Feature/Pagos/PagoObservadoTest.php` (12).
 
 ### Generar nueva liquidación (08/10/2026)
 
@@ -554,6 +603,10 @@ también su expresión regular, o las filas pasan a salir como «Aviso».
   el 24/11/2026.
 - *(23/11/2026)* El webhook (alta de la dirección y el secreto), las credenciales de
   Paititi y la pasarela QR real: ver [PAGO-QR.md](PAGO-QR.md#lo-que-hay-que-pedirle-al-equipo-de-sireb).
+- *(02/12/2026)* Pago observado: confirmar con Recaudaciones si un pago por QR también
+  se puede observar; cuántos días después de confirmado puede pasar (la revisión diaria
+  mira 90); qué pasa con la liquidación si vence mientras el pago está observado; y si
+  pueden mandar el motivo de la observación (hoy el contrato no lo trae).
 - *(23/11/2026)* Cosas nuevas del contrato que Jichi todavía no usa: mandar
   `precio_unitario` al registrar (SIREB responde `422 PRECIO_DESACTUALIZADO` en vez
   de cobrar otro monto) y cargar el depósito de una liquidación **vencida** si se

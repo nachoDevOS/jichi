@@ -146,6 +146,12 @@ Jichi se entera por la ventana abierta, por el **webhook firmado de SIREB**
 (`/api/sireb/aviso`) o por el comando. Cambiar de pasarela es cosa de SIREB: en Jichi
 no se toca nada. Ver [modulos/PAGO-QR.md](modulos/PAGO-QR.md).
 
+**Pago observado** (02/12/2026): si Tesorería observa en SIREB un pago ya confirmado, el
+trámite **sigue aprobado** y solo el panel lo avisa —ficha y tablero, sin botones—; cuando
+SIREB lo vuelve a dar por pagado queda «regularizado». No hay recibo nuevo, y el portal y la
+app no lo muestran. Lo detectan el webhook y `jichi:revisar-pagos-observados` (06:00). Ver
+[modulos/SIREB.md](modulos/SIREB.md#pago-observado-por-tesorería-02122026).
+
 **El recibo** es una tabla (`recibos`), uno por documento (`recibible`), con
 correlativo continuo `000001` que Contabilidad audita por huecos. Se emite al
 aprobar y congela monto, concepto y el pago de SIREB (N° de transacción, banco,

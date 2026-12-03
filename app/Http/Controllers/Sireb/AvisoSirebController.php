@@ -16,9 +16,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
- * El webhook de SIREB/Paititi: avisa que una liquidación se pagó, venció o se anuló.
- * No se cree en el aviso: se verifica la firma y se vuelve a CONSULTAR a SIREB
- * (VerificarPagoJob), que es quien aprueba. Ver docs/modulos/PAGO-QR.md.
+ * El webhook de SIREB/Paititi: avisa que una liquidación se pagó, venció, se anuló o que
+ * Tesorería observó su pago. No se cree en el aviso: se verifica la firma y se vuelve a
+ * CONSULTAR a SIREB (VerificarPagoJob). Ver docs/modulos/PAGO-QR.md y SIREB.md.
  */
 class AvisoSirebController extends Controller
 {
@@ -26,6 +26,9 @@ class AvisoSirebController extends Controller
     private const MAX_ANTIGUEDAD = 300;
 
     private const DIAS_RECORDADO = 3;
+
+    /** Los que pueden tocar a un trámite YA APROBADO: Tesorería observó su pago, o lo regularizó. */
+    private const EVENTOS_DE_LO_COBRADO = ['pago_observado', 'pago_confirmado', 'liquidacion_vencida', 'liquidacion_anulada'];
 
     public function __invoke(Request $request): JsonResponse
     {
@@ -58,8 +61,9 @@ class AvisoSirebController extends Controller
             'tramite' => $documento ? class_basename($documento).' #'.$documento->getKey() : 'no es de Jichi o no existe',
         ]);
 
-        // Después de responder: SIREB espera 2xx en menos de 10 s.
-        if ($documento !== null && $documento->estado->estaAbierto()) {
+        // Después de responder: SIREB espera 2xx en menos de 10 s. Lo aprobado solo se marca
+        // como «pago observado» (o regularizado): no cambia de estado. Ver PagoObservadoService.
+        if ($documento !== null && ($documento->estado->estaAbierto() || in_array($evento, self::EVENTOS_DE_LO_COBRADO, true))) {
             VerificarPagoJob::dispatchAfterResponse($documento::class, $documento->getKey());
         }
 
