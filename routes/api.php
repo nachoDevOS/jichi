@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Route;
 | prefijo /api). Cada uno se autentica a su manera; el de SIREB, con la firma.
 */
 
-// Webhook de SIREB/Paititi: la dirección que se le da a Recaudaciones es {APP_URL}/api/sireb/aviso.
-Route::post('/sireb/aviso', AvisoSirebController::class)
+// Webhook de SIREB/Paititi: la dirección que se le da a Recaudaciones es {APP_URL}/api/sireb/eventos.
+Route::post('/sireb/eventos', AvisoSirebController::class)
     ->middleware('throttle:120,1')
     ->name('sireb.aviso');
 

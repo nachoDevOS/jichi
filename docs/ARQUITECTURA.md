@@ -143,7 +143,7 @@ validar» / «Validado»). Ver [modulos/SIREB.md](modulos/SIREB.md).
 y Jichi lo muestra tal cual, real o de prueba; sin pasarela (hoy Paititi responde
 `503`), se paga por depósito. Un QR pagado queda `pagada` sin validación manual, y
 Jichi se entera por la ventana abierta, por el **webhook firmado de SIREB**
-(`/api/sireb/aviso`) o por el comando. Cambiar de pasarela es cosa de SIREB: en Jichi
+(`/api/sireb/eventos`) o por el comando. Cambiar de pasarela es cosa de SIREB: en Jichi
 no se toca nada. Ver [modulos/PAGO-QR.md](modulos/PAGO-QR.md).
 
 **Pago observado** (02/12/2026): si Tesorería observa en SIREB un pago ya confirmado, el

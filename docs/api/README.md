@@ -82,7 +82,7 @@ BeniDigital).
 - **Solo este sistema aprueba**, y solo cuando SIREB dice `pagada`
   (`ConfirmarPagoService::verificar()`). Lo que diga el celular no aprueba nada.
 - Si el titular cierra la app antes de preguntar, el trámite igual se aprueba: por el webhook
-  de SIREB (`/api/sireb/aviso`) o por `jichi:verificar-pagos` cada 10 minutos.
+  de SIREB (`/api/sireb/eventos`) o por `jichi:verificar-pagos` cada 10 minutos.
 - Por eso **no** hay `/pagar-qr` en esta API (el portal web sí lo tiene, con sesión).
 - Pagar el código de otro no es un riesgo: solo salda esa deuda. Lo que se cuida es que nadie
   **vea** trámites ajenos (`/tramites/{codigo}/estado` busca con el titular del token).
@@ -462,6 +462,6 @@ todos los de una cuenta compartirían el mismo contador.
 **Falta:**
 - Configurar producción ([seguridad.md](seguridad.md) § 2): HTTPS, `APP_DEBUG=false`, etc.
 - Confirmar en test que la API pública de SIREB cobra las liquidaciones que registra el SEDAG.
-- Que SIREB dé de alta el webhook (`/api/sireb/aviso`): sin él, si el titular cierra la app,
+- Que SIREB dé de alta el webhook (`/api/sireb/eventos`): sin él, si el titular cierra la app,
   el trámite se aprueba con la consulta de cada 10 minutos.
 - Refuerzos recomendados: [seguridad.md](seguridad.md) § 3.

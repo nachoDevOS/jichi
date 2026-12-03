@@ -51,12 +51,12 @@ le llega en el JSON).
 ## 🔴 Pago por QR: hecho del lado de Jichi, falta SIREB — 23/11/2026
 
 Jichi pide el QR a SIREB, lo muestra (real o de prueba), se entera del pago y
-aprueba; el webhook está listo en `/api/sireb/aviso`. Ver
+aprueba; el webhook está listo en `/api/sireb/eventos`. Ver
 [modulos/PAGO-QR.md](modulos/PAGO-QR.md). **Falta, todo del lado de SIREB:**
 
 1. ~~Reactivar la credencial `sedag` en test.sireb~~ ✅ 24/11/2026: reactivada, y el
    pago simulado se probó de punta a punta (QR → «Simular pago» → aprobado con recibo).
-2. Dar de alta `{APP_URL}/api/sireb/aviso` y entregar el secreto
+2. Dar de alta `{APP_URL}/api/sireb/eventos` y entregar el secreto
    (`SIREB_WEBHOOK_SECRETO`), en test y en producción. Sin eso funciona igual, más
    lento: espera al comando de cada 10 min.
 3. Credenciales de `sedag` en Paititi (`https://paititi.beni.gob.bo`).
@@ -78,7 +78,7 @@ tokens que vencen a los 90 días sin uso y 60 pedidos por minuto por cuenta. Fal
 
 - **Probar en test** que la API pública de SIREB cobra las liquidaciones que registra el SEDAG
   (un `codigo_pago` de una faena pedida en línea, en la pantalla de pago de la app).
-- **Que SIREB dé de alta el webhook** (`/api/sireb/aviso`): sin él, si el titular cierra la app
+- **Que SIREB dé de alta el webhook** (`/api/sireb/eventos`): sin él, si el titular cierra la app
   después de pagar, el trámite espera la consulta de cada 10 minutos.
 - **Antes de producción** ([api/seguridad.md](api/seguridad.md) § 2): HTTPS, `APP_DEBUG=false`,
   no usar `SERVER_HOST=0.0.0.0` fuera de desarrollo, actualizar `symfony/filesystem` (aviso de

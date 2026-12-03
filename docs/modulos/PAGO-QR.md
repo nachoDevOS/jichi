@@ -56,7 +56,7 @@ El titular paga con la app de su banco → SIREB deja la liquidación `pagada`
 Jichi se entera por cualquiera de estos cuatro caminos (el primero que llegue aprueba):
   ① la ventana abierta pregunta cada 10 s → GET …/estado-qr → CobroQrService::estado()
        (consulta a SIREB como mucho cada 15 s por trámite)
-  ② el webhook de SIREB → POST /api/sireb/aviso → VerificarPagoJob
+  ② el webhook de SIREB → POST /api/sireb/eventos → VerificarPagoJob
   ③ el portal al abrir el inicio → VerificarPagoJob (cada 2 min por trámite)
   ④ jichi:verificar-pagos cada 10 min
        └─ todos terminan en ConfirmarPagoService::verificar(): aprueba y emite el recibo
@@ -123,7 +123,7 @@ una caída, y reintentarlo solo demoraría el aviso.
 | `GET /panel/{doc}/{id}/estado-qr` | `{doc}.cargar-pago` | 30/min |
 | `POST /panel/{doc}/{id}/simular-pago-qr` | `{doc}.cargar-pago` | 10/min |
 | `GET /mi-cuenta/pagar-qr/{codigo}` y `…/estado` | Titular con sesión | 20/min y 30/min |
-| `POST /api/sireb/aviso` | Firma HMAC | 120/min |
+| `POST /api/sireb/eventos` | Firma HMAC | 120/min |
 
 `{doc}` es `aprovechamientos`, `carnets`, `faenas` o `guias`. **No hay permiso
 nuevo**: ofrecer el QR ya pedía `cargar-pago`, y simular el pago de prueba es
@@ -163,7 +163,7 @@ SIREB). Ahora el recibo y la ficha usan `fecha_deposito` si viene
 
 ## El webhook
 
-SIREB avisa con un `POST` firmado a **`{APP_URL}/api/sireb/aviso`** cuando una
+SIREB avisa con un `POST` firmado a **`{APP_URL}/api/sireb/eventos`** cuando una
 liquidación de Jichi se paga (`pago_confirmado`), se observa su depósito
 (`pago_rechazado`), Tesorería observa un pago ya confirmado (`pago_observado`), vence
 (`liquidacion_vencida`) o se anula (`liquidacion_anulada`). La dirección y el secreto los da de alta el equipo de
@@ -233,7 +233,7 @@ ve SQLite** (no reclama por un id mal formado): solo se nota en PostgreSQL.
 | Qué | Para qué | Estado (23/11/2026) |
 |---|---|---|
 | Reactivar la credencial `sedag` en test | Test respondía `403 SISTEMA_NO_HABILITADO` aunque el token salía bien | ✅ 24/11/2026: reactivada; pago simulado probado de punta a punta |
-| Dar de alta `{APP_URL}/api/sireb/aviso` y entregar el secreto, en test y en producción | El webhook | Pendiente |
+| Dar de alta `{APP_URL}/api/sireb/eventos` y entregar el secreto, en test y en producción | El webhook | Pendiente |
 | Credenciales de `sedag` en Paititi | Pasar a producción | Pendiente |
 | Integrar la pasarela real (AGETIC/SINTESIS) en Paititi | Que producción dé un QR real en vez de `503` | Trabajo de SIREB; en Jichi no cambia nada |
 | Confirmar que `/api/v1` del QR ya no cambia | Mientras SIREB no esté en producción, su contrato puede cambiar sin versión nueva | Pendiente |

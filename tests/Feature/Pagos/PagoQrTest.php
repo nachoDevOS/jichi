@@ -226,7 +226,7 @@ class PagoQrTest extends TestCase
         $cuerpo = json_encode(['id' => 'e-7', 'evento' => 'pago_confirmado', 'ocurrido_en' => now()->toIso8601String(), 'liquidacion' => ['id' => 'no-es-uuid']]);
         $momento = time();
 
-        $this->call('POST', '/api/sireb/aviso', [], [], [], [
+        $this->call('POST', '/api/sireb/eventos', [], [], [], [
             'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
             'HTTP_X_PAITITI_ENTREGA' => 'e-7', 'HTTP_X_PAITITI_TIMESTAMP' => (string) $momento,
             'HTTP_X_PAITITI_FIRMA' => 'sha256='.hash_hmac('sha256', $momento.'.'.$cuerpo, self::SECRETO),
@@ -251,7 +251,7 @@ class PagoQrTest extends TestCase
         $momento ??= time();
         $firma = 'sha256='.hash_hmac('sha256', $momento.'.'.$cuerpo, $secreto ?? self::SECRETO);
 
-        return $this->call('POST', '/api/sireb/aviso', [], [], [], [
+        return $this->call('POST', '/api/sireb/eventos', [], [], [], [
             'CONTENT_TYPE' => 'application/json',
             'HTTP_ACCEPT' => 'application/json',
             'HTTP_X_PAITITI_EVENTO' => $evento,

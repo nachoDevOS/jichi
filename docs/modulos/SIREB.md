@@ -418,7 +418,7 @@ el programador (`schedule:work`, registrado en `AppServiceProvider`).
 
 *(23/11/2026)* **Dos caminos más, por el QR:** la ventana del QR abierta pregunta sola
 (`CobroQrService::estado()`, como mucho cada 15 s por trámite) y **SIREB avisa por
-webhook** (`POST /api/sireb/aviso`, firmado), que lanza el mismo `VerificarPagoJob`.
+webhook** (`POST /api/sireb/eventos`, firmado), que lanza el mismo `VerificarPagoJob`.
 Ninguno aprueba con lo que dice el aviso: los dos vuelven a consultar. Ver
 [PAGO-QR.md](PAGO-QR.md#el-webhook).
 

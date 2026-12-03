@@ -329,7 +329,7 @@ class PagoObservadoTest extends TestCase
         $momento = time();
         $firma = 'sha256='.hash_hmac('sha256', $momento.'.'.$cuerpo, $secreto ?? self::SECRETO);
 
-        return $this->call('POST', '/api/sireb/aviso', [], [], [], [
+        return $this->call('POST', '/api/sireb/eventos', [], [], [], [
             'CONTENT_TYPE' => 'application/json',
             'HTTP_ACCEPT' => 'application/json',
             'HTTP_X_PAITITI_EVENTO' => $evento,

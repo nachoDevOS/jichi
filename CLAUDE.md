@@ -734,7 +734,7 @@ Los tres tienen que pasar.
   boleta de SIREB, en una transacción. Lo disparan el botón de la ficha,
   `jichi:verificar-pagos` cada 10 minutos —que **en producción necesita el cron de
   Laravel** (`schedule:run`)— y, desde el 23/11/2026, el **webhook firmado de SIREB**
-  (`POST /api/sireb/aviso`) y la ventana del QR abierta. El webhook es un atajo, no
+  (`POST /api/sireb/eventos`) y la ventana del QR abierta. El webhook es un atajo, no
   el respaldo: puede no llegar, y sin cron nada se aprueba solo.
   **Y en desarrollo `composer run dev` NO traía el programador** (`artisan dev`
   levanta serve, queue y vite): había que apretar «Verificar pago» siempre, y
