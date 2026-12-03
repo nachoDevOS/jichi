@@ -72,7 +72,7 @@ En Coolify, con el build pack **Dockerfile**, corre **un solo contenedor**
 - **El cron va como «Scheduled Task» de Coolify** (Aplicación › Scheduled Tasks ›
   Add): comando `php artisan schedule:run`, frecuencia `* * * * *`, contenedor el
   de la app. Coolify lo ejecuta dentro del contenedor cada minuto y Laravel decide
-  qué toca —hoy, `jichi:verificar-pagos` cada 10 minutos—. **Sin esta tarea nada
+  qué toca —hoy, `jichi:verificar-pagos` cada `SIREB_MINUTOS_VERIFICACION` minutos (10)—. **Sin esta tarea nada
   se aprueba solo.**
 - **No hace falta trabajador de cola** (08/10/2026): lo único que usaba la cola era
   `VerificarPagoJob`, y ahora corre con `dispatchAfterResponse()`, en el mismo
@@ -80,6 +80,26 @@ En Coolify, con el build pack **Dockerfile**, corre **un solo contenedor**
 - **La carga está acotada**: el comando hace como mucho 150 consultas u 8 min por
   pasada, no repite lo consultado hace menos de 2 min y no insiste si SIREB no
   responde. Ver [modulos/SIREB.md](modulos/SIREB.md).
+
+### Reverb: el aviso de aprobación en vivo (03/12/2026)
+
+Reverb (WebSockets) corre **dentro del mismo contenedor**, sin servicio ni puerto nuevo:
+
+- **s6 lo levanta y lo reinicia**: `docker/s6-overlay/s6-rc.d/reverb/` (`type` longrun, `run`,
+  `dependencies.d/base`) y `user/contents.d/reverb`. Escucha en `127.0.0.1:8080`
+  (`REVERB_SERVER_HOST/PORT` en el Dockerfile); la imagen trae nginx en el 8080, pero acá se
+  pasó al 8000, así que no chocan. Sin `REVERB_APP_KEY`, el `run` se queda en espera y no
+  arranca.
+- **nginx pasa `/app/`** (el WebSocket) a Reverb: `docker/nginx/reverb.conf` →
+  `/etc/nginx/server-opts.d/`, que la imagen incluye dentro del `server`. El navegador se
+  conecta a `wss://<dominio>/app/<llave>` por el mismo 443.
+- **Las `VITE_REVERB_*` son `ARG` de la etapa `assets`**: Vite las graba en el JS. En Coolify
+  van como **Build Variable**, y cambiarlas exige redesplegar.
+- El `run` necesita saltos de línea LF (`.gitattributes` lo fuerza) y permiso de ejecución
+  (`COPY --chmod=755`, porque Git en Windows no lo guarda).
+- **No probado todavía construyendo la imagen** (Docker estaba apagado el 03/12/2026).
+
+Variables y cómo comprobarlo: [modulos/TIEMPO-REAL.md](modulos/TIEMPO-REAL.md#8-configurarlo).
 
 ### Lo demás
 

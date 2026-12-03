@@ -47,6 +47,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmarConMotivo } from '@/components/ui/confirmar-con-motivo';
 import { EstadoVacio } from '@/components/ui/estado-vacio';
+import { useAlAprobar } from '@/hooks/use-aprobaciones';
 import { useMontado } from '@/hooks/use-movimiento';
 import { usePermisos } from '@/hooks/use-permisos';
 import LayoutPanel from '@/layouts/layout-panel';
@@ -98,6 +99,9 @@ export default function VerCupo({
     /** El carnet aprobado con el que se emite la próxima faena; null si ninguno puede. */
     carnetParaFaena: number | null;
 }) {
+    // Ella misma, o un carnet, faena o guía suya (la guía mueve reservado → vendido).
+    useAlAprobar((aviso) => aviso.aprovechamiento_id === cupo.id);
+
     const { puede } = usePermisos();
     const { institucion } = usePage<PageProps>().props;
 

@@ -32,11 +32,21 @@ class AvisoSirebController extends Controller
 
     public function __invoke(Request $request): JsonResponse
     {
-        if (! $this->firmaValida($request)) {
-            Log::channel('sireb')->warning('AVISO RECHAZADO: firma inválida, vieja o sin secreto configurado', [
+        if (($motivo = $this->motivoDeRechazo($request)) !== null) {
+            $firma = (string) $request->header('X-Paititi-Firma');
+
+            // Sin el secreto ni la firma esperada: solo lo que hace falta para saber qué no coincide.
+            Log::channel('sireb')->warning("AVISO RECHAZADO: {$motivo}", [
                 'entrega' => $request->header('X-Paititi-Entrega'),
                 'evento' => $request->header('X-Paititi-Evento'),
                 'ip' => $request->ip(),
+                'timestamp' => $request->header('X-Paititi-Timestamp'),
+                'diferencia_segundos' => ctype_digit((string) $request->header('X-Paititi-Timestamp')) ? time() - (int) $request->header('X-Paititi-Timestamp') : null,
+                'firma_recibida' => $firma === '' ? null : mb_substr($firma, 0, 10).'… ('.strlen($firma).' caracteres)',
+                'largo_secreto' => strlen((string) config('jichi.sireb.webhook_secreto')),
+                'largo_cuerpo' => strlen($request->getContent()),
+                'cabeceras' => array_values(array_filter(array_keys($request->headers->all()), fn (string $c): bool => str_starts_with($c, 'x-paititi'))),
+                'coincide_con' => $motivo === 'la firma no coincide' ? $this->varianteQueCoincide($request) : null,
             ]);
 
             return response()->json(['codigo' => 'FIRMA_INVALIDA'], 401);
@@ -73,19 +83,50 @@ class AvisoSirebController extends Controller
         return response()->json(['recibido' => true]);
     }
 
-    /** HMAC-SHA256(secreto, timestamp + "." + cuerpo CRUDO), en tiempo constante, y de menos de 5 minutos. */
-    private function firmaValida(Request $request): bool
+    /**
+     * Null si vale: HMAC-SHA256(secreto, timestamp + "." + cuerpo CRUDO), en tiempo constante,
+     * y de menos de 5 minutos. Si no, el motivo, que va al log de Registro SIREB.
+     */
+    private function motivoDeRechazo(Request $request): ?string
     {
         $secreto = (string) config('jichi.sireb.webhook_secreto');
         $momento = (string) $request->header('X-Paititi-Timestamp');
 
-        if ($secreto === '' || ! ctype_digit($momento) || abs(time() - (int) $momento) > self::MAX_ANTIGUEDAD) {
-            return false;
+        return match (true) {
+            $secreto === '' => 'sin secreto configurado (SIREB_WEBHOOK_SECRETO)',
+            ! ctype_digit($momento) => 'falta X-Paititi-Timestamp o no son segundos',
+            abs(time() - (int) $momento) > self::MAX_ANTIGUEDAD => 'aviso de más de 5 minutos (o reloj corrido)',
+            ! hash_equals('sha256='.hash_hmac('sha256', $momento.'.'.$request->getContent(), $secreto), (string) $request->header('X-Paititi-Firma')) => 'la firma no coincide',
+            default => null,
+        };
+    }
+
+    /**
+     * Con la firma rechazada, con qué variante del contrato sí coincidiría: dice si SIREB
+     * firma distinto de lo que documenta, o si el secreto es otro («ninguna»).
+     */
+    private function varianteQueCoincide(Request $request): string
+    {
+        $secreto = (string) config('jichi.sireb.webhook_secreto');
+        $momento = (string) $request->header('X-Paititi-Timestamp');
+        $cuerpo = $request->getContent();
+        $firma = (string) $request->header('X-Paititi-Firma');
+
+        $variantes = [
+            'hex sin «sha256=»' => hash_hmac('sha256', $momento.'.'.$cuerpo, $secreto),
+            'solo el cuerpo, sin timestamp' => 'sha256='.hash_hmac('sha256', $cuerpo, $secreto),
+            'base64' => 'sha256='.base64_encode(hash_hmac('sha256', $momento.'.'.$cuerpo, $secreto, true)),
+            'secreto con espacios recortados' => 'sha256='.hash_hmac('sha256', $momento.'.'.$cuerpo, trim($secreto)),
+            'mayúsculas' => 'sha256='.strtoupper(hash_hmac('sha256', $momento.'.'.$cuerpo, $secreto)),
+        ];
+
+        foreach ($variantes as $nombre => $esperada) {
+            if (hash_equals($esperada, $firma)) {
+                return $nombre;
+            }
         }
 
-        $esperada = 'sha256='.hash_hmac('sha256', $momento.'.'.$request->getContent(), $secreto);
-
-        return hash_equals($esperada, (string) $request->header('X-Paititi-Firma'));
+        return 'ninguna: el secreto de SIREB es otro';
     }
 
     /** El trámite de esa liquidación: los cuatro documentos guardan su id de SIREB. */

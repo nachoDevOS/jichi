@@ -10,6 +10,7 @@ import {
     type RespuestaQr,
 } from '@/components/comunes/qr-sireb';
 import { Dato } from '@/components/portal/piezas';
+import { EVENTO_APROBADO } from '@/hooks/use-aprobaciones-portal';
 import { bs } from '@/lib/utils';
 
 interface Respuesta extends RespuestaQr {
@@ -86,6 +87,14 @@ export function VentanaPagoQr({
             setSimulando(false);
         }
     }
+
+    // Si Reverb avisa que ESTE trámite quedó aprobado, se cierra: lo celebra la escena del portal.
+    useEffect(() => {
+        const alAprobar = (e: Event) => (e as CustomEvent<string>).detail === codigo && onCerrar();
+        window.addEventListener(EVENTO_APROBADO, alAprobar);
+
+        return () => window.removeEventListener(EVENTO_APROBADO, alAprobar);
+    }, [codigo, onCerrar]);
 
     useEffect(() => {
         const alTeclear = (e: KeyboardEvent) => e.key === 'Escape' && onCerrar();

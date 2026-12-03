@@ -42,6 +42,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmarConMotivo } from '@/components/ui/confirmar-con-motivo';
 import { EstadoVacio } from '@/components/ui/estado-vacio';
+import { useAlAprobar } from '@/hooks/use-aprobaciones';
 import { usePermisos } from '@/hooks/use-permisos';
 import LayoutPanel from '@/layouts/layout-panel';
 import { bs, cn, fecha, fechaHora } from '@/lib/utils';
@@ -64,6 +65,9 @@ export default function VerCarnet({
     faenas: FaenaDelCarnet[];
     guias: GuiaDelCarnet[];
 }) {
+    // Él mismo, o una faena o guía suya.
+    useAlAprobar((aviso) => aviso.carnet_id === carnet.id);
+
     const { puede } = usePermisos();
     const [eliminando, setEliminando] = useState(false);
     const [revocando, setRevocando] = useState(false);

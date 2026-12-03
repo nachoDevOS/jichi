@@ -2,6 +2,8 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { Clock, FileText, Home, LogOut, Receipt, User, type LucideIcon } from 'lucide-react';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { Toaster } from 'sonner';
+import { EscenaAprobado } from '@/components/portal/escena-aprobado';
+import { useAprobacionesPortal } from '@/hooks/use-aprobaciones-portal';
 import { useFlash } from '@/hooks/use-flash';
 import { cn } from '@/lib/utils';
 import type { PageProps } from '@/types';
@@ -38,6 +40,8 @@ export default function LayoutPortal({
     sinMenu?: boolean;
 }>) {
     useFlash();
+    // «Su trámite fue aprobado», en vivo por Reverb: la escena del centro (docs/modulos/TIEMPO-REAL.md).
+    const { aprobados, cerrar } = useAprobacionesPortal();
     const { auth } = usePage<PageProps>().props;
 
     return (
@@ -132,6 +136,8 @@ export default function LayoutPortal({
                 )}
 
                 <Toaster position="top-center" richColors closeButton />
+
+                {aprobados.length > 0 && <EscenaAprobado papeles={aprobados} onCerrar={cerrar} />}
             </div>
         </>
     );

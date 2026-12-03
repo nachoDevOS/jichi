@@ -1,0 +1,13 @@
+#!/command/with-contenv sh
+# Reverb (WebSockets del aviso de aprobación) dentro del mismo contenedor: s6 lo levanta y,
+# si se cae, lo vuelve a levantar. Escucha en 127.0.0.1:8080; nginx le pasa /app/.
+# Ver docs/modulos/TIEMPO-REAL.md.
+cd /var/www/html
+
+# Sin las variables de Reverb no arranca (y s6 no lo reintenta en bucle): el panel anda, sin el aviso.
+if [ -z "$REVERB_APP_KEY" ]; then
+    echo "Reverb: sin REVERB_APP_KEY, no se inicia."
+    exec sleep infinity
+fi
+
+exec php artisan reverb:start --no-interaction

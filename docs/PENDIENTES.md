@@ -6,6 +6,32 @@
 
 ---
 
+## 🟠 Reverb (aviso de aprobación en vivo): falta probarlo en el contenedor — 03/12/2026
+
+Hecho y probado en local de punta a punta del lado del servidor: un cliente se conectó a
+Reverb, se autorizó en `private-panel` y recibió `tramite.aprobado`. En el navegador, la
+tarjeta sale en todas las pantallas del panel y la ficha del trámite se actualiza sola
+(probado por el responsable). Ver
+[modulos/TIEMPO-REAL.md](modulos/TIEMPO-REAL.md).
+
+**Falta:**
+- **Probar a mano la recarga en vivo** de cada pantalla (TIEMPO-REAL.md, sección 5): con el
+  listado de faenas abierto, la ficha del titular o el tablero, pagar un trámite en Paititi y
+  ver que se actualiza a los ~2 s sin F5. Las pruebas no ven el navegador.
+- **Probar a mano la escena del portal web** (TIEMPO-REAL.md, sección 6): entrar al portal con
+  la cuenta del titular, dejar «En curso» abierto y pagar su trámite (QR o desde el panel).
+  Tiene que salir «¡Su trámite fue aprobado!» en el centro y la lista ponerse al día; con la
+  ventana del QR abierta, la ventana se cierra sola. La escena se miró en Chromium con datos
+  armados, no todavía de punta a punta con Reverb.
+- **Construir la imagen** y comprobar que s6 levanta Reverb y que nginx pasa `/app/`
+  (`docker/`). Docker estaba apagado.
+- **Coolify**: las variables `REVERB_*` y las `VITE_REVERB_*` como Build Variable, y redesplegar.
+
+**Decidido (03/12/2026):** sin consulta periódica de respaldo, ni en el panel ni en el portal
+(el `usePoll` de 60 s del portal se quitó ese día, opción A del responsable). Si Reverb se cae,
+los avisos de ese rato se pierden (los trámites quedan aprobados igual). s6 lo vuelve a
+levantar solo.
+
 ## 🟠 Pago observado por Tesorería: hecho en Jichi, falta confirmar con SIREB — 02/12/2026
 
 Si Tesorería observa un pago ya confirmado, el trámite **sigue aprobado** y el panel lo

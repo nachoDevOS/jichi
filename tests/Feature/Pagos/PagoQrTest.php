@@ -16,6 +16,7 @@ use App\Services\ConfirmarPagoService;
 use App\Services\CuentaPortalService;
 use App\Services\EmitirCarnetService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\Concerns\SirebFalso;
@@ -233,6 +234,41 @@ class PagoQrTest extends TestCase
         ], $cuerpo)->assertOk();
 
         $this->assertSame(EstadoCarnet::Pendiente, $carnet->refresh()->estado);
+    }
+
+    public function test_el_rechazo_de_un_aviso_dice_en_el_log_que_no_coincidio(): void
+    {
+        $carnet = $this->carnetPendiente();
+        $vistos = [];
+        Log::shouldReceive('channel')->andReturnSelf();
+        Log::shouldReceive('info')->zeroOrMoreTimes();
+        Log::shouldReceive('warning')->times(3)->withArgs(function (string $mensaje, array $contexto) use (&$vistos): bool {
+            $vistos[] = [$mensaje, $contexto];
+
+            return true;
+        });
+
+        $this->avisar($carnet, 'pago_confirmado', 'e-otro-secreto', secreto: 'otro')->assertUnauthorized();
+        $this->avisar($carnet, 'pago_confirmado', 'e-vieja', momento: time() - 600)->assertUnauthorized();
+
+        // SIREB manda el hex sin el prefijo «sha256=» que pide su propio contrato.
+        $cuerpo = json_encode(['id' => 'e-sin-prefijo', 'evento' => 'prueba', 'liquidacion' => null]);
+        $momento = time();
+        $this->call('POST', '/api/sireb/eventos', [], [], [], [
+            'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_PAITITI_ENTREGA' => 'e-sin-prefijo', 'HTTP_X_PAITITI_TIMESTAMP' => (string) $momento,
+            'HTTP_X_PAITITI_FIRMA' => hash_hmac('sha256', $momento.'.'.$cuerpo, self::SECRETO),
+        ], $cuerpo)->assertUnauthorized();
+
+        $this->assertSame('AVISO RECHAZADO: la firma no coincide', $vistos[0][0]);
+        $this->assertSame('ninguna: el secreto de SIREB es otro', $vistos[0][1]['coincide_con']);
+        $this->assertSame(strlen(self::SECRETO), $vistos[0][1]['largo_secreto']);
+        $this->assertStringNotContainsString(self::SECRETO, json_encode($vistos));
+
+        $this->assertSame('AVISO RECHAZADO: aviso de más de 5 minutos (o reloj corrido)', $vistos[1][0]);
+        $this->assertGreaterThanOrEqual(600, $vistos[1][1]['diferencia_segundos']);
+
+        $this->assertSame('hex sin «sha256=»', $vistos[2][1]['coincide_con']);
     }
 
     public function test_el_recibo_lleva_el_dia_de_la_boleta_y_no_el_de_la_carga(): void

@@ -113,7 +113,7 @@ una caída, y reintentarlo solo demoraría el aviso.
 | `ConfirmarPagoService::comprobante()` / `medio()` / `diaDelPago()` | Cómo se copia un pago al recibo y a la ficha, sea depósito o QR |
 | `components/comunes/qr-sireb.tsx` | La imagen, la cuenta regresiva (`useCuentaRegresiva`) y la espera del pago (`useEsperaDePago`) |
 | `components/panel/pagos/modal-pago-qr.tsx` | La ventana del panel, con «Simular pago (prueba)» si el QR es de prueba |
-| `components/portal/ventana-pago-qr.tsx` | La ventana del portal, con «Descargar QR» (la imagen de SIREB con monto y código debajo) y, con un QR de prueba, «Simular pago (prueba)» (`fetch` con `X-XSRF-TOKEN` de la cookie) |
+| `components/portal/ventana-pago-qr.tsx` | La ventana del portal, con «Descargar QR» (la imagen de SIREB con monto y código debajo) y, con un QR de prueba, «Simular pago (prueba)» (`fetch` con `X-XSRF-TOKEN` de la cookie). Si Reverb avisa que ese trámite quedó aprobado, se cierra sola y queda la escena «¡Su trámite fue aprobado!» (03/12/2026; ver TIEMPO-REAL.md) |
 
 ### Rutas y permisos
 
@@ -188,7 +188,24 @@ SIREB en su panel; el secreto va en `SIREB_WEBHOOK_SECRETO`.
    (hay una prueba para eso).
 
 Cada aviso queda en `storage/logs/sireb-AAAA-MM-DD.log` («AVISO pago_confirmado de
-la liquidación …», o «AVISO RECHAZADO» con la IP) y se ve en Seguridad › Registro SIREB.
+la liquidación …», o «AVISO RECHAZADO: <motivo>») y se ve en Seguridad › Registro SIREB.
+
+**Un rechazo dice por qué** (03/12/2026). El motivo es uno de estos: sin secreto, falta el
+timestamp, aviso de más de 5 minutos o la firma no coincide. El detalle trae el timestamp, los
+segundos de diferencia, el comienzo y el largo de la firma recibida, el largo del secreto y del
+cuerpo y las cabeceras `x-paititi-*`. Con la firma rechazada, `coincide_con` prueba las variantes
+comunes: sin `sha256=`, solo el cuerpo, base64, el secreto recortado o mayúsculas. Si ninguna
+coincide, el secreto de SIREB es otro. Nunca escribe el secreto ni la firma esperada.
+
+**Una sola `webhook_url` y un solo secreto por sistema** (`sedag`). Si se apunta a un túnel
+local para probar, paiche-dev deja de recibir avisos. Al volver, hay que cambiar la URL en
+SIREB y cargar en Coolify el secreto vigente. El 03/12/2026 los avisos se rechazaban porque el
+secreto de Jichi no era el de SIREB; `coincide_con: ninguna` lo mostró al primer aviso.
+
+**Probarlo en local:** `cloudflared tunnel --url http://127.0.0.1:8000` da una URL
+`https://….trycloudflare.com` (cambia en cada arranque). Se da de alta
+`<esa URL>/api/sireb/eventos` en SIREB, se pone su secreto en `SIREB_WEBHOOK_SECRETO` y se
+reinicia `composer run dev` entero: `artisan serve` lee el `.env` una sola vez.
 
 **Sin webhook todo funciona igual**, solo que más lento: el titular que pagó con la
 ventana cerrada espera al portal o al comando de cada 10 minutos.
@@ -209,7 +226,7 @@ llama una máquina y no una persona. No es del panel, ni del público, ni del po
    ventana muestra «¡Pago recibido!» al instante. Para probar que la ventana se entera SOLA,
    simular desde el panel en otra pestaña: en menos de 25 s el portal lo muestra.
 
-Las pruebas automáticas están en `tests/Feature/Pagos/PagoQrTest.php` (16 —dos del botón del portal: solo el titular, y nunca con un QR real—, con
+Las pruebas automáticas están en `tests/Feature/Pagos/PagoQrTest.php` (17 —dos del botón del portal: solo el titular, y nunca con un QR real—, con
 SIREB simulado en `tests/Concerns/SirebFalso.php`: `$qrDisponible`, `$qrSimulado`).
 Se comprobó que fallan rompiendo el código a propósito: la firma del webhook, el
 descarte de repetidos, el freno de la simulación con un QR real, la fecha del recibo,

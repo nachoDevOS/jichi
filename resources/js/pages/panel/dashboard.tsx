@@ -14,6 +14,7 @@ import {
     UltimosCarnets,
 } from '@/components/panel/dashboard/tarjetas-tablero';
 import { Card } from '@/components/ui/card';
+import { useAlAprobar } from '@/hooks/use-aprobaciones';
 import LayoutPanel from '@/layouts/layout-panel';
 import { cn } from '@/lib/utils';
 import type { PageProps } from '@/types';
@@ -76,6 +77,9 @@ export default function Dashboard({
     destinos: Destino[];
     actividad: Actividad[];
 }) {
+    // El tablero cuenta y suma todo lo aprobado: cualquier aprobación lo cambia.
+    useAlAprobar(() => true);
+
     const { institucion, auth } = usePage<PageProps>().props;
     const moneda = institucion.moneda;
     const esperando = pendientes.reduce((t, p) => t + p.por_pagar, 0);

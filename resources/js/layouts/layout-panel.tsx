@@ -1,7 +1,9 @@
 import { useState, type PropsWithChildren, type ReactNode } from 'react';
 import { Toaster } from 'sonner';
 import { BarraLateral } from '@/components/panel/layout/barra-lateral';
+import { TOASTER_APROBACIONES } from '@/components/panel/layout/aviso-aprobacion';
 import { BarraSuperior } from '@/components/panel/layout/barra-superior';
+import { useAprobaciones } from '@/hooks/use-aprobaciones';
 import { useFlash } from '@/hooks/use-flash';
 import { cn } from '@/lib/utils';
 
@@ -41,6 +43,9 @@ export default function LayoutPanel({
      */
     useFlash();
 
+    // Aviso flotante cuando un trámite queda aprobado, venga de donde venga el pago.
+    useAprobaciones();
+
     /*
      * useState guarda un dato que, al cambiar, hace que React vuelva a pintar.
      */
@@ -68,6 +73,8 @@ export default function LayoutPanel({
         <div className="min-h-screen bg-panel-fondo">
             {/* Contenedor de los avisos flotantes (toasts) que dispara useFlash. */}
             <Toaster position="top-right" richColors closeButton />
+            {/* Los avisos de aprobación, aparte y abajo: ver hooks/use-aprobaciones.ts. */}
+            <Toaster id={TOASTER_APROBACIONES} position="bottom-right" visibleToasts={4} />
 
             <BarraLateral
                 abierto={menuAbierto}

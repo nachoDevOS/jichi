@@ -11,6 +11,7 @@ import { EstadoVacio } from '@/components/ui/estado-vacio';
 import { Input } from '@/components/ui/input';
 import { Paginacion } from '@/components/ui/paginacion';
 import { Select } from '@/components/ui/select';
+import { useAlAprobar } from '@/hooks/use-aprobaciones';
 import { usePermisos } from '@/hooks/use-permisos';
 import LayoutPanel from '@/layouts/layout-panel';
 import { bs, cn, fechaHora, hace } from '@/lib/utils';
@@ -36,6 +37,8 @@ export default function IndiceGuias({
     estados: OpcionEnum[];
     opcionesPorPagina: number[];
 }) {
+    useAlAprobar((aviso) => aviso.modulo === 'guias');
+
     const { puede } = usePermisos();
     const { institucion } = usePage<PageProps>().props;
     const [buscar, setBuscar] = useState(filtros.buscar ?? '');

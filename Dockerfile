@@ -31,14 +31,37 @@ RUN npm ci
 COPY . .
 # app.css hace @source sobre las vistas de paginación de vendor/.
 COPY --from=vendor /var/www/html/vendor ./vendor
+
+# Reverb en el navegador: Vite GRABA estas variables en el JS al compilar. En Coolify van
+# como «Build Variable»; cambiarlas exige redesplegar. Vacías: el panel anda sin el aviso de
+# aprobación. Ver docs/modulos/TIEMPO-REAL.md.
+ARG VITE_REVERB_APP_KEY=""
+ARG VITE_REVERB_HOST=""
+ARG VITE_REVERB_PORT="443"
+ARG VITE_REVERB_SCHEME="https"
+ENV VITE_REVERB_APP_KEY=${VITE_REVERB_APP_KEY} \
+    VITE_REVERB_HOST=${VITE_REVERB_HOST} \
+    VITE_REVERB_PORT=${VITE_REVERB_PORT} \
+    VITE_REVERB_SCHEME=${VITE_REVERB_SCHEME}
+
 RUN npm run build
 
 # --- Imagen final ---
 FROM base AS final
 
 # nginx escucha en el 8000 (la imagen trae 8080): es el puerto que se expone en Coolify.
-ENV NGINX_HTTP_PORT=8000
+# Reverb, adentro, en 127.0.0.1:8080: nginx le pasa /app/ y Laravel le publica directo.
+ENV NGINX_HTTP_PORT=8000 \
+    REVERB_SERVER_HOST=127.0.0.1 \
+    REVERB_SERVER_PORT=8080
 EXPOSE 8000
+
+# Reverb como un servicio más de s6 (lo levanta y lo reinicia) y su paso por nginx.
+USER root
+COPY --chmod=755 docker/s6-overlay/s6-rc.d/reverb /etc/s6-overlay/s6-rc.d/reverb
+COPY docker/s6-overlay/s6-rc.d/user/contents.d/reverb /etc/s6-overlay/s6-rc.d/user/contents.d/reverb
+COPY docker/nginx/reverb.conf /etc/nginx/server-opts.d/reverb.conf
+USER www-data
 
 COPY --chown=www-data:www-data --from=vendor /var/www/html/vendor ./vendor
 COPY --chown=www-data:www-data . .

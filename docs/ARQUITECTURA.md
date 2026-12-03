@@ -152,6 +152,17 @@ SIREB lo vuelve a dar por pagado queda «regularizado». No hay recibo nuevo, y 
 app no lo muestran. Lo detectan el webhook y `jichi:revisar-pagos-observados` (06:00). Ver
 [modulos/SIREB.md](modulos/SIREB.md#pago-observado-por-tesorería-02122026).
 
+**Aviso de aprobación en vivo** (03/12/2026): cuando `ConfirmarPagoService` aprueba y emite el
+recibo, el evento `TramiteAprobado` sale por **Reverb** (WebSockets) al canal privado `panel`, y
+todos los funcionarios con el panel abierto ven una tarjeta verde con «Ver», y **la pantalla
+abierta se recarga sola si el trámite le toca** (ficha, listado, titular, autorización, carnet,
+recibos, tablero; los formularios no). **Al portal web del titular** sale además
+`TramiteAprobadoPortal`, al canal de su cuenta (`portal.{cuenta}`): la escena «¡Su trámite fue
+aprobado!» en el centro y la recarga de Inicio, En curso, Papeles y Pagos. **Solo por Reverb**:
+sin consulta periódica de respaldo en ningún lado (el refresco de 60 s del portal también se
+quitó), a pedido del responsable; con Reverb caído se pierde el aviso, nunca la aprobación. Ver
+[modulos/TIEMPO-REAL.md](modulos/TIEMPO-REAL.md).
+
 **El recibo** es una tabla (`recibos`), uno por documento (`recibible`), con
 correlativo continuo `000001` que Contabilidad audita por huecos. Se emite al
 aprobar y congela monto, concepto y el pago de SIREB (N° de transacción, banco,

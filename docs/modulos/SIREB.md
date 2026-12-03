@@ -413,7 +413,7 @@ de Laravel). *(08/10/2026)* Y el **portal**: al abrir el inicio o «En curso», 
 titular dispara `VerificarPagoJob` por cada trámite abierto con liquidación viva —como
 mucho una vez cada 2 min por trámite (candado en caché)—, con `dispatchAfterResponse()`:
 corre en el mismo php-fpm después de mandar la página, sin trabajador de cola (en
-Coolify hay un solo contenedor). El refresco de «En curso» trae el resultado. En desarrollo, `composer run dev` levanta
+Coolify hay un solo contenedor). Si aprueba, el portal se entera por Reverb (03/12/2026; antes, por el refresco de «En curso» cada minuto, que se quitó). En desarrollo, `composer run dev` levanta
 el programador (`schedule:work`, registrado en `AppServiceProvider`).
 
 *(23/11/2026)* **Dos caminos más, por el QR:** la ventana del QR abierta pregunta sola

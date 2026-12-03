@@ -9,7 +9,7 @@ import { ConfirmarAccion } from '@/components/ui/confirmar-accion';
 import { cn } from '@/lib/utils';
 import type { PapelPortal } from '@/types/portal';
 
-const PASOS = ['Solicitado', 'Pago en Recaudaciones', 'Aprobado'];
+export const PASOS = ['Solicitado', 'Pago en Recaudaciones', 'Aprobado'];
 
 /** Qué paso está en marcha: sale de la `etapa` que calcula el servidor. */
 const PASO_ACTUAL: Record<NonNullable<PapelPortal['etapa']>, number> = { pago: 1 };

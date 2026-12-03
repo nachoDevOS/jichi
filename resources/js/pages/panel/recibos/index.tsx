@@ -6,6 +6,7 @@ import { EstadoVacio } from '@/components/ui/estado-vacio';
 import { Input } from '@/components/ui/input';
 import { Paginacion } from '@/components/ui/paginacion';
 import { Select } from '@/components/ui/select';
+import { useAlAprobar } from '@/hooks/use-aprobaciones';
 import { usePermisos } from '@/hooks/use-permisos';
 import LayoutPanel from '@/layouts/layout-panel';
 import { bs, fechaHora } from '@/lib/utils';
@@ -25,6 +26,9 @@ export default function IndiceRecibos({
     filtros: { buscar: string | null; desde: string | null; hasta: string | null; por_pagina: number };
     opcionesPorPagina: number[];
 }) {
+    // Cada aprobación emite un recibo.
+    useAlAprobar(() => true);
+
     const { puede } = usePermisos();
     const { institucion } = usePage<PageProps>().props;
     const [buscar, setBuscar] = useState(filtros.buscar ?? '');

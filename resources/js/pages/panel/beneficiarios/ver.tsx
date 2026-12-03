@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ConfirmarAccion } from '@/components/ui/confirmar-accion';
+import { useAlAprobar } from '@/hooks/use-aprobaciones';
 import { usePermisos } from '@/hooks/use-permisos';
 import LayoutPanel from '@/layouts/layout-panel';
 import { cn, edadEnAnios, fecha, fechaHora, hace } from '@/lib/utils';
@@ -64,6 +65,9 @@ export default function VerBeneficiario({
     guias: GuiaDelBeneficiario[];
     recibos: ReciboDelBeneficiario[];
 }) {
+    // Cualquier trámite del que es titular.
+    useAlAprobar((aviso) => aviso.beneficiario_id === beneficiario.id);
+
     const { puede } = usePermisos();
     const { institucion } = usePage<PageProps>().props;
     const [confirmarBaja, setConfirmarBaja] = useState(false);

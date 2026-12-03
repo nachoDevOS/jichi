@@ -554,3 +554,192 @@
         animation: none;
     }
 }
+
+/*
+| La barra de tiempo de los toasts: la tarjeta de aprobación (abajo, aviso-aprobacion.tsx) y los
+| mensajes de las acciones (arriba, hooks/use-flash.ts). Se vacía en lo que dura el toast y se
+| frena con el mouse sobre la pila, que es cuando sonner frena el cierre.
+*/
+@keyframes vaciar-barra {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
+.barra-tiempo-aviso {
+    transform-origin: left;
+    animation: vaciar-barra var(--duracion-aviso, 15s) linear forwards;
+}
+
+/* Va dentro del texto, pero se dibuja contra el borde de abajo del toast (el <li> es absolute).
+   Toma el color del mensaje: verde el éxito, rojo el error. */
+.barra-tiempo-toast {
+    position: absolute;
+    right: 12px;
+    bottom: 4px;
+    left: 12px;
+    height: 2px;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0.45;
+    pointer-events: none;
+    transform-origin: left;
+    animation: vaciar-barra var(--duracion-toast, 4s) linear forwards;
+}
+
+[data-sonner-toaster]:hover .barra-tiempo-aviso,
+[data-sonner-toaster]:hover .barra-tiempo-toast {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .barra-tiempo-aviso,
+    .barra-tiempo-toast {
+        animation: none;
+    }
+}
+
+/* Escena «su trámite fue aprobado» del portal (components/portal/escena-aprobado.tsx). Cada pieza
+   se declara en su estado FINAL y la animación arranca desde el inicial (`both`): con «reducir
+   movimiento» queda quieta y completa. El orden lo marca `--retraso` de cada pieza. */
+@keyframes escena-fondo {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes escena-tarjeta {
+    0% {
+        opacity: 0;
+        transform: translateY(48px) scale(0.9);
+    }
+    60% {
+        opacity: 1;
+        transform: translateY(-6px) scale(1.02);
+    }
+}
+
+@keyframes escena-trazo {
+    from {
+        stroke-dashoffset: var(--largo);
+    }
+}
+
+@keyframes escena-onda {
+    from {
+        opacity: 0.5;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(1.5);
+    }
+}
+
+@keyframes escena-entra {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+@keyframes escena-llenar {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes escena-salta {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    70% {
+        opacity: 1;
+        transform: scale(1.25);
+    }
+}
+
+@keyframes escena-destello {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(0) scale(0.4);
+    }
+    12%,
+    65% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) rotate(var(--giro)) scale(0.5);
+    }
+}
+
+/* El papel recién aprobado, al aparecer en la lista: un halo verde que late tres veces. */
+@keyframes brillo-aprobado {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgb(16 185 129 / 0);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgb(16 185 129 / 0.35);
+    }
+}
+
+.escena-fondo {
+    animation: escena-fondo 0.3s ease-out both;
+}
+
+.escena-tarjeta {
+    animation: escena-tarjeta 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.escena-trazo {
+    stroke-dasharray: var(--largo);
+    animation: escena-trazo var(--dura, 0.5s) ease-out var(--retraso, 0s) both;
+}
+
+.escena-onda {
+    opacity: 0;
+    animation: escena-onda 1.3s ease-out 0.95s 2;
+}
+
+.escena-entra {
+    animation: escena-entra 0.45s ease-out var(--retraso, 0s) both;
+}
+
+.escena-llenar {
+    transform-origin: left;
+    animation: escena-llenar 0.45s ease-in-out var(--retraso, 0s) both;
+}
+
+.escena-salta {
+    animation: escena-salta 0.45s ease-out var(--retraso, 0s) both;
+}
+
+/* Sin `both`: antes de su turno no se ve (la base es invisible), y al terminar tampoco. */
+.escena-destello {
+    opacity: 0;
+    animation: escena-destello 1.4s cubic-bezier(0.15, 0.7, 0.3, 1) var(--retraso, 0.9s);
+}
+
+.brillo-aprobado {
+    animation: brillo-aprobado 1.6s ease-in-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .escena-fondo,
+    .escena-tarjeta,
+    .escena-trazo,
+    .escena-onda,
+    .escena-entra,
+    .escena-llenar,
+    .escena-salta,
+    .escena-destello,
+    .brillo-aprobado {
+        animation: none;
+    }
+}

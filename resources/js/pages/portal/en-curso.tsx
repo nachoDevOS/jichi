@@ -1,19 +1,17 @@
-import { Head, usePoll } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { RefreshCw } from 'lucide-react';
 import { FilaTramite } from '@/components/portal/fila-tramite';
 import { Vacio } from '@/components/portal/piezas';
 import LayoutPortal from '@/layouts/layout-portal';
+import { hayReverb } from '@/lib/tiempo-real';
 import type { PapelPortal } from '@/types/portal';
 
 /**
  * Sus trámites abiertos —todos esperan el pago en SIREB—, cada uno con su línea
- * de avance, qué le falta y el código con el que se paga. Se refresca solo cada
- * minuto (solo la lista, y no con la pestaña oculta): el estado lo mueve la
- * verificación con SIREB, cada 10 minutos.
+ * de avance, qué le falta y el código con el que se paga. Al aprobarse uno, Reverb
+ * lo avisa y la lista se recarga sola (useAprobacionesPortal, en el layout).
  */
 export default function EnCurso({ tramites }: { tramites: PapelPortal[] }) {
-    usePoll(60_000, { only: ['tramites'] });
-
     return (
         <LayoutPortal
             titulo="En curso"
@@ -25,10 +23,13 @@ export default function EnCurso({ tramites }: { tramites: PapelPortal[] }) {
         >
             <Head title="Trámites en curso" />
 
-            <p className="mb-4 flex items-center gap-2 text-sm text-slate-500">
-                <RefreshCw className="size-4 text-rio" />
-                Esta página se actualiza sola: no hace falta recargarla.
-            </p>
+            {/* Solo si es verdad: sin Reverb compilado, la lista no se entera sola. */}
+            {hayReverb && (
+                <p className="mb-4 flex items-center gap-2 text-sm text-slate-500">
+                    <RefreshCw className="size-4 text-rio" />
+                    Esta página se actualiza sola: no hace falta recargarla.
+                </p>
+            )}
 
             {tramites.length === 0 ? (
                 <Vacio>No tiene trámites en curso. Todo lo que tramitó ya está resuelto.</Vacio>

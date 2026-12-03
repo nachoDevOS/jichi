@@ -52,7 +52,7 @@ class VerificarPagoJob implements ShouldQueue
             ->filter(self::corresponde(...));
 
         foreach ($documentos as $documento) {
-            // Compartida con el comando: el refresco de cada minuto o varias pestañas no lo consultan de más.
+            // Compartida con el comando: visitas seguidas o varias pestañas no lo consultan de más.
             if (ConfirmarPagoService::reservarConsulta($documento)) {
                 self::dispatchAfterResponse($documento::class, $documento->getKey());
             }

@@ -340,13 +340,13 @@ El procedimiento detallado está en
 ## Verificar antes de dar algo por terminado
 
 ```sh
-php artisan test        # las pruebas (280; SIREB simulado: ninguna sale a la red)
+php artisan test        # las pruebas (289; SIREB simulado: ninguna sale a la red)
 npx tsc --noEmit        # tipos de TypeScript
 ./vendor/bin/pint       # formato del PHP
 npm run build           # que el frontend compile
 ```
 
-> **Las pruebas de hoy son 280** (02/12/2026). Empezaron el 13/10/2026 con 29, solo
+> **Las pruebas de hoy son 289** (03/12/2026). Empezaron el 13/10/2026 con 29, solo
 > de la guía; el pago por QR, el webhook y el pago observado están en `tests/Feature/Pagos/`. Las
 > 92 del 12/10/2026 **nunca se commitearon y se perdieron**: la carpeta `tests/`
 > no existía. **`tests/` va en el commit, siempre.** Corren sobre SQLite en
@@ -795,6 +795,33 @@ Los tres tienen que pasar.
   `components/panel/manual/boton-manual.tsx`.
 - **`->withQueryString()`** en todo paginador con filtros, o al cambiar de página
   se pierden.
+- **Las `VITE_REVERB_*` se graban en el JavaScript AL COMPILAR, no al arrancar** (03/12/2026).
+  En Coolify van como «Build Variable» (son `ARG` de la etapa `assets` del Dockerfile), y
+  cambiarlas exige redesplegar: reiniciar el contenedor no cambia nada. Compilado sin
+  `VITE_REVERB_APP_KEY`, el panel ni intenta conectarse y el aviso de aprobación no aparece
+  nunca, sin ningún error (no hay consulta de respaldo). Ver [docs/modulos/TIEMPO-REAL.md](docs/modulos/TIEMPO-REAL.md).
+- **Un evento de Reverb va con `ShouldBroadcastNow`, después del commit y dentro de un `try`**
+  (03/12/2026). En Coolify no hay trabajador de cola, así que un `ShouldBroadcast` encolado no
+  sale nunca, y sin error. Y si Reverb no responde, la excepción no puede deshacer lo que
+  avisa (una aprobación). Ver `TramiteAprobado::anunciar()`.
+- **En las pruebas, un canal de Reverb da 403 aunque esté bien** (03/12/2026). `phpunit.xml`
+  pone `BROADCAST_CONNECTION=null` y los canales se registran en ese driver al arrancar: hay
+  que cambiar la configuración, `Broadcast::forgetDrivers()` y volver a cargar
+  `routes/channels.php` (ver `AvisoAprobacionTest::conReverb()`).
+- **Una pantalla nueva del panel que muestre trámites o recibos se anota con `useAlAprobar`**
+  (03/12/2026), o se queda vieja hasta el F5 cuando se aprueba algo, sin ningún error: la
+  recarga en vivo solo llega a las pantallas que lo piden. Los formularios NO se anotan (se
+  borraría lo que se está cargando). Ver [docs/modulos/TIEMPO-REAL.md](docs/modulos/TIEMPO-REAL.md#5-la-pantalla-abierta-se-actualiza-sola).
+  **En el portal web es una lista, no un hook:** una pantalla nueva del portal que muestre
+  trámites o recibos va en `SE_RECARGAN` de `hooks/use-aprobaciones-portal.ts`.
+- **Al portal NUNCA se le manda el evento del panel** (03/12/2026). `TramiteAprobado` lleva ids
+  internos y quién aprobó; al titular le va `TramiteAprobadoPortal`, al canal de su cuenta
+  (`portal.{cuenta}`), con el papel de `ResumenPortal` y nada más. Ver
+  [docs/modulos/TIEMPO-REAL.md](docs/modulos/TIEMPO-REAL.md#6-el-portal-web-su-trámite-fue-aprobado).
+- **Python en Windows escribe CRLF** (03/12/2026). `open(p, 'w')` en modo texto convierte cada
+  salto LF en CRLF: un script de reemplazos deja el archivo entero con otro final de línea
+  (Pint lo marca como `line_ending`). Los archivos del repo vienen mezclados —unos LF, otros
+  CRLF—, así que se lee y se escribe con `newline=''` y se respeta el que traía.
 - **`npx prettier --write` REFORMATEA EL ARCHIVO ENTERO** (02/12/2026). El proyecto no
   tiene configuración de Prettier, así que toma la de fábrica: comillas dobles y otro largo
   de línea. Una línea cambiada terminó en 400 líneas de diferencia en

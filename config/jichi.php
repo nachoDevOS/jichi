@@ -92,6 +92,8 @@ return [
         'webhook_secreto' => env('SIREB_WEBHOOK_SECRETO'),
         // Cuántos días hacia atrás busca la revisión diaria los pagos que Tesorería observó.
         'dias_observacion' => (int) env('SIREB_DIAS_OBSERVACION', 90),
+        // Cada cuántos minutos jichi:verificar-pagos pregunta a SIREB lo pendiente: el respaldo del webhook.
+        'minutos_verificacion' => (int) env('SIREB_MINUTOS_VERIFICACION', 10),
     ],
 
 ];

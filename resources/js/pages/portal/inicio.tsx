@@ -1,4 +1,4 @@
-import { Head, Link, usePage, usePoll } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { ChevronRight, Clock, FileCheck2, Wallet, type LucideIcon } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { CatalogoTramites } from '@/components/portal/catalogo-tramites';
@@ -12,8 +12,8 @@ import type { PapelPortal, TramiteDisponible } from '@/types/portal';
 
 /**
  * Qué hacer ahora (lo más urgente, en una tarjeta), sus cifras, lo que vale hoy y el
- * camino de trámites. Se refresca solo cada minuto, como «En curso»: un pago validado
- * aparece sin recargar.
+ * camino de trámites. Un trámite aprobado aparece sin recargar: lo avisa Reverb
+ * (useAprobacionesPortal, en el layout), sin consulta periódica.
  */
 export default function Inicio({
     nombre,
@@ -28,7 +28,6 @@ export default function Inicio({
     abiertos: PapelPortal[];
     deuda: number;
 }) {
-    usePoll(60_000, { only: ['vigentes', 'tramites_disponibles', 'abiertos', 'deuda'] });
     const { institucion } = usePage<PageProps>().props;
     const primerNombre = nombre.split(' ')[0];
     // Lo ya pagado que espera validación no se cuenta como deuda: la tarjeta dice «Ya pagó».

@@ -14,7 +14,7 @@ Jichi registra el documento ──▶ registra su LIQUIDACIÓN en SIREB (código
                                         │
                     el encargado de SIREB VALIDA el pago (Jichi no)
                                         │
-Jichi pregunta (botón «Verificar pago» / jichi:verificar-pagos cada 10 min)
+Jichi pregunta (webhook de SIREB / botón «Verificar pago» / jichi:verificar-pagos cada 10 min)
           ├─ pendiente, pago en revisión ─▶ la ficha muestra «Pago informado · Por validar»
           ├─ pagada, pago confirmado     ─▶ APROBADO + RECIBO
           └─ vencida                     ─▶ sigue PENDIENTE (08/10/2026)
@@ -24,15 +24,121 @@ Ya aprobado, Tesorería puede OBSERVAR el pago (no cuadra con el banco):
           └─ SIREB lo vuelve a dar por pagado   ─▶ «Pago regularizado» (02/12/2026)
 ```
 
+### Por carriles: quién hace qué (03/12/2026)
+
+Probado con avisos reales de test.sireb: el `pago_confirmado` de la autorización #8 la
+aprobó y emitió el recibo 000015 en el mismo segundo.
+
+```
+ TITULAR / VENTANILLA       │  SISTEMA PESCADOR (Jichi)      │  PAITITI (SIREB)
+════════════════════════════╪════════════════════════════════╪═══════════════════════════════
+                            │                                │
+ ┌───────────────────────┐  │                                │
+ │ 1. Pide el trámite    │──┼─▶┌──────────────────────────┐  │
+ │ (autorización, carnet,│  │  │ 2. Registra el trámite   │  │
+ │  faena o guía)        │  │  │    estado: PENDIENTE     │  │
+ └───────────────────────┘  │  └────────────┬─────────────┘  │
+                            │               │ POST /liquidaciones
+                            │               └────────────────┼─▶┌──────────────────────────┐
+                            │                                │  │ 3. Crea la liquidación   │
+                            │  ┌──────────────────────────┐  │  │    (la deuda): PENDIENTE │
+                            │  │ Guarda el id y el código │◀─┼──┤    código JREM-…         │
+                            │  │ de la liquidación        │  │  └──────────────────────────┘
+                            │  └──────────────────────────┘  │
+ ┌───────────────────────┐  │                                │
+ │ 4. PAGA               │  │                                │
+ │  · QR ────────────────┼──┼────────────────────────────────┼─▶┌──────────────────────────┐
+ │  · Depósito: entrega  │  │  ┌──────────────────────────┐  │  │ 5. Confirma el pago      │
+ │    la boleta ─────────┼──┼─▶│ Carga la boleta ─────────┼──┼─▶│  · QR: la pasarela, sola │
+ └───────────────────────┘  │  └──────────────────────────┘  │  │  · Depósito: Tesorería   │
+                            │                                │  │    valida la boleta      │
+                            │                                │  │ → liquidación PAGADA     │
+                            │                                │  └────────────┬─────────────┘
+                            │                                │               │
+                            │  ┌──────────────────────────┐  │  webhook firmado
+                            │  │ 6. Recibe el aviso       │◀─┼───────────────┘
+                            │  │  · ¿firma válida?        │  │  POST /api/sireb/eventos
+                            │  │  · ¿repetido?            │──┼─▶ responde 200 al instante
+                            │  └────────────┬─────────────┘  │
+                            │               │ (no cree en el aviso)
+                            │  ┌────────────▼─────────────┐  │  GET /liquidaciones/{id}
+                            │  │ 7. Vuelve a preguntar    │──┼─▶┌──────────────────────────┐
+                            │  │                          │◀─┼──┤ «pagada + confirmado»    │
+                            │  └────────────┬─────────────┘  │  └──────────────────────────┘
+                            │  ┌────────────▼─────────────┐  │
+                            │  │ 8. APRUEBA el trámite    │  │
+                            │  │    + emite el RECIBO     │  │
+                            │  └────────────┬─────────────┘  │
+ ┌───────────────────────┐  │               │                │
+ │ 9. Recibe su papel    │◀─┼───────────────┘                │
+ │    impreso + recibo   │  │                                │
+ └───────────────────────┘  │                                │
+                            │                                │
+ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─│─ DESPUÉS (solo si pasa) ─ ─ ─ ─│─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─
+                            │                                │  ┌──────────────────────────┐
+                            │  ┌──────────────────────────┐  │  │ Tesorería OBSERVA el     │
+                            │  │ Sigue APROBADO.          │◀─┼──┤ pago (pago_observado)    │
+                            │  │ Panel: recuadro ROJO     │  │  └────────────┬─────────────┘
+                            │  │ (sin botones)            │  │               │ lo corrige
+                            │  │ → VERDE al regularizar   │◀─┼──────────── pago_confirmado
+                            │  └──────────────────────────┘  │
+ El titular no ve nada      │                                │
+
+ RESPALDOS, si el webhook no llega: botón «Verificar pago» · jichi:verificar-pagos cada 10 min
+ · ventana del QR abierta → todos hacen el paso 7.
+```
+
+- **Paso 6:** una firma que no coincide responde 401 y deja el motivo en Registro SIREB. Ver
+  [PAGO-QR.md](PAGO-QR.md#el-webhook).
+- **Paso 7:** el aviso no aprueba nada por sí solo. Un aviso falso o equivocado no pasa de acá.
+- **Paso 8:** `ConfirmarPagoService` aprueba con las reglas de cada `Revisar*Service` y emite
+  el recibo en una sola transacción.
+
 | Pieza | Qué hace |
 | --- | --- |
 | Trait `LiquidableSireb` + columnas `sireb_*` | La liquidación de cada documento: clave, id, código público, estado, y en `sireb_envio` lo enviado, la respuesta y el último `pago` informado |
 | `LiquidarSirebService` | Prepara, envía y anula la liquidación. La `Idempotency-Key` se guarda antes de llamar. **Antes de anular consulta**: con un pago cargado no anula |
 | `CargarPagoService` | «Cargar pago»: N° de transacción y banco, solo si la liquidación está pendiente y sin pago |
 | `ConfirmarPagoService` | Consulta `GET /liquidaciones/{id}`: aprueba y emite el recibo, y guarda el pago informado |
-| `VerificarPagosCommand` | `jichi:verificar-pagos`, cada 10 minutos (necesita el cron de Laravel) |
+| `VerificarPagosCommand` | `jichi:verificar-pagos`, cada `SIREB_MINUTOS_VERIFICACION` minutos (por defecto 10, de 1 a 59; 03/12/2026). Es el respaldo del webhook y necesita el cron de Laravel. Menos de 2 no adelanta nada: cada trámite se consulta como mucho una vez cada 2 min (`reservarConsulta()`) |
 | `PagoObservadoService` + `RevisarPagosObservadosCommand` | El pago que Tesorería observa después de confirmado: marca y regulariza, sin tocar el estado ni el recibo. Webhook y una pasada diaria a las 06:00. Ver [SIREB.md](SIREB.md#pago-observado-por-tesorería-02122026) |
 | `TarjetaRecaudaciones` | La tarjeta de las cuatro fichas: estado de la liquidación, código de pago copiable, pago informado o «Pago cargado: No / Sin verificar», «Cargar pago», «Verificar pago» y el recibo |
+| `TramiteAprobado` (evento de Reverb) + hook `useAprobaciones()` | El aviso flotante de aprobación en todo el panel (ver abajo) |
+| `TramiteAprobadoPortal` + hook `useAprobacionesPortal()` | La escena «¡Su trámite fue aprobado!» en el portal web del titular (ver abajo) |
+
+### Aviso de aprobación en todo el panel (03/12/2026)
+
+Cuando un trámite queda **aprobado**, todos los funcionarios con el panel abierto ven una
+tarjeta compacta **abajo a la derecha** (una franja con borde verde, ícono que late, «Carnet
+aprobado» y en la línea de abajo N° y titular, botón «Ver» y una línea que marca los 15 s que
+le quedan y se frena con el mouse encima). Va en su propio `<Toaster id="aprobaciones">`: los mensajes de las
+acciones siguen arriba. Componente: `components/panel/layout/aviso-aprobacion.tsx`.
+
+- **Sale por el resultado, no por el aviso del webhook.** El webhook solo dispara la consulta
+  (paso 7); el toast sale cuando ya hay aprobación y recibo, venga del webhook, el cron, el
+  botón o el QR. Un `prueba`, un repetido o un aviso rechazado no muestran nada.
+- **Llega solo por Reverb** (WebSockets, menos de 1 s). **No hay consulta periódica de
+  respaldo**: se quitó a pedido del responsable (03/12/2026), para que el panel no haga
+  peticiones de fondo. Si Reverb está caído, ese aviso se pierde; la aprobación y el recibo
+  no. Todo el detalle (piezas, configuración en local y en Coolify, cómo comprobarlo) está en
+  [TIEMPO-REAL.md](TIEMPO-REAL.md).
+- **No se le avisa al funcionario lo que aprobó él mismo** («Verificar pago»): ya se lo dijo
+  el mensaje del botón. El evento lleva `aprobado_por` (`auth()->id()`); el webhook y el cron
+  no tienen usuario, así que esos avisan a todos.
+- **Lo ven todos los funcionarios** del canal `panel`, por decisión del responsable. El botón
+  «Ver» sale solo si el rol puede abrir ese módulo; si no, sería un 403.
+- **La pantalla abierta se actualiza sola** si el trámite le toca: su ficha, el listado del
+  módulo, la ficha del titular, de la autorización y del carnet de los que cuelga, Recibos y
+  el tablero. Los formularios no. Una sola recarga cada 2 s aunque lleguen varios avisos, y
+  nada con la pestaña oculta. Detalle y tabla en [TIEMPO-REAL.md](TIEMPO-REAL.md#5-la-pantalla-abierta-se-actualiza-sola).
+- **Al portal web del titular** le llega su propio aviso (`TramiteAprobadoPortal`, canal de su
+  cuenta), sin ids internos: una escena en el centro con el sello, la línea de avance que llega
+  a «Aprobado» y destellos, y su lista se pone al día. Vale para cualquier forma de pago (QR,
+  depósito, lo que valida Tesorería) y cualquier origen. El refresco de 60 s que tenía el
+  portal se quitó. Ver [TIEMPO-REAL.md](TIEMPO-REAL.md#6-el-portal-web-su-trámite-fue-aprobado).
+- La app BeniDigital no cambia: no usa Reverb.
+
+Pruebas: `tests/Feature/Pagos/AvisoAprobacionTest.php` (8).
 
 ## Lo que se puede hacer según SIREB
 

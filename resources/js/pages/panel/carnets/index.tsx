@@ -10,6 +10,7 @@ import { EstadoVacio } from '@/components/ui/estado-vacio';
 import { Input } from '@/components/ui/input';
 import { Paginacion } from '@/components/ui/paginacion';
 import { Select } from '@/components/ui/select';
+import { useAlAprobar } from '@/hooks/use-aprobaciones';
 import { usePermisos } from '@/hooks/use-permisos';
 import LayoutPanel from '@/layouts/layout-panel';
 import { cn, fecha, fechaHora, hace } from '@/lib/utils';
@@ -33,6 +34,8 @@ export default function IndiceCarnets({
     actores: OpcionEnum[];
     opcionesPorPagina: number[];
 }) {
+    useAlAprobar((aviso) => aviso.modulo === 'carnets');
+
     const { puede } = usePermisos();
     const [buscar, setBuscar] = useState(filtros.buscar ?? '');
 

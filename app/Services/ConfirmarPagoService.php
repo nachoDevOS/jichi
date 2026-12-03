@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\EstadoLiquidacionSireb;
+use App\Events\TramiteAprobado;
+use App\Events\TramiteAprobadoPortal;
 use App\Exceptions\CarnetInvalidoException;
 use App\Exceptions\CupoInvalidoException;
 use App\Exceptions\PermisoOperativoException;
@@ -167,7 +169,7 @@ class ConfirmarPagoService
         }
 
         try {
-            DB::transaction(function () use ($documento, $liquidacion, $pago): void {
+            $recibo = DB::transaction(function () use ($documento, $liquidacion, $pago): Recibo {
                 match (true) {
                     $documento instanceof AprovechamientoPesq => $this->cupos->aprobar($documento),
                     $documento instanceof Carnet => $this->carnets->aprobar($documento),
@@ -175,13 +177,23 @@ class ConfirmarPagoService
                     $documento instanceof GuiaMovimiento => $this->guias->aprobar($documento),
                 };
 
-                $this->emitirRecibo($documento, $liquidacion, $pago);
+                $recibo = $this->emitirRecibo($documento, $liquidacion, $pago);
                 $this->liquidaciones->cerrarEnHistorial($documento, 'pagada');
+
+                return $recibo;
             });
         } catch (CupoInvalidoException|CarnetInvalidoException|PermisoOperativoException $e) {
             // Pagado, pero una regla de Jichi lo frena (p. ej. la autorización fue revocada).
             return $this->no('está pagado en Recaudaciones, pero no se pudo aprobar: '.$e->getMessage());
         }
+
+        // El aviso en vivo al panel y al portal del titular (Reverb), con todo ya escrito: si esto
+        // corre dentro de otra transacción, espera su commit. Si Reverb no responde, no rompe nada.
+        $aprobadoPor = auth()->id();
+        DB::afterCommit(function () use ($recibo, $aprobadoPor): void {
+            TramiteAprobado::anunciar($recibo, $aprobadoPor);
+            TramiteAprobadoPortal::anunciar($recibo);
+        });
 
         // Ya emitido: el documento y su recibo se guardan en PDF tal como salen. Después de
         // responder (defer), fuera de la transacción; si falla, se arma en la primera impresión.
@@ -213,7 +225,7 @@ class ConfirmarPagoService
     }
 
     /** El recibo con la boleta tal como la validó SIREB, congelada. */
-    private function emitirRecibo(Model $documento, array $liquidacion, ?array $pago): void
+    private function emitirRecibo(Model $documento, array $liquidacion, ?array $pago): Recibo
     {
         // Aprueba `pagada` aunque SIREB no mande el detalle del pago: el recibo sale con el monto de la liquidación.
         $pago ??= [];
@@ -232,6 +244,8 @@ class ConfirmarPagoService
         ]);
 
         $recibo->asignarCodigo();
+
+        return $recibo;
     }
 
     /** La boleta del depósito o, en un pago QR, su transacción. */

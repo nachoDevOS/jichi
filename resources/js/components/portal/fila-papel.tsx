@@ -1,7 +1,9 @@
 import { CalendarClock, ExternalLink } from 'lucide-react';
+import { useState } from 'react';
 import { detalleDocumento, ICONO_DOCUMENTO, kg } from '@/components/portal/documento';
 import { AvisoRetiroCarnet, BotonDescarga, EstadoChip } from '@/components/portal/piezas';
 import { nivelDisponible, porcentaje } from '@/components/panel/comunes/ficha';
+import { brillaPorAprobado } from '@/hooks/use-aprobaciones-portal';
 import { cn, fecha, fechaHora } from '@/lib/utils';
 import type { AprovechamientoPortal, PapelPortal } from '@/types/portal';
 
@@ -19,6 +21,8 @@ const CHIP: Record<NonNullable<PapelPortal['situacion']>, { color: string; texto
  * cuándo venció o por qué se dio de baja; lo vigente, con cuánto le queda.
  */
 export function FilaPapel({ papel }: { papel: PapelPortal }) {
+    // Recién aprobado (lo avisó Reverb): al aparecer en la lista, brilla un momento.
+    const [brilla] = useState(() => brillaPorAprobado(papel.codigo));
     const { icono: Icono, tono } = ICONO_DOCUMENTO[papel.clase];
     const situacion = papel.situacion ?? 'vencido';
     const vigente = situacion === 'vigente';
@@ -31,6 +35,7 @@ export function FilaPapel({ papel }: { papel: PapelPortal }) {
             className={cn(
                 'rounded-2xl border bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md sm:p-4',
                 vigente ? 'border-emerald-200' : 'border-slate-200 bg-white/70',
+                brilla && 'brillo-aprobado',
             )}
         >
             <div className="flex items-center gap-3">

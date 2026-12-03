@@ -6,6 +6,7 @@ import type { ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { inicializarApariencia } from '@/hooks/use-apariencia';
 import { bloquearRuedaEnNumericos } from '@/lib/rueda-numerica';
+import { configurarTiempoReal } from '@/lib/tiempo-real';
 
 /**
  *  Punto de entrada de todo el frontend
@@ -46,3 +47,6 @@ inicializarApariencia();
 
 // La rueda del mouse no cambia los números de los formularios.
 bloquearRuedaEnNumericos();
+
+// Reverb (aviso de aprobación en vivo), solo si se compiló con sus variables.
+configurarTiempoReal();
