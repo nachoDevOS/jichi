@@ -49,7 +49,7 @@ class User extends Authenticatable
 
     public function accesos(): HasMany
     {
-        return $this->hasMany(Acceso::class)->latest();
+        return $this->hasMany(Acceso::class)->latest()->latest('id');
     }
 
     /** Solo en las cuentas del portal. */

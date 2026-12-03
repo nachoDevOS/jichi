@@ -340,13 +340,13 @@ El procedimiento detallado está en
 ## Verificar antes de dar algo por terminado
 
 ```sh
-php artisan test        # las pruebas (296; SIREB simulado: ninguna sale a la red)
+php artisan test        # las pruebas (297; SIREB simulado: ninguna sale a la red)
 npx tsc --noEmit        # tipos de TypeScript
 ./vendor/bin/pint       # formato del PHP
 npm run build           # que el frontend compile
 ```
 
-> **Las pruebas de hoy son 296** (03/12/2026). Empezaron el 13/10/2026 con 29, solo
+> **Las pruebas de hoy son 297** (03/12/2026). Empezaron el 13/10/2026 con 29, solo
 > de la guía; el pago por QR, el webhook y el pago observado están en `tests/Feature/Pagos/`. Las
 > 92 del 12/10/2026 **nunca se commitearon y se perdieron**: la carpeta `tests/`
 > no existía. **`tests/` va en el commit, siempre.** Corren sobre SQLite en
@@ -793,6 +793,15 @@ Los tres tienen que pasar.
   `z-50` vale solo adentro de él, y la barra (`z-40`) lo tapa. Un modal que se abre
   desde la barra superior va con `createPortal(…, document.body)`. Ver
   `components/panel/manual/boton-manual.tsx`.
+- **Ordenar por una columna que guarda un DÍA necesita desempate** (03/12/2026). Varias
+  autorizaciones pedidas el mismo día salían por `fecha_solicitud` en el orden que eligiera
+  PostgreSQL, y la ficha del beneficiario marcaba «Actual» una revocada. Va
+  `->orderByDesc('fecha')->orderByDesc('id')`. SQLite devuelve los empates en orden de
+  inserción y lo esconde. Ver `ExpedienteBeneficiario::aprovechamientos()`. Vale también para
+  un `created_at` (dos filas en el mismo segundo) y es peor con `paginate()`: repite o saltea
+  filas entre páginas. **Y un `DESC` sobre una columna con NULL** —`fecha_emision` hasta la
+  firma— pone los NULL PRIMERO en PostgreSQL y al final en SQLite: va
+  `orderByRaw('col is null')` antes (ver `DashboardController::ultimosCarnets()`).
 - **`->withQueryString()`** en todo paginador con filtros, o al cambiar de página
   se pierden.
 - **Las `VITE_REVERB_*` se graban en el JavaScript AL COMPILAR, no al arrancar** (03/12/2026).

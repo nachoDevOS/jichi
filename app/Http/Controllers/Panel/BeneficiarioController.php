@@ -239,7 +239,7 @@ class BeneficiarioController extends Controller
              */
             'cupos' => ExpedienteBeneficiario::aprovechamientos($beneficiario)
                 // Las guías que le compraron: cada una descontó sus kilos (sin N+1).
-                ->load(['guias' => fn ($q) => $q->orderBy('created_at'), 'guias.carnet.beneficiario'])
+                ->load(['guias' => fn ($q) => $q->orderBy('created_at')->orderBy('nro'), 'guias.carnet.beneficiario'])
                 ->map(fn (AprovechamientoPesq $a): array => [
                     'id' => $a->id,
                     'descripcion' => $a->escala,
@@ -430,7 +430,7 @@ class BeneficiarioController extends Controller
             : $beneficiario->aprovechamientos()->vigentes()->get();
 
         return $cupos
-            ->sortByDesc('fecha_solicitud')
+            ->sortBy([['fecha_solicitud', 'desc'], ['id', 'desc']])
             ->map(fn (AprovechamientoPesq $a): array => [
                 'id' => $a->id,
                 'descripcion' => $a->escala,

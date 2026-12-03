@@ -35,7 +35,8 @@ trait Auditable
 
     public function auditorias(): MorphMany
     {
-        return $this->morphMany(Auditoria::class, 'auditable')->latest();
+        // Crear y aprobar en el mismo request caen en el mismo segundo: el id desempata.
+        return $this->morphMany(Auditoria::class, 'auditable')->latest()->latest('id');
     }
 
     /**

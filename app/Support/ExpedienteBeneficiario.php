@@ -68,8 +68,10 @@ class ExpedienteBeneficiario
     public static function aprovechamientos(Beneficiario $beneficiario): Collection
     {
         return $beneficiario->aprovechamientos()
-            // Por la SOLICITUD: la emisión está en NULL hasta la firma.
+            // Por la SOLICITUD: la emisión está en NULL hasta la firma. Es un DÍA: varias
+            // del mismo día quedaban en el orden que se le ocurra al motor; desempata el id.
             ->orderByDesc('fecha_solicitud')
+            ->orderByDesc('id')
             ->get();
     }
 }

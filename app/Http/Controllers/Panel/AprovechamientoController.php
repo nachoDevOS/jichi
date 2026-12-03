@@ -245,7 +245,7 @@ class AprovechamientoController extends Controller
             'kilos' => null,
             'comprador' => null,
             'pendiente' => false,
-        ]])->concat($guias->sortBy('created_at')->map(function (GuiaMovimiento $g) use (&$disponible): array {
+        ]])->concat($guias->sortBy([['created_at', 'asc'], ['nro', 'asc']])->map(function (GuiaMovimiento $g) use (&$disponible): array {
             $disponible -= (float) $g->peso_total_kg;
 
             return [
@@ -309,6 +309,7 @@ class AprovechamientoController extends Controller
             'carnets' => $aprovechamiento->carnets()
                 ->with('documentoEmitido')
                 ->latest('created_at')
+                ->latest('id')
                 ->get()
                 // El padre ya está en memoria: sin esto, «sin efecto» consulta por fila.
                 ->each(fn (Carnet $c) => $c->setRelation('aprovechamiento', $aprovechamiento))
@@ -338,6 +339,7 @@ class AprovechamientoController extends Controller
                 ->vigentes()
                 ->with('aprovechamiento')
                 ->latest('fecha_emision')
+                ->latest('id')
                 ->get()
                 ->first(fn (Carnet $c): bool => $c->puedeEmitirFaenas())?->id,
 

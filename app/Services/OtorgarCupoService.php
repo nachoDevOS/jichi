@@ -177,6 +177,7 @@ class OtorgarCupoService
              */
             ->enCurso()
             ->latest('fecha_solicitud')
+            ->latest('id')
             ->first();
     }
 

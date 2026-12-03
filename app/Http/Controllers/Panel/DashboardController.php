@@ -290,6 +290,7 @@ class DashboardController extends Controller
         return Recibo::query()
             ->with('beneficiario:'.self::COLUMNAS_NOMBRE)
             ->latest('created_at')
+            ->latest('id')
             ->limit(7)
             ->get()
             ->map(fn (Recibo $r): array => [
@@ -320,7 +321,10 @@ class DashboardController extends Controller
                 'asociacion:id,nombre,sigla',
                 'aprovechamiento:id,estado',
             ])
+            // Las sin emitir (NULL) al final: PostgreSQL las pone PRIMERO en un DESC, SQLite al final.
+            ->orderByRaw('carnets.fecha_emision is null')
             ->latest('fecha_emision')
+            ->latest('id')
             ->limit(10)
             ->get()
             ->map(fn (Carnet $c): array => [

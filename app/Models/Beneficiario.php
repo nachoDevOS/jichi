@@ -218,6 +218,7 @@ class Beneficiario extends Model
             ->where('estado', EstadoCarnet::Aprobado)
             ->whereDate('fecha_vencimiento', '>=', now()->toDateString())
             ->latest('fecha_emision')
+            ->latest('id')
             ->first();
     }
 

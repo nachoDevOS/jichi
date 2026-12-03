@@ -62,8 +62,13 @@ export function PestanaPescador({
     moneda: string;
 }) {
     const periodos = armarPeriodos(carnets, cupos, faenas);
-    // El actual: el de la cédula vigente; si no hay, el más nuevo.
-    const actual = periodos.find((p) => p.carnets.some((c) => c.vigente)) ?? periodos[0] ?? null;
+    // El actual: el de la cédula vigente; si no hay, el de la autorización vigente (sin cédula
+    // todavía); si tampoco, el más nuevo. Sin el segundo paso, «Actual» caía en una revocada.
+    const actual =
+        periodos.find((p) => p.carnets.some((c) => c.vigente)) ??
+        periodos.find((p) => p.cupo?.vigente) ??
+        periodos[0] ??
+        null;
     const [elegido, setElegido] = useState<string | null>(actual?.clave ?? null);
     const periodo = periodos.find((p) => p.clave === elegido) ?? actual;
 

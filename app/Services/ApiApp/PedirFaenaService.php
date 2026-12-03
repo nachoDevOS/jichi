@@ -116,6 +116,7 @@ class PedirFaenaService
         $vigente = $beneficiario->faenas()
             ->vigentes()
             ->orderByDesc('permisos_faena.fecha_desembarque')
+            ->orderByDesc('permisos_faena.nro')
             ->first();
 
         return $vigente === null ? null

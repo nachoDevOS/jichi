@@ -351,6 +351,7 @@ class EmitirCarnetService
             ->deTipo($actor)
             ->vigentes()
             ->latest('fecha_solicitud')
+            ->latest('id')
             ->first();
     }
 
@@ -376,6 +377,7 @@ class EmitirCarnetService
             ->deBeneficiario($beneficiario->id)
             ->vigentes()
             ->latest('fecha_solicitud')
+            ->latest('id')
             ->first();
     }
 }

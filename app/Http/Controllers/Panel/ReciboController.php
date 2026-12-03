@@ -63,7 +63,9 @@ class ReciboController extends Controller
             })
             ->when($filtros['desde'], fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
             ->when($filtros['hasta'], fn ($q, $h) => $q->whereDate('created_at', '<=', $h))
+            // El id desempata: con dos del mismo segundo, el paginador repetía o salteaba filas.
             ->latest('created_at')
+            ->latest('id')
             ->paginate($filtros['por_pagina'])
             ->withQueryString()
             ->through(fn (Recibo $r): array => [
