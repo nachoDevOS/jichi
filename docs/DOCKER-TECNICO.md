@@ -50,8 +50,11 @@ Queda en **http://localhost:8090**, con `admin@admin.com` y la contraseña de
   (`--no-dev`). Por eso los catálogos se siembran aparte.
 - **Adjuntos en disco local, en el volumen `adjuntos`** (`storage/app`). Para
   usar S3/Spaces se pasan `FILESYSTEM_DISK=s3` y las `AWS_*`.
-- **Límites de subida:** `upload_max_filesize=4M`, `post_max_size=16M`. El
-  carnet sube cédula, aval y foto en un solo POST.
+- **Límites de subida:** `upload_max_filesize=6M` (04/12/2026; antes 4M),
+  `post_max_size=16M`. El carnet sube cédula, aval y foto de 3 MB en un solo POST, y
+  el pago manual un comprobante de hasta 5 MB (`JICHI_COMPROBANTE_PAGO_MAX_KB`). Un
+  archivo más grande que `upload_max_filesize` llega vacío y el operador ve «no se
+  pudo subir»: este límite siempre por encima de las dos variables de peso.
 - **`storage/fonts` se crea en la imagen:** ahí DomPDF escribe su caché de fuentes.
 
 ## Trampas

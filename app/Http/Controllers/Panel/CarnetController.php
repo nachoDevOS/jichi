@@ -544,7 +544,7 @@ class CarnetController extends Controller
     public function cargarPago(CargarPagoRequest $request, Carnet $carnet, CargarPagoService $carga): RedirectResponse
     {
         $datos = $request->validated();
-        $resultado = $carga->cargar($carnet, $datos['numero_transaccion'], $datos['banco'], $request->file('comprobante'));
+        $resultado = $carga->cargar($carnet, $datos['numero_transaccion'], $datos['banco'], $datos['fecha_deposito'], $request->file('comprobante'));
 
         return back()->with($resultado['cargado'] ? 'exito' : 'aviso', $resultado['mensaje']);
     }

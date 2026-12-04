@@ -1,6 +1,6 @@
 import { Check, FileText, ImageIcon, Paperclip, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useArchivos } from '@/hooks/use-archivos';
+import { useArchivos, type TiposArchivo } from '@/hooks/use-archivos';
 import { cn } from '@/lib/utils';
 
 /**
@@ -11,6 +11,8 @@ export function SelectorArchivo({
     archivo,
     onElegir,
     soloImagen = false,
+    tipos,
+    maxKb,
     error,
 }: {
     id: string;
@@ -19,6 +21,10 @@ export function SelectorArchivo({
     onElegir: (archivo: File | null) => void;
     /** Para la fotografía: solo acepta imagen, no PDF. */
     soloImagen?: boolean;
+    /** Formatos propios en vez de los del sistema. */
+    tipos?: TiposArchivo;
+    /** Otro peso máximo que el del sistema (el comprobante de pago). */
+    maxKb?: number;
     /** Error que devolvió el servidor para este campo. */
     error?: string;
 }) {
@@ -55,7 +61,7 @@ export function SelectorArchivo({
             return;
         }
 
-        const motivo = validar(elegido, { soloImagen });
+        const motivo = validar(elegido, { soloImagen, tipos, maxKb });
 
         if (motivo) {
             setRechazo(motivo);
@@ -89,7 +95,7 @@ export function SelectorArchivo({
                 ref={entrada}
                 id={id}
                 type="file"
-                accept={soloImagen ? aceptaImagen : acepta}
+                accept={tipos?.mimes ?? (soloImagen ? aceptaImagen : acepta)}
                 className="sr-only"
                 onChange={(e) => elegir(e.target.files?.[0] ?? null)}
             />

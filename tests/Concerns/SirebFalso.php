@@ -6,6 +6,7 @@ use App\Enums\ConceptoArancel;
 use App\Models\ArancelSireb;
 use App\Models\ArancelTarifa;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
@@ -46,6 +47,9 @@ trait SirebFalso
 
     /** Cuántas veces se pidió el listado `GET /liquidaciones`. */
     protected int $listadosPedidos = 0;
+
+    /** @var list<array<string, mixed>> Lo que llegó a `POST …/pago-manual`: campos y nombres de archivo. */
+    protected array $pagosCargados = [];
 
     protected function simularSireb(): void
     {
@@ -104,6 +108,10 @@ trait SirebFalso
                 return $this->simularPagoFalso($m[1], (string) ($request->data()['transaccion_id'] ?? ''));
             }
 
+            if (preg_match('#/liquidaciones/([^/]+)/pago-manual$#', $ruta, $m)) {
+                return $this->pagoManualFalso($m[1], $request);
+            }
+
             if (preg_match('#/liquidaciones/([^/]+)/anular$#', $ruta, $m)) {
                 // Como SIREB: una liquidación ya pagada no se anula (27/11/2026).
                 if (($this->liquidaciones[$m[1]]['estado'] ?? null) === 'pagada') {
@@ -121,6 +129,42 @@ trait SirebFalso
 
             return Http::response(['error' => "Ruta no simulada: {$request->method()} {$url}"], 500);
         });
+    }
+
+    /**
+     * `POST …/pago-manual` como desde HU-104 (03/12/2026): multipart con `archivos[]` obligatorio,
+     * un pago por liquidación, la boleta no se repite y una vencida solo con depósito hasta su vencimiento.
+     */
+    private function pagoManualFalso(string $id, Request $request)
+    {
+        $partes = collect($request->isMultipart() ? $request->data() : []);
+        $campo = fn (string $nombre) => $partes->firstWhere('name', $nombre)['contents'] ?? null;
+        $archivos = $partes->where('name', 'archivos[]')->pluck('filename')->values()->all();
+        $liquidacion = $this->liquidaciones[$id] ?? null;
+        $boleta = (string) $campo('numero_boleta');
+        $error = fn (string $codigo) => Http::response(['codigo' => $codigo, 'mensaje' => $codigo], 422);
+
+        $this->pagosCargados[] = ['liquidacion' => $id, 'numero_boleta' => $boleta, 'entidad_bancaria' => $campo('entidad_bancaria'),
+            'fecha_deposito' => $campo('fecha_deposito'), 'archivos' => $archivos, 'multipart' => $request->isMultipart()];
+
+        if ($liquidacion === null) {
+            return Http::response([], 404);
+        }
+
+        $vence = isset($liquidacion['fecha_vencimiento']) ? Carbon::parse($liquidacion['fecha_vencimiento'])->timezone('America/La_Paz')->toDateString() : null;
+
+        return match (true) {
+            ! $request->isMultipart() || $archivos === [] => $error('SOLICITUD_INVALIDA'),
+            $liquidacion['pago'] !== null => $error('PAGO_YA_EXISTE'),
+            collect($this->liquidaciones)->contains(fn ($l) => ($l['pago']['numero_boleta'] ?? null) === $boleta) => $error('BOLETA_REPETIDA'),
+            $liquidacion['estado'] === 'vencida' && ($vence === null || $campo('fecha_deposito') > $vence),
+            ! in_array($liquidacion['estado'], ['pendiente', 'vencida'], true) => $error('LIQUIDACION_NO_PAGABLE'),
+            default => Http::response(['data' => $this->liquidaciones[$id]['pago'] = [
+                'id' => (string) Str::uuid(), 'tipo_pago' => 'manual', 'monto_pagado' => $liquidacion['monto'], 'estado' => 'pendiente',
+                'fecha_pago' => now()->toIso8601String(), 'numero_boleta' => $boleta, 'entidad_bancaria' => $campo('entidad_bancaria'),
+                'fecha_deposito' => $campo('fecha_deposito'), 'fecha_validacion' => null, 'medio' => null, 'transaccion_id' => null, 'simulado' => false,
+            ]], 201),
+        };
     }
 
     /** `GET /liquidaciones?estado=&pagina=&por_pagina=`, paginado como SIREB. El filtro `desde` no se simula. */

@@ -350,17 +350,36 @@ Idempotency-Key: 9f3c2a1e-7b4d-4e8a-b1c2-5d6e7f8a9b0c
 `CargarPagoService::cargar()` **solo carga**: valida un encargado de SIREB y
 aprueba `ConfirmarPagoService`, como siempre.
 
-1. Consulta `GET /liquidaciones/{id}`. Se carga **solo** si está `pendiente` —ni
-   vencida, ni pagada, ni anulada— **y sin ningún pago**. Si no, no carga y corre
-   `verificar()` para poner la ficha al día (muestra el pago o aprueba).
-2. `POST /liquidaciones/{id}/pago-manual` con `numero_boleta` (el «N° de
-   transacción», 50), `entidad_bancaria` (100) y, si se adjuntó, `comprobante_url`
-   (09/10/2026): el archivo se sube antes con `StorageController::file()` a `pagos/`
-   y va su URL completa (`Archivos::url()`), no la ruta; si SIREB no lo toma, se
-   borra. La ruta queda en `sireb_envio.comprobante`. Monto y fecha los pone SIREB. Sin `Idempotency-Key`: reintentar es
-   seguro porque un segundo pago da `422 PAGO_YA_EXISTE`.
+1. Consulta `GET /liquidaciones/{id}`. Se carga **solo** sin ningún pago y con la
+   liquidación `pendiente`, o **`vencida` si el depósito se hizo hasta el día de su
+   vencimiento** (03/12/2026; el día de Bolivia, de `fecha_vencimiento`). Ni pagada ni
+   anulada. Si no, no carga y corre `verificar()` para poner la ficha al día.
+2. `POST /liquidaciones/{id}/pago-manual` en **`multipart/form-data`** (HU-104 de SIREB,
+   03/12/2026; antes JSON) con `numero_boleta` (el «N° de transacción», 50),
+   `entidad_bancaria` (100), `fecha_deposito` (el día de la boleta, no futuro) y el
+   **comprobante obligatorio** en `archivos[]`: **uno solo** (SIREB acepta hasta 5; acá se
+   pidió uno, 04/12/2026), JPG, PNG o PDF —**sin WEBP**—. Su peso lo dice
+   `JICHI_COMPROBANTE_PAGO_MAX_KB` (5120 = 5 MB; `archivos.comprobante_pago_max_kb`): **se
+   puede bajar, no pasar** los 5 MB de SIREB, o el rechazo saldría recién allá. Es la única
+   subida con otro tope que los 3 MB del sistema, y el `upload_max_filesize` de PHP tiene
+   que ser mayor. Sin comprobante SIREB responde
+   `422 SOLICITUD_INVALIDA`. Los archivos van como texto, no como stream, para que un
+   reintento los vuelva a mandar; al log de SIREB va solo nombre y tamaño.
+   **Copia en Jichi:** antes de llamar, cada archivo se sube con `StorageController::file()`
+   a `pagos/`; la ruta queda en `sireb_envio.comprobante` y se borra si SIREB no lo
+   toma. (El viejo `comprobante_url` nunca estuvo en el contrato: SIREB lo ignoraba.) Sin
+   `Idempotency-Key`: reintentar es seguro porque un segundo pago da `422 PAGO_YA_EXISTE`.
 3. 201 → guarda el pago en `sireb_envio.pago` y la ficha lo muestra «Por validar».
-   422 o sin respuesta → no carga y vuelve a consultar.
+   422 → un mensaje por código (`BOLETA_REPETIDA`: «ese N° ya está en otro pago»;
+   `PAGO_YA_EXISTE`, `LIQUIDACION_NO_PAGABLE`, `SOLICITUD_INVALIDA`). Sin respuesta → no
+   carga y vuelve a consultar.
+
+**Vencida con un depósito cargado no está «caída»** (`liquidacionCaida()` devuelve null):
+el comando y el portal la siguen consultando, no se ofrece «Generar nueva liquidación» y,
+cuando SIREB la valida, se aprueba como siempre. La ficha muestra hasta qué día vale el
+depósito (`sireb.vence`) y el botón «Ya depositó a tiempo: cargar la boleta».
+
+Pruebas: `tests/Feature/Pagos/CargarPagoTest.php` (7).
 
 `puede_cargar_pago` (`LiquidableSireb::puedeCargarPago()`) mira la última consulta
 guardada; la que manda es la del paso 1.
@@ -512,10 +531,14 @@ SIREB revisa un depósito cargado y **no lo aprueba**. El trámite **sigue pendi
 se aprobó— y lo corrige Recaudaciones; cuando lo valida, llega `pago_confirmado` y Jichi
 aprueba como siempre.
 
-**Por qué hace falta el aviso:** después del rechazo, `GET /liquidaciones/{id}` ya **no
-muestra el pago** (su estado solo puede ser `pendiente` o `confirmado`). Sin la marca, la
-consulta siguiente diría «Falta pagar» y el portal ofrecería pagar otra vez —por QR— lo que
-SIREB todavía tiene en revisión. **El webhook es la única forma de enterarse.**
+**Lo que se vio en test el 03/12/2026:** después del rechazo, `GET /liquidaciones/{id}`
+sigue mostrando el pago, con **`estado: "observado"`** —un valor que el esquema del pago del
+contrato no lista: dice solo `pendiente` y `confirmado`—. Por eso «Cargar pago» no se
+ofrece: hay un pago. **Y SIREB tampoco deja cargar otro**: con un pago observado responde
+`422 PAGO_YA_EXISTE` («un observado lo corrige SIREB»). Que el titular cargue otra boleta
+después de un rechazo **lo tiene que habilitar Paititi** (anular el pago al rechazarlo, o
+aceptar uno nuevo sobre el observado); en Jichi, el día que pase, «Cargar pago» vuelve solo.
+El aviso del webhook llegó **sin el número de boleta**.
 
 - **La marca va en `sireb_envio.rechazo`** (JSON, sin migración): `desde`, `pago_id`,
   `numero_boleta`, `entidad_bancaria`, sacados del cuerpo del aviso. La escribe
@@ -542,9 +565,8 @@ SIREB todavía tiene en revisión. **El webhook es la única forma de enterarse.
     y apaga `puede_pagar_qr`. **`pago` conserva sus cuatro valores** (la app ya publicada no
     conoce otro).
 - **No se ofrece volver a cargar la boleta** desde Jichi: lo corrige Recaudaciones, en SIREB.
-- **Sin confirmar con SIREB todavía:** que mande `pago_rechazado` de verdad (en los registros
-  locales solo se vio `pago_confirmado`) y que el cuerpo traiga `liquidacion.pago` con su `id`.
-  Sin `pago.id` la marca vale igual, solo no se invalida al cargar otra boleta.
+- **Probado en test.sireb el 03/12/2026:** el aviso llega con `liquidacion.pago.id` y sin el
+  número de boleta, y el pago sigue en la consulta como `observado` (ver arriba).
 
 Pruebas: `tests/Feature/Pagos/DepositoObservadoTest.php` (7).
 
@@ -583,14 +605,15 @@ El estado del trámite no cambia nunca. La vencida no se pide anular en SIREB.
 **Decide SOLO el estado de la liquidación** (08/10/2026): `pagada` aprueba —sin
 exigir que el pago venga `confirmado`; sin detalle del pago, el recibo sale con el
 monto de la liquidación—; `vencida` y `anulada` no tocan el estado y ofrecen generar
-otra. **Una vencida nunca tiene pago**: en SIREB vence porque no se pagó, así que
-generar otra no puede cobrar dos veces.
+otra. Una vencida **sin** pago no se cobra más; una vencida **con** un depósito cargado
+(hecho a tiempo, 03/12/2026) no está caída y no ofrece generar otra, así que no se puede
+cobrar dos veces.
 
 **Con la liquidación vencida o anulada la ficha ofrece este botón y «Verificar
-pago»**, pero no «Cargar pago» ni el QR (`liquidacionCaida()`, `puedeCargarPago()`).
-«Verificar pago» sí vuelve a consultar a SIREB; el comando de cada 10 minutos las
-saltea. Cargar pago lo frena además el servidor: solo carga sobre una
-liquidación `pendiente` y sin pago.
+pago»**, no el QR. Con la **vencida** ofrece además «Ya depositó a tiempo: cargar la
+boleta» (`puedeCargarPago()`), que el servidor acepta solo si la fecha del depósito es de
+hasta el vencimiento. «Verificar pago» sí vuelve a consultar a SIREB; el comando de cada
+10 minutos las saltea.
 
 **El historial** (`sireb_historial`) lo escribe `LiquidarSirebService`: `enviar()`
 agrega la entrada al registrarse —lo que SIREB no creó no se anota— y la cierran

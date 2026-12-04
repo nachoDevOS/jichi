@@ -37,8 +37,8 @@ services:
       # serversideup/php: al arrancar corre storage:link, migrate --force y los caches
       AUTORUN_ENABLED: "true"
       PHP_OPCACHE_ENABLE: "1"
-      # El carnet sube cédula, aval y foto en un solo POST, hasta 3 MB cada uno
-      PHP_UPLOAD_MAX_FILE_SIZE: 4M
+      # El carnet sube cédula, aval y foto (3 MB c/u); el comprobante del pago manual, 5 MB
+      PHP_UPLOAD_MAX_FILE_SIZE: 6M
       PHP_POST_MAX_SIZE: 16M
       HEALTHCHECK_PATH: /up
     volumes:

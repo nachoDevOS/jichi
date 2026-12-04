@@ -5,6 +5,7 @@ namespace App\Traits;
 use App\Enums\EstadoLiquidacionSireb;
 use App\Models\Beneficiario;
 use App\Models\Recibo;
+use App\Services\CargarPagoService;
 use App\Services\ConfirmarPagoService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
@@ -107,8 +108,9 @@ trait LiquidableSireb
      */
     public function puedeCargarPago(): bool
     {
+        // Sobre una VENCIDA también: SIREB acepta el depósito hecho hasta el día del vencimiento.
         return $this->estado->estaAbierto() && $this->registradoEnSireb() && empty($this->sireb_envio['pago'])
-            && $this->liquidacionCaida() === null;
+            && $this->liquidacionCaida() !== 'anulada';
     }
 
     /** ¿Se ofrece «Verificar pago»? Siempre que esté pendiente: también con la liquidación vencida o anulada. */
@@ -125,12 +127,17 @@ trait LiquidableSireb
     {
         $estado = $this->sireb_envio['consulta']['estado'] ?? null;
 
+        // Vencida CON un depósito cargado (hecho a tiempo): no se perdió, está en revisión.
+        if ($estado === 'vencida' && ! empty($this->sireb_envio['pago'])) {
+            return null;
+        }
+
         return $this->registradoEnSireb() && in_array($estado, ['vencida', 'anulada'], true) ? $estado : null;
     }
 
     /**
      * ¿Se ofrece «Generar nueva liquidación»? Con la liquidación vencida o anulada en
-     * SIREB. Una vencida nunca tiene pago: vence porque no se pagó.
+     * SIREB y sin un depósito cargado (`liquidacionCaida()` ya lo descarta).
      */
     public function puedeRenovarLiquidacion(): bool
     {
@@ -204,6 +211,8 @@ trait LiquidableSireb
             // Distingue «nunca se preguntó» de «se preguntó y no hay pago cargado».
             'pago_consultado' => array_key_exists('pago', $this->sireb_envio ?? []),
             'caida' => $this->liquidacionCaida(),
+            // El DÍA en que vence (Bolivia): un depósito de hasta ese día se carga aunque ya venció.
+            'vence' => CargarPagoService::diaDeVencimiento($this->sireb_envio['respuesta'] ?? []),
             'puede_renovar' => $this->puedeRenovarLiquidacion(),
             // Solo un aviso del panel: no cambia el estado ni ofrece botones (02/12/2026).
             'observacion' => $this->observacionPago(),

@@ -91,6 +91,8 @@ export interface VentaSireb {
     pago_consultado: boolean;
     /** La última verificación la dio por perdida: ya no se paga. */
     caida: 'vencida' | 'anulada' | null;
+    /** El DÍA en que vence la liquidación: un depósito de hasta ese día se carga aunque ya venció. */
+    vence: string | null;
     /** Vencida o anulada: se ofrece «Generar nueva liquidación». */
     puede_renovar: boolean;
     /** Tesorería observó el pago de un trámite ya aprobado. Solo un aviso, sin botones. */

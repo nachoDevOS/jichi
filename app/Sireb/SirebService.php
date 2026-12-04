@@ -5,6 +5,7 @@ namespace App\Sireb;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -171,18 +172,20 @@ class SirebService
     /**
      * Carga la boleta con que se pagó. Queda `pendiente` hasta que la valida un encargado
      * de SIREB. Sin Idempotency-Key, pero reintentar es seguro: un segundo pago da `PAGO_YA_EXISTE`.
+     * Desde HU-104 (03/12/2026) va en multipart con el comprobante OBLIGATORIO en `archivos[]`.
+     *
+     * @param  list<UploadedFile>  $archivos  De 1 a 5: JPG, PNG o PDF.
      *
      * @throws SirebException
      */
-    public function registrarPagoManual(string $liquidacionId, string $numeroBoleta, string $entidadBancaria, ?string $comprobanteUrl = null): array
+    public function registrarPagoManual(string $liquidacionId, string $numeroBoleta, string $entidadBancaria, string $fechaDeposito, array $archivos): array
     {
         $ruta = self::RUTA_LIQUIDACIONES.'/'.$this->id($liquidacionId).'/pago-manual';
-        $respuesta = $this->enviar('post', $ruta, array_filter([
+        $respuesta = $this->enviar('post', $ruta, [
             'numero_boleta' => mb_substr($numeroBoleta, 0, 50),
             'entidad_bancaria' => mb_substr($entidadBancaria, 0, 100),
-            // La dirección completa: SIREB no puede resolver una ruta de nuestro disco.
-            'comprobante_url' => $comprobanteUrl,
-        ], fn ($valor) => $valor !== null), reintentos: self::REINTENTOS);
+            'fecha_deposito' => $fechaDeposito,
+        ], reintentos: self::REINTENTOS, archivos: $archivos);
 
         if (in_array($respuesta->status(), [404, 422], true)) {
             throw SirebException::liquidacionRechazada((string) $respuesta->json('codigo'));
@@ -276,12 +279,13 @@ class SirebService
     }
 
     /** Pide con el token en caché; si SIREB dice 401 (pudo vencer en el medio), pide otro y reintenta una vez. */
-    private function enviar(string $metodo, string $ruta, array $datos = [], array $cabeceras = [], int $reintentos = 0): Response
+    /** @param  list<UploadedFile>  $archivos  Con archivos, va en multipart como `archivos[]`. */
+    private function enviar(string $metodo, string $ruta, array $datos = [], array $cabeceras = [], int $reintentos = 0, array $archivos = []): Response
     {
-        $respuesta = $this->pedir($metodo, $ruta, $datos, $cabeceras, $reintentos, $this->token());
+        $respuesta = $this->pedir($metodo, $ruta, $datos, $cabeceras, $reintentos, $this->token(), $archivos);
 
         if ($respuesta->status() === 401) {
-            $respuesta = $this->pedir($metodo, $ruta, $datos, $cabeceras, $reintentos, $this->token(refrescar: true));
+            $respuesta = $this->pedir($metodo, $ruta, $datos, $cabeceras, $reintentos, $this->token(refrescar: true), $archivos);
         }
 
         if (in_array($respuesta->status(), [401, 403], true)) {
@@ -301,13 +305,25 @@ class SirebService
     }
 
     /** `$reintentos`: veces de más ante red, timeout o 5xx, con 1 s de pausa. Un 4xx no cambia por insistir. */
-    private function pedir(string $metodo, string $ruta, array $datos, array $cabeceras, int $reintentos, string $token): Response
+    private function pedir(string $metodo, string $ruta, array $datos, array $cabeceras, int $reintentos, string $token, array $archivos = []): Response
     {
         $url = config('jichi.sireb.url').$ruta;
         $inicio = microtime(true);
+        $http = Http::acceptJson();
+
+        // El contenido va como TEXTO, no como stream: un reintento tiene que poder mandarlo otra vez.
+        foreach ($archivos as $archivo) {
+            $http = $http->attach('archivos[]', (string) file_get_contents($archivo->getRealPath()), $archivo->getClientOriginalName(), ['Content-Type' => $archivo->getMimeType()]);
+        }
+
+        // Al log va el nombre y el tamaño, nunca el contenido.
+        $registrados = $archivos === [] ? $datos : [...$datos, 'archivos' => array_map(
+            fn (UploadedFile $a): string => $a->getClientOriginalName().' ('.round($a->getSize() / 1024).' KB)',
+            $archivos,
+        )];
 
         try {
-            $respuesta = Http::acceptJson()
+            $respuesta = $http
                 ->withToken($token)
                 ->withHeaders($cabeceras)
                 ->connectTimeout(5)
@@ -321,13 +337,13 @@ class SirebService
                 )
                 ->{$metodo}($url, $datos);
         } catch (ConnectionException $e) {
-            $this->registrar($metodo, $url, $datos, null, $inicio, $e->getMessage());
+            $this->registrar($metodo, $url, $registrados, null, $inicio, $e->getMessage());
             Cache::put(self::CACHE_SIN_RESPUESTA, true, now()->addMinutes(2));
 
             throw SirebException::noResponde();
         }
 
-        $this->registrar($metodo, $url, $datos, $respuesta, $inicio);
+        $this->registrar($metodo, $url, $registrados, $respuesta, $inicio);
 
         return $respuesta;
     }

@@ -68,6 +68,8 @@ class HandleInertiaRequests extends Middleware
                 'max_kb' => config('jichi.archivos.max_kb'),
                 'mimes' => config('jichi.archivos.mimes'),
                 'mimes_imagen' => config('jichi.archivos.mimes_imagen'),
+                // El comprobante del pago manual: otro peso (el de SIREB, o menos).
+                'comprobante_pago_max_kb' => config('jichi.archivos.comprobante_pago_max_kb'),
             ],
 
             // Toast notifications: se leen una sola vez y se descartan.

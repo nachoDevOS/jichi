@@ -98,7 +98,7 @@ aprobó y emitió el recibo 000015 en el mismo segundo.
 | --- | --- |
 | Trait `LiquidableSireb` + columnas `sireb_*` | La liquidación de cada documento: clave, id, código público, estado, y en `sireb_envio` lo enviado, la respuesta y el último `pago` informado |
 | `LiquidarSirebService` | Prepara, envía y anula la liquidación. La `Idempotency-Key` se guarda antes de llamar. **Antes de anular consulta**: con un pago cargado no anula |
-| `CargarPagoService` | «Cargar pago»: N° de transacción y banco, solo si la liquidación está pendiente y sin pago |
+| `CargarPagoService` | «Cargar pago»: N° de transacción, banco, fecha del depósito y el comprobante **obligatorio** (un archivo de hasta 5 MB, `JICHI_COMPROBANTE_PAGO_MAX_KB`; multipart desde HU-104, 03/12/2026; Jichi guarda copia). Sobre una liquidación pendiente sin pago, o vencida si el depósito es de hasta el vencimiento |
 | `ConfirmarPagoService` | Consulta `GET /liquidaciones/{id}`: aprueba y emite el recibo, y guarda el pago informado |
 | `VerificarPagosCommand` | `jichi:verificar-pagos`, cada `SIREB_MINUTOS_VERIFICACION` minutos (por defecto 10, de 1 a 59; 03/12/2026). Es el respaldo del webhook y necesita el cron de Laravel. Menos de 2 no adelanta nada: cada trámite se consulta como mucho una vez cada 2 min (`reservarConsulta()`) |
 | `PagoObservadoService` + `RevisarPagosObservadosCommand` | El pago que Tesorería observa después de confirmado: marca y regulariza, sin tocar el estado ni el recibo. Webhook y una pasada diaria a las 06:00. Ver [SIREB.md](SIREB.md#pago-observado-por-tesorería-02122026) |
@@ -148,7 +148,8 @@ Pruebas: `tests/Feature/Pagos/AvisoAprobacionTest.php` (8).
 | Pendiente, sin pago | ✔ | ✔ se anula la liquidación | Sigue pendiente |
 | Pendiente, pago en revisión | ✘ | ✘ | Sigue pendiente, muestra el pago |
 | Pagada | ✘ | ✘ se aprueba en su lugar | Aprueba + recibo |
-| Vencida (nunca tiene pago: vence porque no se pagó) | ✘ | ✔ sin pedir anular | Se ofrece junto a «Generar nueva liquidación»; el comando no la consulta (08/10/2026) |
+| Vencida, sin pago | ✔ solo con depósito de hasta el vencimiento (03/12/2026) | ✔ sin pedir anular | Se ofrece junto a «Generar nueva liquidación»; el comando no la consulta (08/10/2026) |
+| Vencida, con el depósito cargado a tiempo | ✘ | ✘ | Sigue en revisión: el comando la consulta y aprueba cuando la validen |
 | Anulada | ✘ | ✔ sin pedir anular | Igual que vencida |
 
 El detalle —contrato con SIREB, reintentos, idempotencia— está en

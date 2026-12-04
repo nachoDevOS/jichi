@@ -97,6 +97,8 @@ export function TarjetaRecaudaciones({
     // Solo para pintar en qué tramo va el cobro; quien aprueba es ConfirmarPagoService.
     const paso: 1 | 2 | 3 = recibo ? 3 : sireb?.pago ? 2 : 1;
     const caido = Boolean(sireb?.caida) && !recibo;
+    // Vencida sin pago: SIREB acepta todavía un depósito hecho hasta el día del vencimiento.
+    const cargaTardia = sireb?.caida === 'vencida' && ofreceCarga && Boolean(rutaCargar);
     const verificar = () => verificacion.post(rutaVerificar, { preserveScroll: true });
 
     return (
@@ -166,6 +168,13 @@ export function TarjetaRecaudaciones({
                                         : 'Venció el plazo de pago.'}{' '}
                                     El trámite sigue pendiente: genere una nueva liquidación para cobrarlo.
                                 </p>
+                                {cargaTardia && (
+                                    <p className="text-sm">
+                                        Si el titular depositó
+                                        {sireb.vence ? <> hasta el <strong>{fecha(sireb.vence)}</strong></> : ' antes del vencimiento'},
+                                        cargue esa boleta en vez de generar otra.
+                                    </p>
+                                )}
                             </div>
                         </div>
                     )}
@@ -269,6 +278,13 @@ export function TarjetaRecaudaciones({
                         </p>
                     )}
 
+                    {cargaTardia && (
+                        <Button key="cargar-tardia" type="button" variant="outline" className="w-full" onClick={() => setModo('carga')}>
+                            <Banknote className="size-4" />
+                            Ya depositó a tiempo: cargar la boleta
+                        </Button>
+                    )}
+
                     {ofreceRenovar && rutaRenovar && (
                         <Button key="renovar" type="button" className="w-full" onClick={abrirRenovar}>
                             <FilePlus className="size-4" />
@@ -352,6 +368,8 @@ export function TarjetaRecaudaciones({
                     codigoPago={sireb?.codigo_publico ?? null}
                     pago={pago}
                     rutaCargar={rutaCargar}
+                    vencida={sireb?.caida === 'vencida'}
+                    vence={sireb?.vence ?? null}
                     onCerrar={cerrarModal}
                 />
             )}

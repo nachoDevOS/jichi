@@ -133,7 +133,8 @@ Cada documento registra su **liquidación** en SIREB al crearse (trait
 `LiquidableSireb`, columnas `sireb_*`, `LiquidarSirebService`; la
 `Idempotency-Key` se guarda antes de llamar). El titular paga y el pago se carga
 en SIREB —allá, o desde la ficha de Jichi con **«Cargar pago»** (N° de
-transacción y banco), solo si la liquidación está pendiente y sin pago—. El
+transacción, banco, fecha y el comprobante obligatorio desde el 03/12/2026), si la
+liquidación está pendiente y sin pago, o vencida con un depósito de hasta su vencimiento—. El
 encargado de SIREB lo valida. Jichi pregunta con `GET /liquidaciones/{id}` —botón
 «Verificar pago» y `jichi:verificar-pagos` cada 10 minutos—: `pagada` → aprueba;
 `vencida` → sigue pendiente, con aviso. La ficha muestra el pago informado («Por
@@ -243,7 +244,7 @@ resultado —o la excepción del dominio: `CarnetInvalidoException`,
 | Servicio | Qué hace |
 | --- | --- |
 | `OtorgarCupoService` | Otorgar, corregir (solo la embarcación) y eliminar la autorización |
-| `CargarPagoService` | Cargar en SIREB el pago de un trámite (N° de transacción y banco), si la liquidación está pendiente y sin pago |
+| `CargarPagoService` | Cargar en SIREB el pago de un trámite (N° de transacción, banco, fecha y comprobante en multipart), si la liquidación está pendiente y sin pago, o vencida con un depósito hecho a tiempo |
 | `RevisarCupoService` | Aprobar y **revocar** la autorización (sin cascada: ver REGLAS-NEGOCIO, Regla 5) |
 | `EmitirCarnetService` | Emitir, corregir, eliminar, revocar y reponer el carnet |
 | `RevisarCarnetService` | Aprobar el carnet (número de registro, vigencia) |
@@ -296,7 +297,8 @@ la transacción, después los archivos.
 ### 4.5 Todo archivo pasa por `StorageController::file()`
 
 Es el **único** lugar que escribe en disco: tope de **3 MB**, nombre aleatorio
-(el del usuario no se conserva nunca) y el disco que corresponde, local o s3.
+(el del usuario no se conserva nunca) y el disco que corresponde, local o s3. El
+comprobante del pago manual pasa otro tope (`maxKb:`, 5 MB por `.env`, el de SIREB).
 Nunca `->store()`, `->storeAs()` ni `Storage::put()` en otra clase. Para armar un
 enlace se pasa siempre por `Archivos::url()`.
 

@@ -162,8 +162,9 @@ class ConfirmarPagoService
         // no tocan el estado del trámite (08/10/2026).
         if ($estado !== 'pagada') {
             return $this->no(match (true) {
+                // Una vencida con un depósito hecho a tiempo no está perdida: se valida igual.
+                $pago !== null && $estado !== 'anulada' => 'el pago está cargado en Recaudaciones y falta que lo validen allá.',
                 in_array($estado, ['vencida', 'anulada'], true) => $this->motivoCaida($estado),
-                $pago !== null => 'el pago está cargado en Recaudaciones y falta que lo validen allá.',
                 default => 'todavía no se registró ningún pago en Recaudaciones (código '.$documento->sireb_codigo_publico.').',
             });
         }

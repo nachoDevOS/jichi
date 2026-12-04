@@ -1,12 +1,16 @@
 import { useForm } from '@inertiajs/react';
-import { Banknote, Info, LoaderCircle } from 'lucide-react';
+import { AlertTriangle, Banknote, Info, LoaderCircle } from 'lucide-react';
 import { type FormEvent } from 'react';
 import { PasosNumerados, ResumenCobro, VentanaPago, type DetallePago } from '@/components/panel/pagos/ventana-pago';
 import { Button } from '@/components/ui/button';
 import { Campo } from '@/components/ui/campo';
 import { Input } from '@/components/ui/input';
 import { SelectorArchivo } from '@/components/ui/selector-archivo';
-import { bs, cn } from '@/lib/utils';
+import { useArchivos } from '@/hooks/use-archivos';
+import { bs, cn, fecha, fechaInput } from '@/lib/utils';
+
+/** Lo que acepta SIREB en `archivos[]` (HU-104): sin WEBP. El peso: `comprobantePago`. */
+const TIPOS_COMPROBANTE = { mimes: 'image/jpeg,image/png,application/pdf', mensaje: 'El comprobante tiene que ser una foto JPG o PNG, o un PDF.' };
 
 /** Cargar en SIREB la boleta de un depósito ya hecho. Validarlo sigue siendo de Recaudaciones. */
 export function ModalCargarPago({
@@ -15,6 +19,8 @@ export function ModalCargarPago({
     codigoPago,
     pago,
     rutaCargar,
+    vencida = false,
+    vence = null,
     onCerrar,
 }: {
     abierto: boolean;
@@ -23,11 +29,16 @@ export function ModalCargarPago({
     pago?: DetallePago;
     /** `route('carnets.cargar-pago', id)`. */
     rutaCargar: string;
+    /** La liquidación venció: solo sirve un depósito de hasta el día `vence`. */
+    vencida?: boolean;
+    vence?: string | null;
     onCerrar: () => void;
 }) {
-    const carga = useForm<{ numero_transaccion: string; banco: string; comprobante: File | null }>({
+    const { comprobantePago } = useArchivos();
+    const carga = useForm<{ numero_transaccion: string; banco: string; fecha_deposito: string; comprobante: File | null }>({
         numero_transaccion: '',
         banco: '',
+        fecha_deposito: fechaInput(new Date()),
         comprobante: null,
     });
 
@@ -75,6 +86,16 @@ export function ModalCargarPago({
         >
             <div className="grid gap-6 p-5 text-sm md:grid-cols-[1fr_18rem]">
                 <form id="form-cargar-pago" onSubmit={cargar} className="space-y-4" noValidate>
+                    {vencida && (
+                        <p className="flex items-start gap-2 rounded-lg bg-amber-50 p-3 text-amber-900 dark:bg-amber-500/10 dark:text-amber-100">
+                            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                            <span>
+                                El cobro venció{vence && <> el <strong>{fecha(vence)}</strong></>}. Solo se carga si el
+                                depósito se hizo hasta ese día; si no, genere una nueva liquidación.
+                            </span>
+                        </p>
+                    )}
+
                     <p className="flex items-start gap-2 rounded-lg bg-sky-50 p-3 text-sky-900 dark:bg-sky-500/10 dark:text-sky-100">
                         <Info className="mt-0.5 size-4 shrink-0" />
                         <span>
@@ -143,12 +164,37 @@ export function ModalCargarPago({
                         </datalist>
                     </Campo>
 
-                    <Campo etiqueta="Foto o PDF del comprobante (opcional, hasta 3 MB)" htmlFor="comprobante">
+                    <Campo
+                        etiqueta="Fecha del depósito"
+                        htmlFor="fecha_deposito"
+                        error={carga.errors.fecha_deposito}
+                        ayuda="La que figura en la boleta."
+                        obligatorio
+                    >
+                        <Input
+                            id="fecha_deposito"
+                            type="date"
+                            value={carga.data.fecha_deposito}
+                            max={fechaInput(new Date())}
+                            onChange={(e) => carga.setData('fecha_deposito', e.target.value)}
+                            aria-invalid={Boolean(carga.errors.fecha_deposito)}
+                            className="w-44"
+                        />
+                    </Campo>
+
+                    {/* Obligatorio desde HU-104: Recaudaciones no registra el pago sin comprobante. */}
+                    <Campo
+                        etiqueta={`Foto o PDF de la boleta (hasta ${comprobantePago.maxMb} MB)`}
+                        htmlFor="comprobante"
+                        error={carga.errors.comprobante}
+                        obligatorio
+                    >
                         <SelectorArchivo
                             id="comprobante"
                             archivo={carga.data.comprobante}
-                            onElegir={(archivo) => carga.setData('comprobante', archivo)}
-                            error={carga.errors.comprobante}
+                            onElegir={(elegido) => carga.setData('comprobante', elegido)}
+                            tipos={TIPOS_COMPROBANTE}
+                            maxKb={comprobantePago.maxKb}
                         />
                     </Campo>
                 </form>

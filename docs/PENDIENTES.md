@@ -97,8 +97,20 @@ aprobación. El webhook, probado en test el 03/12/2026.
 se guarda el aviso, sale en vivo en el panel (tarjeta ámbar) y en el portal web (ventana al
 centro), y el portal y la app explican que lo revisan de nuevo. Ver
 [modulos/SIREB.md](modulos/SIREB.md#depósito-observado-el-pago_rechazado-03122026).
-**Falta confirmar con Recaudaciones**, rechazando un depósito de prueba en test.sireb, que
-SIREB manda el aviso y que el cuerpo trae `liquidacion.pago.id`.
+Probado en test.sireb el 03/12/2026: el aviso llega (con `pago.id`, **sin número de boleta**)
+y el pago sigue en la consulta como `observado`. **Falta en Paititi:** que el titular pueda
+cargar otra boleta después de un rechazo —hoy SIREB responde `PAGO_YA_EXISTE`—, que el esquema
+del pago incluya `observado`, y que el aviso traiga la boleta.
+
+✅ **El comprobante obligatorio del pago manual (HU-104 de SIREB, 03/12/2026).** «Cargar pago»
+va en multipart con un archivo y la fecha del depósito; Jichi guarda copia. Se aprovechó
+para cargar sobre una liquidación vencida si el depósito es de hasta el vencimiento. Ver
+[modulos/SIREB.md](modulos/SIREB.md#cargar-el-pago-desde-jichi). **Falta probarlo contra
+test.sireb** (las 9 pruebas usan SIREB simulado).
+
+El peso del comprobante va por `.env` desde el 04/12/2026 (`JICHI_COMPROBANTE_PAGO_MAX_KB=5120`;
+tope: los 5 MB de SIREB). **Falta en Coolify:** si `PHP_UPLOAD_MAX_FILE_SIZE` está puesto en el
+panel, subirlo a 6M y redesplegar; con 4M una boleta de 5 MB llega vacía.
 
 ---
 
@@ -212,7 +224,8 @@ pendiente y ver la anulación. Ver [modulos/PAGOS.md](modulos/PAGOS.md).
 ## 🟠 Lo que falta definir con Recaudaciones — 03/10/2026
 
 - ~~Vencida con un pago en revisión~~ — **resuelto el 08/10/2026**: no existe. En
-  SIREB una liquidación vence PORQUE no se pagó; vencida nunca tiene pago.
+  SIREB una liquidación vence PORQUE no se pagó. **Cambió el 03/12/2026:** SIREB acepta
+  sobre una vencida el depósito hecho hasta su vencimiento, y Jichi lo carga.
 - **La imagen del comprobante:** la API no la expone (el `Pago` trae N°, banco,
   fechas, monto y estado). Hace falta un `comprobante_url` o un endpoint.
 - **Una liquidación anulada desde SIREB** deja el documento pendiente sin salida

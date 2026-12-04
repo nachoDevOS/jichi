@@ -16,12 +16,13 @@ class StorageController extends Controller
      *  Guarda un archivo y devuelve siempre una ruta, nunca una URL
      *
      * @param  string  $folder  Carpeta lógica: 'beneficiarios', 'carnets'…
+     * @param  int|null  $maxKb  Otro tope que el del sistema, sacado de config/jichi.php (el comprobante de pago).
      *
      * @throws ValidationException si el archivo supera el límite del sistema.
      */
-    public function file(UploadedFile $file, string $folder, string $disk = 'public'): string
+    public function file(UploadedFile $file, string $folder, string $disk = 'public', ?int $maxKb = null): string
     {
-        $this->verificarPeso($file);
+        $this->verificarPeso($file, $maxKb ?? (int) config('jichi.archivos.max_kb'));
 
         $ext = $file->getClientOriginalExtension();
         $newFileName = Str::random(20).time().'.'.$ext;
@@ -41,7 +42,7 @@ class StorageController extends Controller
 
         /*
          * file_get_contents() carga el archivo entero en memoria antes de
-         * escribirlo. Con un tope de 3 MB eso es inofensivo —y es justamente el
+         * escribirlo. Con un tope de pocos MB eso es inofensivo —y es justamente el
          * tope lo que lo vuelve inofensivo—: sin el límite de arriba, veinte
          * cargas simultáneas de 500 MB voltearían el servidor de PHP antes de
          * llegar a tocar el disco.
@@ -69,13 +70,12 @@ class StorageController extends Controller
     }
 
     /**
-     *  El límite de 3 MB — la última línea de defensa
+     *  El límite de peso (3 MB; el comprobante de pago, 5) — la última línea de defensa
      *
      * @throws ValidationException
      */
-    private function verificarPeso(UploadedFile $file): void
+    private function verificarPeso(UploadedFile $file, int $maxKb): void
     {
-        $maxKb = (int) config('jichi.archivos.max_kb');
         $maxBytes = $maxKb * 1024;
 
         if ($file->getSize() <= $maxBytes) {

@@ -44,6 +44,8 @@ export interface LimitesArchivo {
     mimes: string;
     /** Los mismos, pero solo imagen: las fotos se imprimen y un PDF no sirve. */
     mimes_imagen: string;
+    /** El comprobante del pago manual: su propio peso (.env, con el tope de SIREB). */
+    comprobante_pago_max_kb: number;
 }
 
 /**

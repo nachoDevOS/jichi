@@ -48,6 +48,10 @@ return [
     'archivos' => [
         'max_kb' => (int) env('JICHI_ARCHIVO_MAX_KB', 3072),
 
+        // El comprobante del pago manual va a SIREB, que acepta hasta 5 MB (HU-104): la
+        // variable puede bajarlo, no pasarlo, o el rechazo saldría recién en SIREB.
+        'comprobante_pago_max_kb' => max(1, min((int) env('JICHI_COMPROBANTE_PAGO_MAX_KB', 5120), 5120)),
+
         // Los respaldos aceptan PDF: la certificación del gremio llega
         // escaneada desde una fotocopiadora.
         'mimes' => 'application/pdf,image/jpeg,image/png,image/webp',

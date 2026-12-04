@@ -65,7 +65,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | `RenovarLiquidacionService.php` | 180 | «Generar nueva liquidación» (08/10/2026) | Solo con la vencida sin pago. Pide el precio de HOY de **la misma tarifa** del trámite (la guía, renglón por renglón). Escribe con la fila bloqueada y envía después del commit. No cambia el estado |
 | `DepositoObservadoService.php` | 66 | SIREB rechazó un depósito ANTES de aprobarlo (webhook `pago_rechazado`, 03/12/2026) | `anotar()` escribe `sireb_envio.rechazo` (boleta, `pago_id`, desde) solo si el trámite sigue abierto y la liquidación es la suya, y después del commit avisa por Reverb al panel y al portal. El trámite sigue pendiente. Ver modulos/SIREB.md § Depósito observado |
 | `PagoObservadoService.php` | 111 | El pago que Tesorería observa DESPUÉS de confirmado (02/12/2026) | El trámite **sigue aprobado**: `revisar()` solo escribe la marca `sireb_envio.observacion` (observado, vencida/anulada mientras tanto, o regularizado con `regularizado_el`). Ignora lo abierto. No emite recibo ni cambia el estado. Ver modulos/SIREB.md § Pago observado |
-| `CargarPagoService.php` | 77 | Carga en SIREB el pago de un trámite | **Solo carga.** Antes consulta: liquidación `pendiente` y sin pago, o no carga y corre `verificar()` para poner la ficha al día |
+| `CargarPagoService.php` | 129 | Carga en SIREB el pago de un trámite | **Solo carga.** Antes consulta: sin pago y `pendiente`, o `vencida` con el depósito de hasta el vencimiento (`diaDeVencimiento()`); si no, no carga y corre `verificar()`. El comprobante es obligatorio (HU-104, 03/12/2026): va a SIREB en multipart y se guarda copia en `sireb_envio.comprobante` (uno solo), con el tope de `jichi.archivos.comprobante_pago_max_kb` (.env). Un mensaje por cada 422 de SIREB |
 | `DefinirTarifasService.php` | 100 | Las tarifas definidas de un arancel: etiqueta y tarifa de SIREB | Solo tarifas del servicio que SIREB tiene hoy. Carnet: una fila por clave fija. Los de la unidad: por id, y lo que no viene se da de baja una por una (auditoría) |
 | `CorrelativoService.php` | 78 | Números correlativos con la fila bloqueada | `siguienteContinuo()` (año 0, no reinicia) para lo impreso: recibo, autorización, faena, guía. `siguienteNumero()` por gestión: el registro del carnet. `rellenar()` → seis dígitos |
 | `CobroQrService.php` | — | El cobro por QR (23/11/2026) | `qr()` pide el QR a SIREB y lo muestra tal cual (real o de prueba; `503` → depósito); `estado()` pregunta si ya se pagó, como mucho cada 15 s por trámite; `simularPago()` solo con un QR `simulado`. Ver modulos/PAGO-QR.md |
@@ -138,7 +138,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | `../Middleware/ApiApp/SoloBeneficiarioApp.php` | 70 | Además de las reglas del portal, renueva el `expires_at` del token a 90 días cuando le quedan menos de 83 (vencimiento deslizante, una escritura por semana) |
 | `Publico/VerificacionController.php` | 335 | La única pantalla sin sesión. `datosPublicos()` decide qué se muestra: nada de datos personales completos |
 | `Panel/ManualController.php` | 55 | Manual de usuario: JSON de los tutoriales filtrados por permiso y el video con sesión (206 por rangos). Ver modulos/MANUAL.md |
-| `StorageController.php` | 75 | **El único que escribe archivos**: 3 MB, nombre aleatorio, disco |
+| `StorageController.php` | 92 | **El único que escribe archivos**: 3 MB (o el `maxKb:` que se pase: el comprobante de pago, 5), nombre aleatorio, disco |
 
 ## `app/Http/Requests/` y `app/Exceptions/`
 
