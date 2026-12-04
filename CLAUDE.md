@@ -810,6 +810,15 @@ Los tres tienen que pasar.
   cambiarlas exige redesplegar: reiniciar el contenedor no cambia nada. Compilado sin
   `VITE_REVERB_APP_KEY`, el panel ni intenta conectarse y el aviso de aprobación no aparece
   nunca, sin ningún error (no hay consulta de respaldo). Ver [docs/modulos/TIEMPO-REAL.md](docs/modulos/TIEMPO-REAL.md).
+- **Un servicio de s6 se anota en `user-bundles.d`, NO en `s6-rc.d/user/contents.d`** (04/12/2026).
+  Con la imagen v5 de serversideup (s6-overlay ≥ 3.2.3.2) la ruta vieja hace que el arranque
+  intente escribir en `/etc/s6-overlay` como `www-data`: no arranca ni php-fpm ni nginx, el log
+  se corta en «defining user bundles in /etc/s6-overlay/s6-rc.d is deprecated» y Coolify queda
+  «Degraded». Ver [docs/DOCKER-TECNICO.md](docs/DOCKER-TECNICO.md).
+- **`REVERB_SERVER_*` NO va en las variables de Coolify** (04/12/2026). Las fija el Dockerfile
+  (127.0.0.1:8080) y lo de Coolify las pisa: con `REVERB_SERVER_PORT=8000` Reverb tomó el puerto
+  de nginx y el dominio dio «no available server» (503, contenedor «Degraded»). Ver
+  [docs/modulos/TIEMPO-REAL.md](docs/modulos/TIEMPO-REAL.md).
 - **Un evento de Reverb va con `ShouldBroadcastNow`, después del commit y dentro de un `try`**
   (03/12/2026). En Coolify no hay trabajador de cola, así que un `ShouldBroadcast` encolado no
   sale nunca, y sin error. Y si Reverb no responde, la excepción no puede deshacer lo que

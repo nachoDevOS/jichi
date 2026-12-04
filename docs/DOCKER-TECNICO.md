@@ -89,7 +89,11 @@ En Coolify, con el build pack **Dockerfile**, corre **un solo contenedor**
 Reverb (WebSockets) corre **dentro del mismo contenedor**, sin servicio ni puerto nuevo:
 
 - **s6 lo levanta y lo reinicia**: `docker/s6-overlay/s6-rc.d/reverb/` (`type` longrun, `run`,
-  `dependencies.d/base`) y `user/contents.d/reverb`. Escucha en `127.0.0.1:8080`
+  `dependencies.d/base`) y se anota en `docker/s6-overlay/user-bundles.d/user/contents.d/reverb`
+  (**no** en `s6-rc.d/user/contents.d`: desde s6-overlay 3.2.3.2 esa ruta vieja hace que el
+  arranque intente escribir en `/etc/s6-overlay`, falla como `www-data` y **el contenedor no
+  arranca**: el log se corta en «defining user bundles in /etc/s6-overlay/s6-rc.d is
+  deprecated» y Coolify queda «Degraded», 04/12/2026). Escucha en `127.0.0.1:8080`
   (`REVERB_SERVER_HOST/PORT` en el Dockerfile); la imagen trae nginx en el 8080, pero acá se
   pasó al 8000, así que no chocan. Sin `REVERB_APP_KEY`, el `run` se queda en espera y no
   arranca.

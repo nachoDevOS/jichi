@@ -282,7 +282,9 @@ pendiente y viaja un segundo aviso por los mismos canales, con el nombre `deposi
 - No hace falta subdominio ni puerto nuevo: el navegador se conecta a
   `wss://<dominio>/app/<llave>`, Traefik lo pasa al 8000 y nginx a Reverb.
 - `REVERB_SERVER_HOST=127.0.0.1` y `REVERB_SERVER_PORT=8080` los fija el Dockerfile: Reverb
-  no se ve desde afuera del contenedor.
+  no se ve desde afuera del contenedor. **NO van en las variables de Coolify**: lo que se pone
+  ahí pisa al Dockerfile. Con `REVERB_SERVER_PORT=8000` (04/12/2026) Reverb tomó el puerto de
+  nginx, el contenedor quedó «Degraded» y el dominio respondía «no available server» (503).
 - Sin `REVERB_APP_KEY`, el servicio s6 no arranca Reverb (se queda en espera) y el panel
   funciona igual, sin el aviso.
 
@@ -300,6 +302,8 @@ pendiente y viaja un segundo aviso por los mismos canales, con el nombre `deposi
 
 | Síntoma | Causa probable |
 |---|---|
+| «Degraded» y el log se corta en «defining user bundles … deprecated» | Reverb anotado en `s6-rc.d/user/contents.d` (ruta vieja): el contenedor no arranca. Va en `user-bundles.d/user/contents.d` (ver DOCKER-TECNICO) |
+| «no available server» (503) y el contenedor «Degraded» | `REVERB_SERVER_PORT`/`REVERB_SERVER_HOST` en Coolify: Reverb se sienta en el 8000 de nginx. Borrarlas y redesplegar |
 | No hay conexión WS en F12 | Se compiló sin `VITE_REVERB_APP_KEY`: cargarla como Build Variable y redesplegar |
 | WS con error 404 o 502 | Reverb no corre en el contenedor, o nginx no tiene `reverb.conf` |
 | Conecta pero `subscription_error` | `/broadcasting/auth` responde 403 (cuenta del portal) o 419 (cookie XSRF): mirar la respuesta en F12 |

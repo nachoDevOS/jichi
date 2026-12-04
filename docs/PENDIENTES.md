@@ -109,8 +109,8 @@ para cargar sobre una liquidación vencida si el depósito es de hasta el vencim
 test.sireb** (las 9 pruebas usan SIREB simulado).
 
 El peso del comprobante va por `.env` desde el 04/12/2026 (`JICHI_COMPROBANTE_PAGO_MAX_KB=5120`;
-tope: los 5 MB de SIREB). **Falta en Coolify:** si `PHP_UPLOAD_MAX_FILE_SIZE` está puesto en el
-panel, subirlo a 6M y redesplegar; con 4M una boleta de 5 MB llega vacía.
+tope: los 5 MB de SIREB). En Coolify no hace falta tocar nada: el arranque del 04/12/2026 dice
+`Upload Limit: 100M` (el de fábrica de la imagen; el 4M/6M de `docker-compose.yml` es solo local).
 
 ---
 

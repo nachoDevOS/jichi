@@ -56,10 +56,11 @@ ENV NGINX_HTTP_PORT=8000 \
     REVERB_SERVER_PORT=8080
 EXPOSE 8000
 
-# Reverb como un servicio más de s6 (lo levanta y lo reinicia) y su paso por nginx.
+# Reverb como un servicio más de s6 (lo levanta y lo reinicia) y su paso por nginx. Se anota en
+# user-bundles.d: en s6-rc.d/user (lo viejo) el contenedor no arranca como www-data (04/12/2026).
 USER root
 COPY --chmod=755 docker/s6-overlay/s6-rc.d/reverb /etc/s6-overlay/s6-rc.d/reverb
-COPY docker/s6-overlay/s6-rc.d/user/contents.d/reverb /etc/s6-overlay/s6-rc.d/user/contents.d/reverb
+COPY docker/s6-overlay/user-bundles.d/user/contents.d/reverb /etc/s6-overlay/user-bundles.d/user/contents.d/reverb
 COPY docker/nginx/reverb.conf /etc/nginx/server-opts.d/reverb.conf
 USER www-data
 
