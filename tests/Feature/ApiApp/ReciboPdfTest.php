@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use Tests\Concerns\ConClaveDeApp;
 use Tests\Concerns\SirebFalso;
 use Tests\TestCase;
 
@@ -22,7 +23,7 @@ use Tests\TestCase;
  */
 class ReciboPdfTest extends TestCase
 {
-    use RefreshDatabase, SirebFalso;
+    use ConClaveDeApp, RefreshDatabase, SirebFalso;
 
     private Beneficiario $ignacio;
 

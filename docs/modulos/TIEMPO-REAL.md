@@ -265,6 +265,10 @@ pendiente y viaja un segundo aviso por los mismos canales, con el nombre `deposi
 2. **Cortar `composer run dev` entero y volver a levantarlo.** Lee el `.env` una vez, y el
    proceso `reverb` aparece solo si Reverb está configurado (`php artisan dev:list`).
 3. Vite toma las `VITE_REVERB_*` al arrancar: si se cambian, reiniciar.
+4. En local las `VITE_REVERB_*` **pueden** copiar a las de arriba (`"${REVERB_HOST}"`, …):
+   el navegador y Reverb están en la misma PC, así que `127.0.0.1:8080` sirve para los dos.
+   `REVERB_SERVER_HOST=0.0.0.0` / `REVERB_SERVER_PORT=8080` (o sin ponerlas) no chocan con
+   `artisan serve` (8000).
 
 ### En Coolify (un solo contenedor)
 
@@ -279,6 +283,17 @@ pendiente y viaja un segundo aviso por los mismos canales, con el nombre `deposi
 
 - **Las `VITE_` se graban en el JavaScript al compilar** (etapa `assets` del Dockerfile).
   Cambiarlas exige **redesplegar**: reiniciar no alcanza.
+- **En Coolify las `VITE_` van con el valor escrito, NUNCA `${REVERB_HOST}`** (04/12/2026).
+  `REVERB_*` es lo que usa Laravel ADENTRO del contenedor (127.0.0.1:8080); `VITE_REVERB_*` es lo
+  que usa el NAVEGADOR del operador, que está afuera: para él `127.0.0.1` es su propia PC.
+  Copiadas, el panel intenta conectarse a la PC de cada operador y el aviso no llega nunca.
+- **`REVERB_SCHEME` es `http`**, no `https`: adentro del contenedor Reverb escucha sin
+  certificado. El `https` va solo en `VITE_REVERB_SCHEME`.
+
+  | | Laravel → Reverb (`REVERB_*`) | Navegador → Reverb (`VITE_REVERB_*`) |
+  |---|---|---|
+  | Local | `127.0.0.1` / `8080` / `http` | `127.0.0.1` / `8080` / `http` |
+  | Coolify | `127.0.0.1` / `8080` / `http` | `paiche-dev.beni.gob.bo` / `443` / `https` |
 - No hace falta subdominio ni puerto nuevo: el navegador se conecta a
   `wss://<dominio>/app/<llave>`, Traefik lo pasa al 8000 y nginx a Reverb.
 - `REVERB_SERVER_HOST=127.0.0.1` y `REVERB_SERVER_PORT=8080` los fija el Dockerfile: Reverb

@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Tests\Concerns\ConClaveDeApp;
 use Tests\Concerns\PescadorDePrueba;
 use Tests\Concerns\SirebFalso;
 use Tests\TestCase;
@@ -22,7 +23,7 @@ use Tests\TestCase;
  */
 class KilosPorMesTest extends TestCase
 {
-    use PescadorDePrueba, RefreshDatabase, SirebFalso;
+    use ConClaveDeApp, PescadorDePrueba, RefreshDatabase, SirebFalso;
 
     private User $pescador;
 

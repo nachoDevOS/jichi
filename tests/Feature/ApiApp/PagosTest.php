@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Testing\TestResponse;
+use Tests\Concerns\ConClaveDeApp;
 use Tests\Concerns\SirebFalso;
 use Tests\TestCase;
 
@@ -21,7 +22,7 @@ use Tests\TestCase;
  */
 class PagosTest extends TestCase
 {
-    use RefreshDatabase, SirebFalso;
+    use ConClaveDeApp, RefreshDatabase, SirebFalso;
 
     private Beneficiario $ignacio;
 

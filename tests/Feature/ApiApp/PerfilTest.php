@@ -8,6 +8,7 @@ use App\Services\CuentaPortalService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
+use Tests\Concerns\ConClaveDeApp;
 use Tests\Concerns\PescadorDePrueba;
 use Tests\TestCase;
 
@@ -17,7 +18,7 @@ use Tests\TestCase;
  */
 class PerfilTest extends TestCase
 {
-    use PescadorDePrueba, RefreshDatabase;
+    use ConClaveDeApp, PescadorDePrueba, RefreshDatabase;
 
     private Beneficiario $ignacio;
 

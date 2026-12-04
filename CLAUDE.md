@@ -158,7 +158,8 @@ controlador ni en React.**
    `Services/ApiApp/`, `Support/ApiApp/` y `tests/Feature/ApiApp/`. Adentro hay lo
    SOLO de la app y lo COMPARTIDO con el portal web (lo dice el comentario de cada
    clase): **tocar algo en `ApiApp/` puede cambiar lo que ve el celular**. Alcance de
-   la app: el inicio (como la web), pedir faena y guía, pagarlas por QR y «Mi perfil». **El QR la app lo paga directo en
+   la app: el inicio (como la web), pedir faena y guía, pagarlas por QR y «Mi perfil». **Todo pedido
+   lleva además la clave de la app (`X-App-Key`, 04/12/2026)**, que se genera en Seguridad › Claves de la app. **El QR la app lo paga directo en
    SIREB** (API pública): acá no hay `/pagar-qr` para la app, solo
    `/tramites/{codigo}/estado`, que consulta SIREB y aprueba. Mapa: [docs/api/](docs/api/README.md).
 
@@ -341,13 +342,13 @@ El procedimiento detallado está en
 ## Verificar antes de dar algo por terminado
 
 ```sh
-php artisan test        # las pruebas (306; SIREB simulado: ninguna sale a la red)
+php artisan test        # las pruebas (338; SIREB simulado: ninguna sale a la red)
 npx tsc --noEmit        # tipos de TypeScript
 ./vendor/bin/pint       # formato del PHP
 npm run build           # que el frontend compile
 ```
 
-> **Las pruebas de hoy son 306** (04/12/2026). Empezaron el 13/10/2026 con 29, solo
+> **Las pruebas de hoy son 338** (04/12/2026). Empezaron el 13/10/2026 con 29, solo
 > de la guía; el pago por QR, el webhook y el pago observado están en `tests/Feature/Pagos/`. Las
 > 92 del 12/10/2026 **nunca se commitearon y se perdieron**: la carpeta `tests/`
 > no existía. **`tests/` va en el commit, siempre.** Corren sobre SQLite en
@@ -815,6 +816,15 @@ Los tres tienen que pasar.
   intente escribir en `/etc/s6-overlay` como `www-data`: no arranca ni php-fpm ni nginx, el log
   se corta en «defining user bundles in /etc/s6-overlay/s6-rc.d is deprecated» y Coolify queda
   «Degraded». Ver [docs/DOCKER-TECNICO.md](docs/DOCKER-TECNICO.md).
+- **Laravel ordena `auth:sanctum` ANTES que cualquier `throttle`, aunque la ruta los escriba al revés**
+  (04/12/2026). `Authenticate` está antes que `ThrottleRequests` en la lista de prioridad de
+  middleware, así que un tope «por IP» puesto delante del token nunca ve los 401: un ataque de
+  pedidos sin token pasa gratis, sin error. `ApiApp\ClienteApp` lleva el tope adentro y se registra
+  con `prependToPriorityList(before: AuthenticatesRequests::class, …)`. Se comprueba el orden real
+  con `app('router')->gatherRouteMiddleware($ruta)`, no leyendo la ruta.
+- **Una prueba que llama a `/api/v1/portal` necesita el trait `ConClaveDeApp`** (04/12/2026): sin
+  él todo responde `401 app_no_autorizada` y parece que el token no anda. Y `flushHeaders()` borra
+  también la clave: hay que volver a ponerla (`EstadoTramiteTest`).
 - **`REVERB_SERVER_*` NO va en las variables de Coolify** (04/12/2026). Las fija el Dockerfile
   (127.0.0.1:8080) y lo de Coolify las pisa: con `REVERB_SERVER_PORT=8000` Reverb tomó el puerto
   de nginx y el dominio dio «no available server» (503, contenedor «Degraded»). Ver

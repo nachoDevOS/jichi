@@ -10,12 +10,14 @@ use App\Models\Asociacion;
 use App\Models\Beneficiario;
 use App\Models\Carnet;
 use App\Models\GuiaMovimiento;
+use App\Models\TipoEmbarcacion;
 use App\Models\User;
 use App\Services\CuentaPortalService;
 use App\Services\EmitirGuiaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Testing\TestResponse;
+use Tests\Concerns\ConClaveDeApp;
 use Tests\Concerns\SirebFalso;
 use Tests\TestCase;
 
@@ -25,7 +27,7 @@ use Tests\TestCase;
  */
 class EnCursoTest extends TestCase
 {
-    use RefreshDatabase, SirebFalso;
+    use ConClaveDeApp, RefreshDatabase, SirebFalso;
 
     private Beneficiario $ignacio;
 
@@ -144,7 +146,7 @@ class EnCursoTest extends TestCase
         $autorizacion = AprovechamientoPesq::query()->create([
             'origen_tramite' => OrigenTramite::Ventanilla,
             'beneficiario_id' => $pescador->id, 'nro' => ++$nro, 'escala' => '801 kg hasta 1000 kg',
-            'volumen_total_kg' => 1000, 'kilos_disponibles' => 1000, 'monto' => 660, 'tipo_embarcacion' => 'Canoa',
+            'volumen_total_kg' => 1000, 'kilos_disponibles' => 1000, 'monto' => 660, 'tipo_embarcacion_id' => TipoEmbarcacion::query()->firstOrCreate(['nombre' => 'Canoa'])->id, 'tipo_embarcacion' => 'Canoa',
             'estado' => 'aprobado', 'fecha_solicitud' => now()->toDateString(), 'fecha_emision' => now()->toDateString(),
             'fecha_vencimiento' => now()->endOfYear()->toDateString(),
         ]);

@@ -68,6 +68,16 @@ return [
     // Los precios de la faena y de la guía NO viven acá: los pone SIREB
     // (Catálogos › Aranceles). Ver docs/modulos/SIREB.md.
 
+    // La puerta de la API de la app (/api/v1/portal): ApiApp\ClienteApp. Ver docs/api/seguridad.md § 5.
+    'app' => [
+        // Sin `X-App-Key` válida: true = 401; false = pasa y queda en el log (solo para una transición).
+        'clave_obligatoria' => (bool) env('JICHI_APP_CLAVE_OBLIGATORIA', true),
+        // Vacía = no se controla. Con valor, una app más vieja (o sin X-App-Version) recibe 426.
+        'version_minima' => env('JICHI_APP_VERSION_MINIMA') ?: null,
+        // Por IP y por minuto, antes de mirar el token. Alto a propósito: los celulares salen por IP compartida.
+        'pedidos_por_ip' => max(1, (int) env('JICHI_APP_PEDIDOS_POR_IP', 300)),
+    ],
+
     // Login centralizado del GAD (OAuth2). Apagado = login propio por correo.
     // Encendido, el login local queda solo para administradores. Ver docs/modulos/IBARE.md.
     'ibare' => [

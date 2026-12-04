@@ -35,12 +35,11 @@ class OtorgarCupoRequest extends FormRequest
             // La escala es una tarifa de SIREB: si es cobrable y sus kilos los decide otorgar().
             'tarifa_sireb' => ['required', 'uuid'],
 
-            /*
-             * OBLIGATORIO. Es el renglón «Tipo de Embarcación» de la
-             * autorización de pesca: sin él, el papel que el sistema imprime
-             * sale con un hueco que después alguien llena a mano.
-             */
-            'tipo_embarcacion' => ['required', 'string', 'max:120'],
+            // Renglón «Tipo de Embarcación» del papel: del catálogo, vivo y activo.
+            'tipo_embarcacion_id' => [
+                'required', 'integer',
+                Rule::exists('tipos_embarcacion', 'id')->whereNull('deleted_at')->where('activo', true),
+            ],
         ];
     }
 
@@ -54,18 +53,14 @@ class OtorgarCupoRequest extends FormRequest
             'beneficiario_id.exists' => 'Esa persona no está en el padrón o fue dada de baja.',
             'tarifa_sireb.required' => 'Elija la escala que corresponde.',
             'tarifa_sireb.uuid' => 'Esa escala no es una tarifa de SIREB.',
-            'tipo_embarcacion.required' => 'Indique el tipo de embarcación: va impreso en la autorización.',
-            'tipo_embarcacion.max' => 'El tipo de embarcación no puede pasar de 120 caracteres.',
+            'tipo_embarcacion_id.required' => 'Elija el tipo de embarcación: va impreso en la autorización.',
+            'tipo_embarcacion_id.exists' => 'Ese tipo de embarcación no existe o está desactivado.',
         ];
     }
 
     protected function prepareForValidation(): void
     {
         $this->merge([
-            // Sin espacios de más: «  canoa » y «canoa» son lo mismo, y con el
-            // espacio el `required` daría por bueno un campo en blanco.
-            'tipo_embarcacion' => trim((string) $this->input('tipo_embarcacion')),
-
             // SIREB manda los ids en minúscula: así se comparan tal cual.
             'tarifa_sireb' => mb_strtolower(trim((string) $this->input('tarifa_sireb'))),
         ]);

@@ -43,6 +43,9 @@
   ni los kilos, ni el monto, ni las fechas. Corregir el borrador cambia **solo el
   tipo de embarcación**, así que no toca la liquidación de SIREB. Si el tramo se
   eligió mal, se elimina y se otorga de nuevo, con el motivo escrito.
+- *(04/12/2026)* **El tipo de embarcación se ELIGE del catálogo** (Parámetros › Tipos
+  de embarcación), ya no se escribe. La autorización copia el nombre: renombrar el
+  tipo no cambia lo entregado. Uno usado no se elimina, se desactiva.
 
 ### Una autorización vigente por persona, y la revocación — 27/09/2026
 

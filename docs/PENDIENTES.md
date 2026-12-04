@@ -6,6 +6,38 @@
 
 ---
 
+## ✅ Tipos de embarcación: base rearmada — 04/12/2026
+
+`aprovechamientos_pesq` lleva `tipo_embarcacion_id` (FK a la tabla nueva `tipos_embarcacion`).
+Va `php artisan migrate:fresh --seed`: siembra los seis tipos (`TipoEmbarcacionSeeder`, también en
+producción) y los permisos `tipos_embarcacion.*`. Sin tipos activos no se registra ninguna
+autorización. Probado con la suite completa sobre PostgreSQL y SQLite.
+
+## 🟡 El buscador con «%» o «_» no encuentra nada en SQLite — 04/12/2026
+
+Los buscadores escapan los comodines con `\%` y `\_` (`AsociacionController`, `GuiaController`,
+`ReciboController`, `UsuarioController`, `TipoEmbarcacionController`, `Beneficiario::scopeBuscar`).
+PostgreSQL toma `\` como escape del `LIKE` por defecto; SQLite no, sin un `ESCAPE ''`, así que
+buscar «100%» da cero filas en desarrollo con SQLite y en las pruebas. En producción no pasa.
+Arreglo de fondo: un `Sql::comoLike()` que agregue el `ESCAPE` en los dos motores.
+
+## 🟠 Clave de la app (`X-App-Key`): generarla en cada servidor — 04/12/2026
+
+Desde hoy la API de la app rechaza todo pedido sin una clave activa (`401 app_no_autorizada`),
+el ingreso incluido. **La app que ya está instalada deja de entrar** hasta compilarla con la clave.
+Ver [api/seguridad.md](api/seguridad.md) § 5.
+
+- [ ] Local: Seguridad › Claves de la app › generar, ponerla en `config/pescador.local.json` de la
+      app (`SEDAG_APP_KEY`) y probar en el celular.
+- [ ] `paiche-dev` y producción: lo mismo, después del deploy (cada servidor, su clave).
+- [ ] Más adelante: **Play Integrity / App Attest** cuando la app esté en la tienda (la clave sola
+      se puede sacar del APK).
+- [ ] Más adelante: Redis para el caché (`CACHE_STORE=database` hace que cada contador del tope
+      escriba en PostgreSQL) y un límite en Traefik o Cloudflare contra ataques desde muchas IP.
+- [ ] CORS de `api/*` abierto y Reverb con `allowed_origins => ['*']`: cerrarlos (seguridad.md § 3, C).
+
+---
+
 ## 🟠 Reverb (aviso de aprobación en vivo): falta probarlo en el contenedor — 03/12/2026
 
 Hecho y probado en local de punta a punta del lado del servidor: un cliente se conectó a

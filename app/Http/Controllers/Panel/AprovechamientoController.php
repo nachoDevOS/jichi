@@ -17,6 +17,7 @@ use App\Models\Beneficiario;
 use App\Models\Carnet;
 use App\Models\GuiaMovimiento;
 use App\Models\PermisoFaena;
+use App\Models\TipoEmbarcacion;
 use App\Services\CargarPagoService;
 use App\Services\CobroQrService;
 use App\Services\ConfirmarPagoService;
@@ -108,6 +109,7 @@ class AprovechamientoController extends Controller
             // Las tarifas del servicio de la escala: null si SIREB no responde.
             'escala' => $tarifario->tarifas(ConceptoArancel::Autorizacion),
             'servicioConfigurado' => $tarifario->servicioId(ConceptoArancel::Autorizacion) !== null,
+            'tiposEmbarcacion' => $this->tiposEmbarcacion(null),
         ]);
     }
 
@@ -123,7 +125,7 @@ class AprovechamientoController extends Controller
                 Beneficiario::query()->findOrFail($datos['beneficiario_id']),
                 $datos['tarifa_sireb'],
                 // La fecha de solicitud es hoy: la pone el servidor, no el formulario.
-                $datos['tipo_embarcacion'],
+                TipoEmbarcacion::query()->findOrFail($datos['tipo_embarcacion_id']),
                 OrigenTramite::Ventanilla,
             );
         } catch (CupoInvalidoException $e) {
@@ -154,6 +156,24 @@ class AprovechamientoController extends Controller
                 number_format((float) $cupo->volumen_total_kg, 2, ',', '.'),
                 number_format($cupo->montoACobrar(), 2, ',', '.'),
             ));
+    }
+
+    /**
+     * Las opciones del selector: los activos y, al corregir, también el que ya tenía
+     * aunque se haya desactivado (si no, el selector abriría vacío).
+     *
+     * @return list<array{id: int, nombre: string}>
+     */
+    private function tiposEmbarcacion(?int $actual): array
+    {
+        return TipoEmbarcacion::query()
+            ->withTrashed($actual !== null)
+            ->where(fn ($q) => $q->where(fn ($w) => $w->activos()->whereNull('deleted_at'))
+                ->when($actual, fn ($w) => $w->orWhere('id', $actual)))
+            ->ordenAlfabetico()
+            ->get(['id', 'nombre'])
+            ->map(fn (TipoEmbarcacion $t): array => ['id' => $t->id, 'nombre' => $t->nombre])
+            ->all();
     }
 
     /** Escala o SIREB: el motivo va en el aviso rojo de arriba, no bajo un campo. */
@@ -417,10 +437,11 @@ class AprovechamientoController extends Controller
                 'escala' => $aprovechamiento->escala,
                 'volumen_total_kg' => (float) $aprovechamiento->volumen_total_kg,
                 'monto' => $aprovechamiento->montoACobrar(),
-                'tipo_embarcacion' => $aprovechamiento->tipo_embarcacion,
+                'tipo_embarcacion_id' => $aprovechamiento->tipo_embarcacion_id,
                 'fecha_solicitud' => $aprovechamiento->fecha_solicitud?->toDateString(),
                 'fecha_vencimiento' => $aprovechamiento->fecha_vencimiento?->toDateString(),
             ],
+            'tiposEmbarcacion' => $this->tiposEmbarcacion($aprovechamiento->tipo_embarcacion_id),
         ]);
     }
 
@@ -430,7 +451,10 @@ class AprovechamientoController extends Controller
     public function update(EditarCupoRequest $request, AprovechamientoPesq $aprovechamiento): RedirectResponse
     {
         try {
-            $this->servicio->editar($aprovechamiento, $request->validated()['tipo_embarcacion']);
+            $this->servicio->editar(
+                $aprovechamiento,
+                TipoEmbarcacion::query()->withTrashed()->findOrFail($request->validated()['tipo_embarcacion_id']),
+            );
         } catch (CupoInvalidoException $e) {
             return $this->avisoDeError($e, 'No se corrigió la autorización. ');
         }

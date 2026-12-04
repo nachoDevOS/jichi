@@ -4,6 +4,7 @@ namespace Tests\Feature\ApiApp;
 
 use App\Enums\EstadoFaena;
 use App\Enums\OrigenTramite;
+use App\Http\Middleware\ApiApp\ClienteApp;
 use App\Jobs\VerificarPagoJob;
 use App\Models\PermisoFaena;
 use App\Models\User;
@@ -13,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Tests\Concerns\ConClaveDeApp;
 use Tests\Concerns\PescadorDePrueba;
 use Tests\Concerns\SirebFalso;
 use Tests\TestCase;
@@ -23,7 +25,7 @@ use Tests\TestCase;
  */
 class EstadoTramiteTest extends TestCase
 {
-    use PescadorDePrueba, RefreshDatabase, SirebFalso;
+    use ConClaveDeApp, PescadorDePrueba, RefreshDatabase, SirebFalso;
 
     private User $cuenta;
 
@@ -94,7 +96,11 @@ class EstadoTramiteTest extends TestCase
         $codigo = $this->pedirFaena();
 
         $this->app['auth']->forgetGuards();
-        $this->flushHeaders()->getJson("/api/v1/portal/tramites/{$codigo}/estado")->assertUnauthorized();
+        // Sin token pero con la clave de la app: el 401 es por la persona, no por la app.
+        $this->flushHeaders()->withHeader(ClienteApp::ENCABEZADO_CLAVE, $this->claveApp)
+            ->getJson("/api/v1/portal/tramites/{$codigo}/estado")
+            ->assertUnauthorized()
+            ->assertJsonMissingPath('codigo');
 
         app(CuentaPortalService::class)->resetear($this->cuenta->beneficiario);
         $this->token = $this->cuenta->refresh()->createToken('prueba')->plainTextToken;

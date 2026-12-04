@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 #[Fillable([
     'beneficiario_id',
+    'tipo_embarcacion_id',
     'nro',
     'escala',
     'volumen_total_kg',
@@ -76,6 +77,12 @@ class AprovechamientoPesq extends Model
     }
 
     //  Relaciones
+
+    /** Del catálogo. Lo que se imprime es la copia `tipo_embarcacion`; un tipo dado de baja se sigue leyendo. */
+    public function tipoEmbarcacion(): BelongsTo
+    {
+        return $this->belongsTo(TipoEmbarcacion::class)->withTrashed();
+    }
 
     public function beneficiario(): BelongsTo
     {

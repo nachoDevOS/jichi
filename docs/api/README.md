@@ -204,6 +204,8 @@ app/Http/Resources/ApiApp/               SOLO APP — EL CONTRATO: el JSON exact
   └── PerfilResource.php                 «Mi perfil» sin la URL de la foto; con `tiene_foto`
 
 app/Http/Middleware/ApiApp/
+  ├── ClienteApp.php                     SOLO APP — alias `cliente.app` (04/12/2026): tope por IP, clave
+  │                                      de la app (X-App-Key) y versión mínima, ANTES del token
   ├── SoloBeneficiarioApp.php            SOLO APP — alias `beneficiario.app`: solo cuentas de
   │                                      beneficiario, activas y sin clave temporal (salvo yo,
   │                                      clave y salir). Renueva el vencimiento del token
@@ -226,7 +228,9 @@ app/Support/ApiApp/                      COMPARTIDO — lo que ven app y web
 tests/Feature/ApiApp/                    Las pruebas de la API
   ├── SesionTest.php · EnCursoTest.php · FaenaTest.php · GuiaTest.php
   ├── EstadoTramiteTest.php · SeguridadTest.php · PerfilTest.php · InicioTest.php
-  └── PapelPdfTest.php · VentasTest.php · KilosPorMesTest.php · AnularTramiteTest.php (27/11/2026)
+  ├── PapelPdfTest.php · VentasTest.php · KilosPorMesTest.php · AnularTramiteTest.php (27/11/2026)
+  └── ClaveAppTest.php                   La clave de la app, el tope por IP, la versión y la pantalla (04/12/2026)
+tests/Concerns/ConClaveDeApp.php        Toda prueba que llama a la API entra con una clave activa (04/12/2026)
 tests/Feature/Portal/AnularPedidoTest.php     El cuadro: pedido en la app o la web, se anula en la app o la web
 tests/Feature/Pagos/EliminarConPagoTest.php   La MISMA regla al eliminar (panel) y anular (app):
                                          pago en revisión frena, rechazado no, pagado se aprueba
@@ -290,8 +294,10 @@ La autenticación es con **tokens de Laravel Sanctum** (paquete `laravel/sanctum
 beneficiario inicia sesión en su celular y es solo de él. En ventanilla solo existe lo de
 siempre: «Dar acceso al portal», «Resetear contraseña» y «Desactivar acceso».
 
-**No hay una clave fija en la app (API key):** quien descarga la app podría sacarla de
-adentro. La seguridad está en la cuenta de cada persona.
+**La clave de la app (`X-App-Key`, 04/12/2026)** dice que el pedido viene de BeniDigital; el
+token, de qué persona. Se genera en el panel (Seguridad › Claves de la app) y va dentro de la app:
+quien la desarma la puede sacar, así que es un filtro que se revoca y se rota, no lo que protege los
+datos —eso sigue siendo la cuenta de cada persona—. Ver [seguridad.md](seguridad.md) § 5.
 
 ### 5.2 Cuándo muere un token
 
@@ -325,6 +331,8 @@ despreciable para el padrón del SEDAG.
 
 - **Base:** `{dirección del sistema}/api/v1/portal`. En desarrollo `http://127.0.0.1:8000/api/v1/portal`.
 - **Siempre** `Accept: application/json`. Sin eso, un error puede volver como redirección HTML.
+- **Siempre** `X-App-Key: <clave de la app>`, también en `POST /sesion` (04/12/2026), y
+  `X-App-Version: <versión>`. Sin clave válida: `401 app_no_autorizada`.
 - **Token** en `Authorization: Bearer …` en todo, salvo `POST /sesion`.
 - **Sin ids en las rutas.** Todo sale de la cuenta del token: no hay número que cambiar para
   ver lo de otro. Lo único que viaja es un **código de verificación** (16 caracteres), que es una
@@ -356,6 +364,7 @@ todos los de una cuenta compartirían el mismo contador.
 
 | Ruta | Límite | Por qué |
 | --- | --- | --- |
+| Todo `/api/v1/portal`, antes de la clave y el token | **300 por minuto por IP** (`JICHI_APP_PEDIDOS_POR_IP`, 04/12/2026) | Un ataque de pedidos sin token también cuenta |
 | Todo lo que pide token | **60 por minuto por cuenta**, además del propio | Nadie usa la app así: frena un token robado o un error de la app |
 | `POST /sesion` | 10 por minuto por IP, y 5 intentos fallidos por C.I. + IP | La C.I. se adivina |
 | `PUT /clave` | 10 por minuto | |
@@ -369,6 +378,8 @@ todos los de una cuenta compartirían el mismo contador.
 
 | HTTP | Cuándo | Cuerpo | La app |
 | --- | --- | --- | --- |
+| `401` | `"codigo": "app_no_autorizada"`: falta la clave de la app o la revocaron (04/12/2026) | `{"message": "...", "codigo": "app_no_autorizada"}` | **No** borra la sesión: avisa que hay que actualizar la app |
+| `426` | La app es más vieja que `JICHI_APP_VERSION_MINIMA` (04/12/2026) | `{"message": "...", "codigo": "actualizar_app"}` | «Hay una versión nueva de la app…» |
 | `401` | Sin token, o token borrado (salió, reseteo, desactivación, cambio de clave) | `{"message": "..."}`; `"codigo": "acceso_deshabilitado"` si la cuenta está desactivada o dada de baja | Borra el token y vuelve al ingreso |
 | `403` | Clave temporal fuera de `/yo`, `/clave` y salir; o token que no es de beneficiario | `{"message": "...", "codigo": "clave_temporal" \| "no_beneficiario"}` | `clave_temporal` → pantalla de cambiar la clave |
 | `400` | `POST /faenas` o `/guias` sin `Idempotency-Key` (o con una de menos de 16 caracteres) | `{"message": "...", "codigo": "idempotency_key_requerida"}` | Error de la app: siempre la manda |
@@ -376,7 +387,7 @@ todos los de una cuenta compartirían el mismo contador.
 | `409` | La misma `Idempotency-Key` llegó dos veces a la vez | `{"message": "...", "codigo": "pedido_en_curso"}` | Espera unos segundos y reintenta con la misma clave |
 | `422` | Un campo no sirve, o una regla del panel frena el trámite | `{"message": "...", "errors": {"campo": ["..."]}}`. Las reglas llegan en `errors.faena` o `errors.guia` | El error de un campo va debajo de ese campo; el de una regla, arriba del botón |
 | `422` | La `Idempotency-Key` ya se usó con otros datos | `{"message": "...", "codigo": "idempotency_key_reusada"}` | Error de la app: un pedido nuevo lleva una clave nueva |
-| `429` | Se pasó del límite de pedidos | `{"message": "Too Many Attempts."}` | «Demasiados intentos. Esperá un minuto…» |
+| `429` | Se pasó del límite de pedidos | `{"message": "Too Many Attempts."}`; el tope por IP, `"codigo": "demasiados_pedidos"` y `Retry-After` | «Demasiados intentos. Esperá un minuto…» |
 | `500` | Error del sistema | En producción (`APP_DEBUG=false`), sin detalles | «El SEDAG no respondió bien…» |
 
 ---
@@ -391,6 +402,8 @@ todos los de una cuenta compartirían el mismo contador.
 4. Entrar y usar el token:
 
    ```sh
+   # Antes: generar una clave en el panel (Seguridad › Claves de la app) y mandarla siempre
+   #   -H "X-App-Key: 7|jichiapp_…"   (se omite abajo para acortar)
    # Entrar: devuelve el token
    curl -X POST http://127.0.0.1:8000/api/v1/portal/sesion \
      -H "Accept: application/json" -H "Content-Type: application/json" \
@@ -425,7 +438,7 @@ todos los de una cuenta compartirían el mismo contador.
 2. **La lógica primero, compartida.** Si el portal web hace lo mismo, sacar el armado del
    controlador web a `app/Services/ApiApp/` (reglas) o `app/Support/ApiApp/` (datos) y que **los
    dos** la llamen. Ejemplos: `PedirFaenaService`, `PantallaPortal`. Nunca copiar.
-3. **La ruta** en `routes/api-app.php`, dentro del grupo `auth:sanctum` + `beneficiario.app` +
+3. **La ruta** en `routes/api-app.php` (dentro de `v1/portal` ya pasa por `cliente.app`), en el grupo `auth:sanctum` + `beneficiario.app` +
    `throttle:60,1,app`, con nombre `api.portal.…`; su propio `throttle` **con prefijo** si escribe,
    cobra, consulta SIREB o recibe una llave; e `idempotente` si registra algo que cobra.
 4. **El controlador** en `app/Http/Controllers/ApiApp/`: corto, solo llama a la lógica.
@@ -435,7 +448,7 @@ todos los de una cuenta compartirían el mismo contador.
 6. **El JSON** en un Resource de `app/Http/Resources/ApiApp/`. Sacar lo que solo sirve en la web
    (URLs que piden sesión de navegador) y los datos que la app no usa. El Resource **es el
    contrato**: cambiarlo puede romper la app.
-7. **Las pruebas** en `tests/Feature/ApiApp/`: el caso bueno; sin token (401); con clave temporal
+7. **Las pruebas** en `tests/Feature/ApiApp/`, con el trait `ConClaveDeApp`: el caso bueno; sin token (401); con clave temporal
    (403); que solo ve lo suyo (lo ajeno da el mismo 404 que lo inexistente); el límite (429).
    Romper el código a propósito y ver que la prueba falla.
 8. **La documentación:** el endpoint en [portal.md](portal.md) (tabla de arriba + sección con
@@ -458,6 +471,7 @@ todos los de una cuenta compartirían el mismo contador.
 | C | «Mis pagos» vuelve: `GET /pagos`, con `clase`, `codigo` y `verificar` por recibo; `inicio.pagado` | ✅ 25/11/2026 |
 | C | Descargar el PDF del recibo: `GET /recibos/{codigo}/pdf` → enlace firmado de 5 minutos (S3 o ruta firmada local) | ✅ 26/11/2026 |
 | C | Origen del trámite: lo pedido por la app queda `app`; `origen_tramite` y `origen_tramite_etiqueta` en cada documento | ✅ 26/11/2026 |
+| D | Clave de la app (`X-App-Key`, token de Sanctum generado en el panel), versión mínima y tope por IP ([seguridad.md](seguridad.md) § 5) | ✅ 04/12/2026 |
 
 **Falta:**
 - Configurar producción ([seguridad.md](seguridad.md) § 2): HTTPS, `APP_DEBUG=false`, etc.

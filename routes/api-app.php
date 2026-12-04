@@ -28,7 +28,8 @@ use Illuminate\Support\Facades\Route;
 | Cada throttle lleva su prefijo: sin él, todos los de una cuenta comparten el contador.
 */
 
-Route::prefix('v1/portal')->name('api.portal.')->group(function () {
+// Todo, el ingreso incluido, pasa primero por la clave de la app y el tope por IP (ApiApp\ClienteApp).
+Route::prefix('v1/portal')->name('api.portal.')->middleware('cliente.app')->group(function () {
     // La C.I. se adivina: throttle por IP acá y por C.I. + IP en IngresarAppRequest.
     Route::post('/sesion', [SesionController::class, 'store'])
         ->middleware('throttle:10,1,sesion')

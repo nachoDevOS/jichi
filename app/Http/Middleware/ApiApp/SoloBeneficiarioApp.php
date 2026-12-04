@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware\ApiApp;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -28,7 +29,8 @@ class SoloBeneficiarioApp
     {
         $usuario = $request->user();
 
-        if (! $usuario?->esBeneficiario()) {
+        // Solo una cuenta del portal con su token de persona (`portal`); nunca otro modelo con token.
+        if (! $usuario instanceof User || ! $usuario->esBeneficiario() || ! $usuario->tokenCan('portal')) {
             return response()->json(['message' => 'Solo para cuentas del portal.', 'codigo' => 'no_beneficiario'], 403);
         }
 

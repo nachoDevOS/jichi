@@ -3,17 +3,15 @@ import { CalendarClock, Check, Fish, Info, Scale, Ship, Wallet, Waves } from 'lu
 import { useState, type FormEvent } from 'react';
 import { BandaFormulario, kg, SeccionFormulario } from '@/components/panel/comunes/ficha';
 import { BuscadorBeneficiario } from '@/components/panel/comunes/buscador-beneficiario';
+import { SelectorConBusqueda } from '@/components/panel/comunes/selector-con-busqueda';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EstadoVacio } from '@/components/ui/estado-vacio';
-import { Input } from '@/components/ui/input';
 import LayoutPanel from '@/layouts/layout-panel';
 import { bs, cn, fecha } from '@/lib/utils';
 import type { PageProps, TarifaSireb } from '@/types';
 import type { BeneficiarioSugerido } from '@/types/beneficiarios';
-
-/** Sugerencias del campo de embarcación, NO una lista cerrada. */
-const TIPOS_DE_EMBARCACION = ['Canoa', 'Peque-peque', 'Bote', 'Chalana', 'Deslizador', 'Balsa'];
+import type { TipoEmbarcacionOpcion } from '@/types/catalogos';
 
 /**
  *  Registrar una Autorización de Pesca para Aprovechamiento Pesquero (paso 2 del pescador)
@@ -22,6 +20,7 @@ export default function CrearCupo({
     beneficiario,
     escala,
     servicioConfigurado,
+    tiposEmbarcacion,
 }: {
     /** Preseleccionado al llegar desde la ficha de una persona. */
     beneficiario: BeneficiarioSugerido | null;
@@ -29,6 +28,8 @@ export default function CrearCupo({
     escala: TarifaSireb[] | null;
     /** false = falta elegir el servicio en Catálogos › Aranceles. */
     servicioConfigurado: boolean;
+    /** Los activos de Parámetros › Tipos de embarcación. */
+    tiposEmbarcacion: TipoEmbarcacionOpcion[];
 }) {
     const { institucion } = usePage<PageProps>().props;
     const [persona, setPersona] = useState<BeneficiarioSugerido | null>(beneficiario);
@@ -36,13 +37,13 @@ export default function CrearCupo({
     const form = useForm({
         beneficiario_id: beneficiario?.id ?? null,
         tarifa_sireb: '',
-        tipo_embarcacion: '',
+        tipo_embarcacion_id: null as number | null,
     });
 
     const tramo = escala?.find((t) => t.id === form.data.tarifa_sireb) ?? null;
     // Los kilos son el `rango_hasta` de la escala: ventanilla no los escribe.
     const kilos = Number(tramo?.rango_hasta ?? 0);
-    const embarcacion = form.data.tipo_embarcacion.trim();
+    const embarcacion = tiposEmbarcacion.find((t) => t.id === form.data.tipo_embarcacion_id)?.nombre ?? '';
     const listo = persona !== null && tramo !== null && kilos > 0 && embarcacion !== '';
 
     function elegirPersona(elegida: BeneficiarioSugerido | null) {
@@ -185,39 +186,26 @@ export default function CrearCupo({
                         obligatorio
                         numero={3}
                         titulo="Tipo de embarcación"
-                        ayuda="Como figura en el talonario: va impreso en la autorización."
+                        ayuda="Como figura en el talonario: va impreso en la autorización. La lista sale de Parámetros › Tipos de embarcación."
                         hecho={embarcacion !== ''}
                     >
-                        <div className="flex flex-wrap gap-2">
-                            {TIPOS_DE_EMBARCACION.map((t) => (
-                                <button
-                                    key={t}
-                                    type="button"
-                                    onClick={() => form.setData('tipo_embarcacion', t)}
-                                    className={cn(
-                                        'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors',
-                                        embarcacion === t
-                                            ? 'border-primary bg-primary text-primary-foreground'
-                                            : 'border-border hover:border-primary/50 hover:bg-secondary',
-                                    )}
-                                >
-                                    <Ship className="size-3.5" />
-                                    {t}
-                                </button>
-                            ))}
-                        </div>
-                        <Input
-                            id="tipo_embarcacion"
-                            value={form.data.tipo_embarcacion}
-                            onChange={(e) => form.setData('tipo_embarcacion', e.target.value)}
-                            aria-invalid={Boolean(form.errors.tipo_embarcacion)}
-                            aria-label="Tipo de embarcación"
-                            placeholder="U otra: escríbala acá"
-                            maxLength={120}
+                        <SelectorConBusqueda
+                            id="tipo_embarcacion_id"
+                            opciones={tiposEmbarcacion.map((t) => ({ value: t.id, label: t.nombre }))}
+                            valor={form.data.tipo_embarcacion_id}
+                            onCambiar={(id) => form.setData('tipo_embarcacion_id', id)}
+                            placeholder="Elija el tipo de embarcación"
+                            sinResultados="Ninguno coincide. Si falta, regístrelo en Parámetros › Tipos de embarcación."
+                            invalido={Boolean(form.errors.tipo_embarcacion_id)}
                             className="max-w-sm"
                         />
-                        {form.errors.tipo_embarcacion && (
-                            <p className="text-sm text-destructive">{form.errors.tipo_embarcacion}</p>
+                        {tiposEmbarcacion.length === 0 && (
+                            <p className="text-sm text-muted-foreground">
+                                No hay tipos activos: regístrelos en Parámetros › Tipos de embarcación.
+                            </p>
+                        )}
+                        {form.errors.tipo_embarcacion_id && (
+                            <p className="text-sm text-destructive">{form.errors.tipo_embarcacion_id}</p>
                         )}
                     </SeccionFormulario>
                 </div>

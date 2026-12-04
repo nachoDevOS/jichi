@@ -27,6 +27,8 @@ enum RolSistema: string
         'recibos' => ['Recibos', 'Pagos', ['ver', 'imprimir']],
 
         'asociaciones' => ['Asociaciones', 'Parámetros', ['ver', 'crear', 'editar']],
+        // Lo que ventanilla elige en la autorización. Eliminar solo el que nadie usó; el usado se desactiva.
+        'tipos_embarcacion' => ['Tipos de embarcación', 'Parámetros', ['ver', 'crear', 'editar', 'eliminar']],
         // Aranceles: lo que cobra cada trámite en SIREB. Se registra solo el trámite que no tiene fila.
         'catalogos' => ['Catálogos', 'Catálogos', ['ver', 'crear', 'editar']],
 
@@ -39,6 +41,8 @@ enum RolSistema: string
         'roles' => ['Roles', 'Seguridad', ['ver', 'crear', 'editar', 'eliminar']],
         // Lo que se habló con SIREB, leído del log. `exportar` = descargar el archivo del día.
         'sireb' => ['Registro SIREB', 'Seguridad', ['ver', 'exportar']],
+        // Las claves de la app BeniDigital (X-App-Key): generarla la muestra una vez; revocarla corta la app.
+        'claves_app' => ['Claves de la app', 'Seguridad', ['ver', 'crear', 'revocar']],
     ];
 
     /** Cómo se lee la segunda mitad de un permiso. */

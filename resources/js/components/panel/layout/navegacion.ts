@@ -3,9 +3,11 @@ import {
     BarChart3,
     Building2,
     CalendarClock,
+    KeyRound,
     Coins,
     LayoutDashboard,
     ReceiptText,
+    Sailboat,
     ScrollText,
     ShieldCheck,
     Ship,
@@ -107,6 +109,13 @@ export const NAVEGACION: ItemNavegacion[] = [
         permiso: "asociaciones.ver",
         grupo: "Parámetros",
     },
+    {
+        titulo: "Tipos de embarcación",
+        ruta: "tipos-embarcacion.index",
+        icono: Sailboat,
+        permiso: "tipos_embarcacion.ver",
+        grupo: "Parámetros",
+    },
 
     // --- Lo que sale de una resolución y casi no se toca.
     {
@@ -154,6 +163,13 @@ export const NAVEGACION: ItemNavegacion[] = [
         ruta: "registro-sireb.index",
         icono: ScrollText,
         permiso: "sireb.ver",
+        grupo: "Seguridad",
+    },
+    {
+        titulo: "Claves de la app",
+        ruta: "claves-app.index",
+        icono: KeyRound,
+        permiso: "claves_app.ver",
         grupo: "Seguridad",
     },
 ];

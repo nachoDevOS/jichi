@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Concerns\ConClaveDeApp;
 use Tests\Concerns\PescadorDePrueba;
 use Tests\Concerns\SirebFalso;
 use Tests\TestCase;
@@ -28,7 +29,7 @@ use Tests\TestCase;
  */
 class EliminarConPagoTest extends TestCase
 {
-    use PescadorDePrueba, RefreshDatabase, SirebFalso;
+    use ConClaveDeApp, PescadorDePrueba, RefreshDatabase, SirebFalso;
 
     private User $pescador;
 

@@ -7,6 +7,7 @@ use App\Http\Controllers\Panel\AutorizacionPescaController;
 use App\Http\Controllers\Panel\BeneficiarioController;
 use App\Http\Controllers\Panel\CarnetController;
 use App\Http\Controllers\Panel\CarnetImpresionController;
+use App\Http\Controllers\Panel\ClaveAppController;
 use App\Http\Controllers\Panel\CuentaPortalController;
 use App\Http\Controllers\Panel\DashboardController;
 use App\Http\Controllers\Panel\FaenaController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Panel\ReciboController;
 use App\Http\Controllers\Panel\RegistroSirebController;
 use App\Http\Controllers\Panel\ReporteController;
 use App\Http\Controllers\Panel\RolController;
+use App\Http\Controllers\Panel\TipoEmbarcacionController;
 use App\Http\Controllers\Panel\UsuarioController;
 use App\Http\Controllers\Panel\VigenciaController;
 use Illuminate\Support\Facades\Route;
@@ -435,6 +437,31 @@ Route::middleware(['auth', 'funcionario'])->prefix('panel')->group(function () {
             ->middleware('permiso:asociaciones.editar')
             ->name('asociaciones.update');
 
+        // --- Tipos de embarcación: lo que ventanilla elige en la autorización. `crear` ANTES de `{tipo}`.
+        Route::get('/tipos-embarcacion', [TipoEmbarcacionController::class, 'index'])
+            ->middleware('permiso:tipos_embarcacion.ver')
+            ->name('tipos-embarcacion.index');
+
+        Route::get('/tipos-embarcacion/crear', [TipoEmbarcacionController::class, 'create'])
+            ->middleware('permiso:tipos_embarcacion.crear')
+            ->name('tipos-embarcacion.create');
+
+        Route::post('/tipos-embarcacion', [TipoEmbarcacionController::class, 'store'])
+            ->middleware('permiso:tipos_embarcacion.crear')
+            ->name('tipos-embarcacion.store');
+
+        Route::get('/tipos-embarcacion/{tipo}/editar', [TipoEmbarcacionController::class, 'edit'])
+            ->middleware('permiso:tipos_embarcacion.editar')
+            ->name('tipos-embarcacion.edit');
+
+        Route::put('/tipos-embarcacion/{tipo}', [TipoEmbarcacionController::class, 'update'])
+            ->middleware('permiso:tipos_embarcacion.editar')
+            ->name('tipos-embarcacion.update');
+
+        Route::delete('/tipos-embarcacion/{tipo}', [TipoEmbarcacionController::class, 'destroy'])
+            ->middleware('permiso:tipos_embarcacion.eliminar')
+            ->name('tipos-embarcacion.destroy');
+
         // --- Aranceles de SIREB: lo que cobra cada trámite. Una fila por concepto; sin baja.
         Route::get('/aranceles', [ArancelSirebController::class, 'index'])
             ->middleware('permiso:catalogos.ver')
@@ -535,6 +562,14 @@ Route::middleware(['auth', 'funcionario'])->prefix('panel')->group(function () {
             ->middleware('permiso:sireb.ver')->name('registro-sireb.index');
         Route::get('/sireb/{dia}/descargar', [RegistroSirebController::class, 'descargar'])
             ->middleware('permiso:sireb.exportar')->where('dia', '\d{4}-\d{2}-\d{2}')->name('registro-sireb.descargar');
+
+        // Las claves de la app BeniDigital (X-App-Key). Ver docs/api/seguridad.md § 5.
+        Route::get('/claves-app', [ClaveAppController::class, 'index'])
+            ->middleware('permiso:claves_app.ver')->name('claves-app.index');
+        Route::post('/claves-app', [ClaveAppController::class, 'store'])
+            ->middleware(['permiso:claves_app.crear', 'throttle:10,1,claves-app'])->name('claves-app.store');
+        Route::delete('/claves-app/{cliente}', [ClaveAppController::class, 'destroy'])
+            ->middleware('permiso:claves_app.revocar')->whereNumber('cliente')->name('claves-app.destroy');
     });
 
     /*

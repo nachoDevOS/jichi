@@ -9,6 +9,7 @@ use App\Enums\TramiteConVigencia;
 use App\Exceptions\CupoInvalidoException;
 use App\Models\AprovechamientoPesq;
 use App\Models\Beneficiario;
+use App\Models\TipoEmbarcacion;
 use App\Sireb\SinPrecioException;
 use App\Sireb\TarifarioSireb;
 use App\Support\Vigencia;
@@ -34,7 +35,7 @@ class OtorgarCupoService
     public function otorgar(
         Beneficiario $beneficiario,
         string $tarifaId,
-        string $tipoEmbarcacion,
+        TipoEmbarcacion $tipoEmbarcacion,
         // Obligatorio, sin default: un camino que se olvide de decirlo no queda marcado «ventanilla».
         OrigenTramite $origen,
         ?Carbon $solicitud = null,
@@ -56,6 +57,7 @@ class OtorgarCupoService
             }
 
             $escala = $this->verificarEscala($tarifaId);
+            $tipo = $this->tipoElegible($tipoEmbarcacion);
 
             $cupo = AprovechamientoPesq::create([
                 'beneficiario_id' => $beneficiario->id,
@@ -70,9 +72,9 @@ class OtorgarCupoService
                 // Fijo: cada faena sale con este valor y no lo descuenta.
                 'kilos_disponibles' => $escala['kilos'],
 
-                // Obligatorio: va impreso en la autorización. Texto libre porque no
-                // hay padrón de embarcaciones.
-                'tipo_embarcacion' => $tipoEmbarcacion,
+                // Del catálogo, con el nombre copiado: renombrarlo después no cambia lo impreso.
+                'tipo_embarcacion_id' => $tipo->id,
+                'tipo_embarcacion' => $tipo->nombre,
 
                 /*
                  * Nace pendiente, y de ahí sale solo al cobrarse.
@@ -106,7 +108,7 @@ class OtorgarCupoService
      * Corregir el borrador: solo la embarcación. El tramo no cambia nunca —ni los
      * kilos ni el monto—, así que la liquidación de SIREB queda como está.
      */
-    public function editar(AprovechamientoPesq $cupo, string $tipoEmbarcacion): AprovechamientoPesq
+    public function editar(AprovechamientoPesq $cupo, TipoEmbarcacion $tipoEmbarcacion): AprovechamientoPesq
     {
         if (! $cupo->puedeEditarse()) {
             throw CupoInvalidoException::noSePuedeEditar($cupo->estado->etiqueta());
@@ -120,7 +122,12 @@ class OtorgarCupoService
                 throw CupoInvalidoException::noSePuedeEditar($bloqueado->estado->etiqueta());
             }
 
-            $bloqueado->update(['tipo_embarcacion' => $tipoEmbarcacion]);
+            // El que ya tenía se puede conservar aunque se haya desactivado; otro tiene que estar activo.
+            $tipo = $tipoEmbarcacion->id === $bloqueado->tipo_embarcacion_id
+                ? $tipoEmbarcacion
+                : $this->tipoElegible($tipoEmbarcacion);
+
+            $bloqueado->update(['tipo_embarcacion_id' => $tipo->id, 'tipo_embarcacion' => $tipo->nombre]);
 
             // La original refrescada, no la copia bloqueada. Ver CLAUDE.md.
             return $cupo->refresh();
@@ -179,6 +186,16 @@ class OtorgarCupoService
             ->latest('fecha_solicitud')
             ->latest('id')
             ->first();
+    }
+
+    /**
+     * El tipo de embarcación, releído con la fila bloqueada: entre el formulario y acá
+     * pudieron desactivarlo o darlo de baja. La baja bloquea la misma fila.
+     */
+    private function tipoElegible(TipoEmbarcacion $tipo): TipoEmbarcacion
+    {
+        return TipoEmbarcacion::query()->activos()->whereKey($tipo->id)->lockForUpdate()->first()
+            ?? throw CupoInvalidoException::tipoEmbarcacionNoDisponible($tipo->nombre);
     }
 
     /** Hasta cuándo vale un cupo de esta fecha: lo configura la unidad. */

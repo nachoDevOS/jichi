@@ -1,13 +1,14 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
 import { Lock } from 'lucide-react';
 import { type FormEvent } from 'react';
+import { SelectorConBusqueda } from '@/components/panel/comunes/selector-con-busqueda';
 import { Button } from '@/components/ui/button';
 import { Campo } from '@/components/ui/campo';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import LayoutPanel from '@/layouts/layout-panel';
 import { bs, fecha } from '@/lib/utils';
 import type { PageProps } from '@/types';
+import type { TipoEmbarcacionOpcion } from '@/types/catalogos';
 
 /**
  *  Corregir una autorización: solo la embarcación
@@ -17,6 +18,7 @@ import type { PageProps } from '@/types';
  */
 export default function EditarCupo({
     cupo,
+    tiposEmbarcacion,
 }: {
     cupo: {
         id: number;
@@ -27,14 +29,16 @@ export default function EditarCupo({
         volumen_total_kg: number;
         /** Lo que se congeló de SIREB al otorgar. */
         monto: number;
-        tipo_embarcacion: string | null;
+        tipo_embarcacion_id: number | null;
         fecha_solicitud: string | null;
         fecha_vencimiento: string | null;
     };
+    /** Los activos, más el que ya tenía aunque se haya desactivado. */
+    tiposEmbarcacion: TipoEmbarcacionOpcion[];
 }) {
     const { institucion } = usePage<PageProps>().props;
 
-    const form = useForm({ tipo_embarcacion: cupo.tipo_embarcacion ?? '' });
+    const form = useForm({ tipo_embarcacion_id: cupo.tipo_embarcacion_id });
 
     function enviar(e: FormEvent) {
         e.preventDefault();
@@ -67,28 +71,20 @@ export default function EditarCupo({
 
                         <Campo
                             etiqueta="Tipo de embarcación"
-                            htmlFor="tipo_embarcacion"
-                            error={form.errors.tipo_embarcacion}
+                            htmlFor="tipo_embarcacion_id"
+                            error={form.errors.tipo_embarcacion_id}
                             ayuda="Como figura en el talonario. Va impreso en la Autorización de Pesca para Aprovechamiento Pesquero."
                             obligatorio
                             className="max-w-sm"
                         >
-                            <Input
-                                id="tipo_embarcacion"
-                                list="tipos-de-embarcacion"
-                                value={form.data.tipo_embarcacion}
-                                onChange={(e) => form.setData('tipo_embarcacion', e.target.value)}
-                                aria-invalid={Boolean(form.errors.tipo_embarcacion)}
-                                placeholder="Canoa, peque-peque, bote…"
-                                maxLength={120}
-                                autoFocus
+                            <SelectorConBusqueda
+                                id="tipo_embarcacion_id"
+                                opciones={tiposEmbarcacion.map((t) => ({ value: t.id, label: t.nombre }))}
+                                valor={form.data.tipo_embarcacion_id}
+                                onCambiar={(id) => form.setData('tipo_embarcacion_id', id)}
+                                placeholder="Elija el tipo de embarcación"
+                                invalido={Boolean(form.errors.tipo_embarcacion_id)}
                             />
-
-                            <datalist id="tipos-de-embarcacion">
-                                {['Canoa', 'Peque-peque', 'Bote', 'Chalana', 'Deslizador', 'Balsa'].map((t) => (
-                                    <option key={t} value={t} />
-                                ))}
-                            </datalist>
                         </Campo>
                     </CardContent>
                 </Card>

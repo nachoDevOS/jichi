@@ -121,6 +121,35 @@ la misma sintaxis.
 
 ---
 
+### `tipos_embarcacion` — el renglón «Tipo de Embarcación» *(04/12/2026)*
+
+| Columna | Tipo | Nota |
+| --- | --- | --- |
+| `registrado_por_id` | FK `users` **null**, NULL ON DELETE | Quién lo registró en el panel |
+| `eliminado_por_id` | FK `users` **null**, NULL ON DELETE | Quién lo dio de baja; null mientras está vivo |
+| `nombre` | string(60) | Único **parcial** (`tipos_embarcacion_nombre_unico`, `WHERE deleted_at IS NULL`) |
+| `activo` | boolean, default true | Inactivo: no se ofrece al registrar |
+
+**Hasta el 04/12/2026 era texto libre** en la autorización, con seis sugerencias
+escritas en React y un «U otra: escríbala acá». El responsable pidió un catálogo:
+la unidad lo carga en Parámetros › Tipos de embarcación y ventanilla **solo elige**.
+
+**Quién registra y quién da de baja van en la fila**, a pedido del responsable. Es
+la primera tabla que lo hace: las demás lo dejan solo en `auditorias` (ver
+`beneficiarios`). La auditoría igual se escribe; `eliminado_por_id` se graba con
+`saveQuietly()` antes del `delete()` para que la baja deje UNA fila y no dos.
+
+**Eliminar solo el que nadie usó**, contando las autorizaciones dadas de baja
+(`TipoEmbarcacion::estaEnUso()`); el usado se **desactiva**. La FK de la autorización
+es RESTRICT, pero una baja lógica no la dispara: lo cuida `TipoEmbarcacionService`,
+con la fila bloqueada, igual que `OtorgarCupoService` al elegirlo.
+
+**El nombre único no distingue mayúsculas**: lo controla el Request con
+`lower(nombre)`; el índice parcial es el respaldo para el nombre idéntico. Lo siembra
+`TipoEmbarcacionSeeder` —también en producción— con los seis que había.
+
+---
+
 ### La escala de aprovechamiento: ya no es una tabla *(12/10/2026)*
 
 `categorias_aprovechamiento` se quitó. La escala **es el tarifario de un
@@ -226,6 +255,7 @@ propia bolsa madre: el doble de cupo del que le corresponde.
 | Columna | Tipo | Nota |
 | --- | --- | --- |
 | `beneficiario_id` | FK RESTRICT | |
+| `tipo_embarcacion_id` | FK RESTRICT, índice | *(04/12/2026)* Del catálogo `tipos_embarcacion`. Obligatorio |
 | `nro` | unsigned, único **global** | El N° impreso: correlativo **continuo** (`AUTORIZACION-PESCA`), `000001`. Lo pone el sistema al otorgar; antes del 03/10/2026 se imprimía el `id` |
 | `escala` | string(160) | **Copiada**: la etiqueta de la tarifa de SIREB al otorgar («801 kg hasta 1000 kg»; antes `tramo`). Se muestra en fichas, listados y portal (13/10/2026) |
 | `volumen_total_kg` | decimal(12,2) | **Copiado**: el `rango_hasta` de esa tarifa. Es lo que imprimen la autorización («Volumen Establecido»), el concepto del recibo y el renglón CUPO del carnet (13/10/2026) |
@@ -237,7 +267,7 @@ propia bolsa madre: el doble de cupo del que le corresponde.
 | `sireb_estado` | string(20) **null** | `EstadoLiquidacionSireb`: `por_enviar` / `registrada` / `anulada`. Null si nunca se vendió |
 | `sireb_envio` | json **null** | Constancia: la clave, lo enviado, cuándo, y la respuesta o el error; al anular, el motivo; en `consulta`, el último estado que dio SIREB (08/10/2026); en `observacion`, la marca de pago observado por Tesorería de un trámite ya aprobado (`desde`, `estado_liquidacion`, boleta, `regularizado_el`; 02/12/2026, sin columna propia). Las versiones anteriores quedan en `auditorias` |
 | `sireb_historial` | json **null** | *(08/10/2026)* **Cada liquidación pedida**, desde que SIREB la registra: id, código, clave, ítems (tarifa, cantidad, precio), monto, `solicitada_en`, `vence_en`, `estado` (`registrada` / `vencida` / `anulada` / `pagada`), `cerrada_en` y `motivo`. La vigente es la última y coincide con las columnas `sireb_*`. Fuera de `auditorias` (`$noAuditable`): ya es el registro |
-| `tipo_embarcacion` | string(120) | El renglón del talonario. **Obligatorio** |
+| `tipo_embarcacion` | string(120) | El renglón del talonario. **Copia** del nombre del catálogo al registrar o corregir (04/12/2026) |
 | `estado` | string(20) | `EstadoAprovechamiento` |
 | `fecha_solicitud` | date | El día que la persona lo pidió |
 | `fecha_emision` | date **null** | El día que se aprobó (pago confirmado). NULL hasta aprobar |
@@ -320,11 +350,11 @@ un vistazo; por eso **todo** movimiento pasa por esos dos métodos. La faena cop
 el valor de ese día y no descuenta. (Del 12 al 13/10/2026 fue fijo; antes, la
 faena reservaba y descontaba.)
 
-**`tipo_embarcacion` es texto libre y nullable.** Es el renglón «Tipo de
-Embarcación» del talonario verde. No hay padrón de embarcaciones ni nomenclatura
-fija —«canoa», «peque-peque», «bote», «chalana», «deslizador»— y un catálogo
-cerrado obligaría a dar de alta un tipo nuevo con el pescador esperando en la
-ventanilla. Nullable porque el renglón del papel tampoco es obligatorio.
+**`tipo_embarcacion_id` + `tipo_embarcacion`: el id y una copia del nombre**
+(04/12/2026). El id dice de qué tipo del catálogo es; la copia es lo que se
+imprime, y no cambia si después renombran el tipo —lo entregado se congela, como
+el monto—. Al corregir se puede conservar el tipo aunque lo hayan desactivado;
+para cambiarlo, el nuevo tiene que estar activo. Antes era texto libre.
 
 **RESTRICT y no CASCADE** en las dos claves: borrar a una persona no puede
 llevarse por delante su historial de cupos, que es lo que respalda cuánto se pescó
@@ -819,7 +849,9 @@ historial: por eso el único es parcial. Ver [modulos/DOCUMENTOS-EMITIDOS.md](mo
 | `configuraciones` | `clave` (única), `valor`, `tipo`, `grupo`, `etiqueta`, `descripcion`, `publico` | Lo que la unidad cambia sin tocar código: datos de la portada, firmante del carnet. Las siembra `ConfiguracionSeeder` |
 | `auditorias` | `user_id`, `evento`, `auditable_type`/`_id`, `valores_anteriores`, `valores_nuevos`, `descripcion`, `ip`, `user_agent`, `url` | La escribe el trait `Auditable` (alta, cambio, baja). El motivo de una baja va en `descripcion` vía `motivoAuditoria` |
 | `accesos` | `user_id`, `email`, `evento`, `ip`, `user_agent`, `session_id` | Bitácora de ingresos y salidas, también los fallidos |
-| `personal_access_tokens` *(19/11/2026)* | `tokenable_type`/`_id`, `name`, `token` (único, hash SHA-256), `abilities`, `last_used_at`, `expires_at` (índice) | Los de Sanctum: **una fila por celular** con la app BeniDigital abierta. Solo cuentas del portal; `name` es el dispositivo y `abilities` `["portal"]`. Sin soft delete a propósito: revocar es **borrar la fila** (salir, resetear, desactivar o cambiar la clave, en `CuentaPortalService`). Migración `2026_11_19_084048`. Ver [api/README.md](api/README.md) § 4 |
+| `personal_access_tokens` *(19/11/2026)* | `tokenable_type`/`_id`, `name`, `token` (único, hash SHA-256), `abilities`, `last_used_at`, `expires_at` (índice) | Los de Sanctum: **una fila por celular** con la app BeniDigital abierta (`User`, `abilities` `["portal"]`, `name` el dispositivo) y, desde el 04/12/2026, **una por clave de la app** (`ClienteApi`, `["cliente-app"]`). Sin soft delete a propósito: revocar es **borrar la fila** (salir, resetear, desactivar o cambiar la clave, en `CuentaPortalService`). Migración `2026_11_19_084048`. Ver [api/README.md](api/README.md) § 4 |
+
+| `clientes_api` *(04/12/2026)* | `user_id` (quién la generó; índice, `nullOnDelete`), `nombre` + timestamps + soft delete | Una fila por **clave de la app** (`X-App-Key`); la clave es su token en `personal_access_tokens`. Revocar = borrar el token y la baja lógica (el motivo, en `auditorias`). `nombre` único entre las vivas: índice parcial `clientes_api_nombre_unico` (`WHERE deleted_at IS NULL`), como un catálogo: la revocada libera el nombre. Ver [api/seguridad.md](api/seguridad.md) § 5 |
 
 Más las de Laravel (`cache`, `jobs`, `sessions`…), las de `spatie/laravel-permission` y la de Sanctum (`personal_access_tokens`, arriba).
 

@@ -1,6 +1,6 @@
 # Seguridad de la API de la app BeniDigital
 
-> Revisado el 19/11/2026; puesto al día el 25/11/2026 (carpetas `ApiApp/`, alcance acotado, pago directo en SIREB, Idempotency-Key, tokens que vencen y tope por cuenta). Ningún sistema es 100 % seguro: esto dice qué está cubierto (con
+> Revisado el 19/11/2026; puesto al día el 25/11/2026 (carpetas `ApiApp/`, alcance acotado, pago directo en SIREB, Idempotency-Key, tokens que vencen y tope por cuenta) y el 04/12/2026 (clave de la app, versión mínima y tope por IP: § 5). Ningún sistema es 100 % seguro: esto dice qué está cubierto (con
 > prueba automática), qué **hay que configurar sí o sí antes de producción** y qué conviene
 > reforzar. Volver a revisarlo cada vez que se agrega un endpoint.
 
@@ -12,6 +12,9 @@ Ver también: [README.md](README.md) § 4 (cómo funcionan los tokens) y [portal
 
 | Riesgo | Cómo se cubre | Dónde | Prueba |
 | --- | --- | --- | --- |
+| **Usar la API sin la app** (04/12/2026) | Todo pedido, el ingreso incluido, lleva `X-App-Key`: un token de Sanctum de un `ClienteApi` que se genera en el panel. Sin ella, `401 app_no_autorizada`. Ver § 5 | `ApiApp\ClienteApp`, `ClaveAppService` | `ClaveAppTest` |
+| **Inundar la API con pedidos sin token** (04/12/2026) | Tope por IP (300/min) **antes** de mirar la clave y el token: un ataque de `401` también cuenta | `ApiApp\ClienteApp` (prioridad antes de `auth:sanctum`) | `ClaveAppTest::test_tope_por_ip_antes_de_mirar_el_token` |
+| **App vieja con un error** (04/12/2026) | `JICHI_APP_VERSION_MINIMA`: la más vieja recibe `426 actualizar_app` | `ApiApp\ClienteApp` | `ClaveAppTest::test_version_vieja_o_sin_version_recibe_426` |
 | **Adivinar contraseñas** | 5 intentos fallidos por C.I. + IP (compartidos con la web) y `throttle:10,1` por IP. Cada intento queda en `accesos` | `Portal\IngresarRequest`, `routes/api-app.php` | `SesionTest`: al sexto intento bloquea |
 | **Saber quién tiene cuenta** | El mismo mensaje exista o no la C.I., esté o no desactivada | `IngresarRequest::ERROR` | `SesionTest`: clave errónea = C.I. inexistente |
 | **Ver lo de otra persona** | Ninguna ruta recibe un id: todo sale de la cuenta del token | Controladores `ApiApp/` | `EnCursoTest::test_solo_ve_lo_suyo` |
@@ -50,6 +53,7 @@ Ver también: [README.md](README.md) § 4 (cómo funcionan los tokens) y [portal
 | 4 | **No usar `SERVER_HOST=0.0.0.0` fuera de desarrollo** | Deja el servidor de desarrollo visible a toda la red. Con debug y las claves de prueba (`JICHI_SEED_PASSWORD=password`) es peligroso en un WiFi público | Solo en la PC de desarrollo, en una red de confianza |
 | 5 | **Actualizar `symfony/filesystem`** | `composer audit` marca un aviso (GHSA-6prc-h956-hxjq). Es anterior a la API | `composer update symfony/filesystem` y correr las pruebas |
 | 6 | **Que el reloj y la cola funcionen** | La verificación de pagos con SIREB depende del scheduler | Cron de Laravel en producción (ver `docs/PENDIENTES.md`) |
+| 7 | **Clave de la app** (04/12/2026) | Sin ella la app no entra a nada | Generarla en el panel de **ese** servidor (Seguridad › Claves de la app), compilar la app con ella y dejar `JICHI_APP_CLAVE_OBLIGATORIA` sin poner (vale `true`). Ver § 5.3 |
 
 ---
 
@@ -69,7 +73,7 @@ trámite solo del titular) quedaron hechos el 25/11/2026: ver § 1.
 
 ## 4. Cómo revisar la seguridad de un endpoint nuevo
 
-- [ ] ¿Está en `routes/api-app.php`, dentro del grupo `auth:sanctum` + `beneficiario.app` + `throttle:60,1,app`?
+- [ ] ¿Está en `routes/api-app.php`, dentro de `v1/portal` (que pasa por `cliente.app`) y del grupo `auth:sanctum` + `beneficiario.app` + `throttle:60,1,app`?
 - [ ] ¿La ruta **no** recibe ningún id? ¿Todo sale de `$request->user()`? Si recibe un código,
       ¿se busca con el titular y lo ajeno da el mismo 404 que lo inexistente?
 - [ ] Si registra algo que cobra, ¿lleva `idempotente`?
@@ -78,5 +82,71 @@ trámite solo del titular) quedaron hechos el 25/11/2026: ver § 1.
 - [ ] ¿El Resource saca las URLs que piden sesión de navegador y los datos que la app no necesita?
 - [ ] ¿Tiene `throttle` **con prefijo** si escribe, cobra, consulta SIREB o recibe una llave?
 - [ ] ¿Tiene pruebas de 401 (sin token), 403 (clave temporal), «solo ve lo suyo» y, si cobra, del
-      pedido repetido?
+      pedido repetido? ¿La clase de prueba usa `ConClaveDeApp` (si no, todo da `401 app_no_autorizada`)?
 - [ ] ¿Está en [portal.md](portal.md) y, si cambia algo de esto, acá?
+
+---
+
+## 5. La clave de la app: `X-App-Key` (04/12/2026)
+
+El token de Sanctum dice **quién** es la persona. Hasta el 04/12/2026 nada decía **desde dónde**
+llamaba: con la URL, una C.I. y su clave, cualquiera podía usar la API con `curl` o un script.
+Ahora cada pedido lleva dos credenciales:
+
+```
+X-App-Key: 7|jichiapp_…        ← la APP (nueva): la genera el panel, va dentro de la app
+Authorization: Bearer 15|…     ← la PERSONA (como antes): la da POST /sesion
+X-App-Version: 1.4.0           ← para exigir una versión mínima (opcional)
+```
+
+### 5.1 Cómo funciona
+
+| Pieza | Qué hace |
+| --- | --- |
+| `clientes_api` + `ClienteApi` | Una fila por clave: para qué es (`nombre`) y quién la generó. Revocar = baja lógica |
+| `personal_access_tokens` | **La clave es un token de Sanctum** del `ClienteApi`, con la habilidad `cliente-app`. En la base, solo el hash SHA-256 |
+| `ClaveAppService` | `generar()` (la clave en claro sale UNA vez) y `revocar()` (borra el token, motivo a la auditoría) |
+| `ApiApp\ClienteApp` (alias `cliente.app`) | En `v1/portal` entero, el ingreso incluido, y **antes** de `auth:sanctum` (`prependToPriorityList` en `bootstrap/app.php`). En orden: tope por IP → clave → versión |
+| Seguridad › Claves de la app | El panel: generar, ver el último uso y revocar con motivo. Permisos `claves_app.ver`, `.crear`, `.revocar` |
+
+**Por qué `ClienteApi` no usa `HasApiTokens`:** el guard de Sanctum solo acepta tokens de modelos
+con ese trait. Sin él, la clave de la app puesta en `Authorization` no autentica a nadie (401), y
+el token de una persona puesto en `X-App-Key` tampoco pasa (no es de un `ClienteApi` ni tiene
+`cliente-app`). Las dos llaves no se pueden intercambiar; lo cubren dos pruebas. Además
+`SoloBeneficiarioApp` exige un `User` con token `portal`.
+
+**Lo que se controla de la clave:** formato `id|secreto` (lo demás ni se busca: un id no numérico
+reventaría en PostgreSQL), que el token exista y el hash coincida (`findToken`, con `hash_equals`),
+que sea de un `ClienteApi` sin baja, con la habilidad `cliente-app` y sin vencer. `last_used_at`
+se escribe como mucho una vez por hora.
+
+### 5.2 Las variables (`config/jichi.php` › `app`)
+
+| Variable | De fábrica | Para |
+| --- | --- | --- |
+| `JICHI_APP_CLAVE_OBLIGATORIA` | `true` | `false` deja pasar sin clave y lo anota en el log (una línea por minuto por IP, nunca la clave). **Solo para una transición** con una app ya publicada sin clave |
+| `JICHI_APP_VERSION_MINIMA` | vacía (no se controla) | Con valor (`1.4.0`), una app más vieja o sin `X-App-Version` recibe `426 actualizar_app` |
+| `JICHI_APP_PEDIDOS_POR_IP` | `300` | Por IP y por minuto, antes de todo. Alto a propósito: los celulares de una misma empresa de telefonía salen por la misma IP |
+
+### 5.3 Ponerla en marcha y rotarla
+
+1. En el panel de **cada servidor** (local, `paiche-dev`, producción): Seguridad › Claves de la app ›
+   «Generar clave», una por plataforma («BeniDigital Android», «BeniDigital iOS»). La clave de un
+   servidor no sirve en otro: cada uno tiene su base.
+2. Copiarla (se muestra una sola vez) a `config/pescador.<ambiente>.json` de la app, como
+   `SEDAG_APP_KEY`, y compilar. Ese archivo no se sube al repositorio.
+3. **Rotar** (se filtró, o cada tanto): generar otra, publicar la app con la nueva y, cuando ya
+   nadie use la vieja (columna «Último uso»), revocarla. Revocar antes deja sin servicio a todos los
+   que no actualizaron.
+4. Para obligar a actualizar: subir `JICHI_APP_VERSION_MINIMA` en Coolify.
+
+### 5.4 Lo que NO cubre
+
+- **La clave va dentro del APK.** Quien desarma la app la puede sacar. Frena al que solo conoce la
+  URL, a los scripts y a las apps viejas; si se filtra, se revoca y se rota. Lo único que prueba
+  que el pedido viene de la app original es **Play Integrity** (Android) / **App Attest** (iOS):
+  pendiente para cuando la app esté en la tienda.
+- **Un ataque desde miles de IP** (botnet) pasa el tope por IP. Contra eso va un límite en Traefik
+  o Cloudflare delante del dominio, y Redis para que los contadores no escriban en PostgreSQL
+  (hoy `CACHE_STORE=database`). Ver [PENDIENTES.md](../PENDIENTES.md).
+

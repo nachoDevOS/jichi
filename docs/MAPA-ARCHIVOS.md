@@ -72,6 +72,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | `DocumentoEmitidoService.php` | — | El PDF guardado de cada papel (23/10/2026) | `respuesta()`/`contenido()` entregan el guardado (o lo arman si falta); `emitirAlAprobar()` lo llama `ConfirmarPagoService` con `defer()`; `resumen()` da a la ficha el enlace firmado para abrir S3 directo. Ver modulos/DOCUMENTOS-EMITIDOS.md |
 | `CodigoService.php` | 88 | El código de verificación de 16 caracteres | `asignar()` es idempotente: un reenvío no gasta otro código |
 | `CuentaPortalService.php` | 97 | Cuentas del portal | Clave temporal, obligatoria de cambiar. Esas cuentas nunca llevan roles |
+| `ClaveAppService.php` | 50 | Las claves de la app (`X-App-Key`, 04/12/2026) | `generar()` crea el `ClienteApi` y su token de Sanctum (`cliente-app`, prefijo `jichiapp_`) y devuelve la clave en claro UNA vez; `revocar()` borra el token y da de baja con el motivo. Copia `createToken()` porque `ClienteApi` no usa `HasApiTokens` a propósito |
 | `GestionarRolService.php` | 85 | Crear, editar y eliminar roles | El de `RolSistema` no se toca; con usuarios no se borra. `syncPermissions` no dispara eventos: el cambio se audita a mano (agregó/quitó) |
 
 ## `app/Sireb/` — cliente de Recaudaciones
@@ -88,6 +89,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 
 | Archivo | Ln | No obvio |
 | --- | --- | --- |
+| `ClienteApi.php` | 38 | Una clave de la app (04/12/2026). **Sin `HasApiTokens` a propósito**: así el guard de Sanctum no la acepta como cuenta en `Authorization`. Sus tokens, por un `morphMany` propio. Ver api/seguridad.md § 5 |
 | `Rol.php` | 39 | Hereda el `Role` de Spatie para llevar `Auditable`; registrado en `config/permission.php`. `esDelSistema()` = está en `RolSistema` |
 | `AprovechamientoPesq.php` | 451 | La bolsa madre. `escala` es la etiqueta de la tarifa de SIREB; `volumen_total_kg`, su `rango_hasta`; `kilos_disponibles`, el SALDO que bajan las guías (`descontar()` / `devolver()`, `motivoSinGuia()`); las faenas no descuentan (12/10/2026). `puedeEmitirFaena()` = `estaVigente()`. `numeroLegible()` lee `nro` |
 | `Carnet.php` | 425 | `estaVigente()`, `sinEfecto()` y `etiquetaEstado()` **miran a su autorización**: la consulta tiene que precargarla. `amparaSusPapeles()`: faenas y guías valen si el titular tiene carnet vigente de la actividad. `registro_legible` = `nro` con seis dígitos |
@@ -128,14 +130,16 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | `Panel/DashboardController.php` | 379 | El tablero: cifras, recaudación y kilos por mes (`serieMensual()`), pesca de las autorizaciones vigentes, cobro por trámite, casi agotadas, pagos observados por Tesorería (`avisos.pagos_observados`, 02/12/2026), ranking de pescadores, destinos y actividad. Componentes en `components/panel/dashboard/` (`portada-tablero`, `tarjetas-tablero`, `graficos-tablero` con recharts en carga diferida, `colores.ts`) |
 | `Panel/UsuarioController.php` | 125 | Seguridad › Usuarios: todas las cuentas, funcionarios y beneficiarios. Solo lista; las acciones del beneficiario siguen en `CuentaPortalController` (la ficha) |
 | `Panel/ReporteController.php` | 150 | Reportes por tipo de servicio (24/11/2026): `index()`, `excel()` (CSV) y `pdf()`. **Sin permiso propio**, a pedido. Ver modulos/REPORTES.md |
+| `Panel/ClaveAppController.php` | 89 | Seguridad › Claves de la app (04/12/2026): lista (vivas y revocadas, con motivo), generar (la clave por flash `clave_app`, una vez) y revocar con `MotivoRequest`. Las reglas, en `ClaveAppService` |
 | `Panel/RolController.php` | 175 | Seguridad › Roles: lista y CRUD de roles. Lee la base (lo que hace cumplir el middleware); los módulos, nombres y secciones salen de `RolSistema::CATALOGO`. Las reglas, en `GestionarRolService` |
-| Catálogos: `Asociacion`, `ArancelSireb` | 85–198 | Aranceles elige el servicio de SIREB de cada trámite con `TarifarioSireb` |
+| Catálogos: `Asociacion`, `ArancelSireb`, `TipoEmbarcacion` (04/12/2026: lo elige la autorización; guarda quién lo registró y quién lo dio de baja) | 85–198 | Aranceles elige el servicio de SIREB de cada trámite con `TarifarioSireb` |
 | `Panel/CuentaPortalController.php` | 68 | La clave temporal vuelve por flash una sola vez |
 | `Portal/FaenaController.php`, `Portal/GuiaController.php` | 45 / 55 | «Pedir permiso de faena» y «Pedir guía de transporte» (19/11/2026): lo único que el portal escribe, junto con la clave. Usan `PedirFaenaService` y `PedirGuiaService` |
 | `Portal/*` | 25–80 | Solo lectura; nada recibe un id: todo sale de la cuenta con sesión. `VistaPreviaController` dibuja «NO VÁLIDO» sobre lo abierto |
 | `ApiApp/SesionController.php`, `CuentaController.php`, `EnCursoController.php`, `EstadoTramiteController.php`, `FaenaController.php`, `GuiaController.php` | 45 / 35 / 25 / 40 / 45 / 50 | La app BeniDigital (25/11/2026: carpeta `ApiApp/`): token de Sanctum en vez de sesión. El ingreso reusa `IngresarRequest::cuentaValida()`; el JSON lo arman `Resources/ApiApp/`. Faena y guía usan los mismos `PedirFaenaService` y `PedirGuiaService` que la web. **El QR lo paga la app directo en SIREB**: `EstadoTramiteController` solo pregunta a SIREB (`CobroQrService::estado()`) y aprueba. Ver docs/api/ |
 | `../Middleware/ApiApp/Idempotente.php` | 85 | `Idempotency-Key` obligatoria en `POST /faenas` y `/guias`: la misma clave con los mismos datos devuelve lo ya registrado (cache 24 h, por cuenta y ruta, con candado). Solo guarda los 2xx: con un 422 se reintenta con la misma clave |
-| `../Middleware/ApiApp/SoloBeneficiarioApp.php` | 70 | Además de las reglas del portal, renueva el `expires_at` del token a 90 días cuando le quedan menos de 83 (vencimiento deslizante, una escritura por semana) |
+| `../Middleware/ApiApp/ClienteApp.php` | 120 | La puerta de `/api/v1/portal` (04/12/2026), el ingreso incluido: tope por IP, `X-App-Key` (token de un `ClienteApi` vivo con `cliente-app`) y `X-App-Version` mínima. **Corre antes de `auth:sanctum`** porque `bootstrap/app.php` lo pone en la lista de prioridad: si no, Laravel ordena `Authenticate` primero y un 401 se salta el tope |
+| `../Middleware/ApiApp/SoloBeneficiarioApp.php` | 70 | Exige un `User` beneficiario con token `portal` (04/12/2026: nunca otro modelo con token). Además de las reglas del portal, renueva el `expires_at` del token a 90 días cuando le quedan menos de 83 (vencimiento deslizante, una escritura por semana) |
 | `Publico/VerificacionController.php` | 335 | La única pantalla sin sesión. `datosPublicos()` decide qué se muestra: nada de datos personales completos |
 | `Panel/ManualController.php` | 55 | Manual de usuario: JSON de los tutoriales filtrados por permiso y el video con sesión (206 por rangos). Ver modulos/MANUAL.md |
 | `StorageController.php` | 92 | **El único que escribe archivos**: 3 MB (o el `maxKb:` que se pase: el comprobante de pago, 5), nombre aleatorio, disco |
@@ -193,7 +197,7 @@ desconecta entero. Ver [modulos/IBARE.md](modulos/IBARE.md).
 | --- | --- |
 | `panel.php` | Prefijo `/panel`, middleware `funcionario` en el grupo y `permiso:` en cada ruta. Cada documento tiene `verificar-pago` y `cargar-pago`, cada una con su permiso del mismo nombre. Las rutas literales (`crear`, `buscar`) van antes de `{id}` |
 | `portal.php` | `/mi-cuenta`, middleware `beneficiario` |
-| `api-app.php` | `/api/v1/portal`, la app BeniDigital: `auth:sanctum` + `beneficiario.app` (`Middleware/ApiApp/SoloBeneficiarioApp`) + `throttle:60,1,app`. **Cada throttle lleva prefijo**: sin él, todos los de una cuenta comparten contador. Los POST que cobran llevan `idempotente`. La incluye `api.php`. Contrato en docs/api/ |
+| `api-app.php` | `/api/v1/portal`, la app BeniDigital: todo pasa por `cliente.app` (clave de la app, 04/12/2026); después `auth:sanctum` + `beneficiario.app` (`Middleware/ApiApp/SoloBeneficiarioApp`) + `throttle:60,1,app`. **Cada throttle lleva prefijo**: sin él, todos los de una cuenta comparten contador. Los POST que cobran llevan `idempotente`. La incluye `api.php`. Contrato en docs/api/ |
 | `publico.php` | Portada y verificación por código |
 | `api.php` | Lo que llaman OTROS SISTEMAS, sin sesión ni CSRF (prefijo `/api`): hoy solo el webhook de SIREB, autenticado con su firma (23/11/2026). Al final incluye `api-app.php` |
 | `console.php` | El scheduler: `jichi:verificar-pagos` |

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Tests\Concerns\ConClaveDeApp;
 use Tests\Concerns\PescadorDePrueba;
 use Tests\Concerns\SirebFalso;
 use Tests\TestCase;
@@ -27,7 +28,7 @@ use Tests\TestCase;
  */
 class AvisoAprobacionTest extends TestCase
 {
-    use PescadorDePrueba, RefreshDatabase, SirebFalso;
+    use ConClaveDeApp, PescadorDePrueba, RefreshDatabase, SirebFalso;
 
     private User $pescador;
 

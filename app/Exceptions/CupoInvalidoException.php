@@ -26,6 +26,15 @@ class CupoInvalidoException extends RuntimeException
         ));
     }
 
+    /** El tipo de embarcación elegido se desactivó o se dio de baja mientras se llenaba el formulario. */
+    public static function tipoEmbarcacionNoDisponible(string $nombre): self
+    {
+        $e = new self("El tipo de embarcación «{$nombre}» ya no está disponible. Elija otro.");
+        $e->avisoGeneral = true;
+
+        return $e;
+    }
+
     /** Nadie eligió el servicio de SIREB de la escala en Catálogos › Aranceles. */
     public static function sinServicio(): self
     {

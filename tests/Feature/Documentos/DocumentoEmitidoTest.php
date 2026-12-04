@@ -8,6 +8,7 @@ use App\Models\AprovechamientoPesq;
 use App\Models\Beneficiario;
 use App\Models\DocumentoEmitido;
 use App\Models\Recibo;
+use App\Models\TipoEmbarcacion;
 use App\Services\DocumentoEmitidoService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -125,7 +126,7 @@ class DocumentoEmitidoTest extends TestCase
         $autorizacion = AprovechamientoPesq::query()->create([
             'origen_tramite' => OrigenTramite::Ventanilla,
             'beneficiario_id' => Beneficiario::factory()->create()->id, 'nro' => 1, 'escala' => '801 kg hasta 1000 kg',
-            'volumen_total_kg' => 1000, 'kilos_disponibles' => 1000, 'monto' => 660, 'tipo_embarcacion' => 'Canoa',
+            'volumen_total_kg' => 1000, 'kilos_disponibles' => 1000, 'monto' => 660, 'tipo_embarcacion_id' => TipoEmbarcacion::query()->firstOrCreate(['nombre' => 'Canoa'])->id, 'tipo_embarcacion' => 'Canoa',
             'estado' => $estado, 'fecha_solicitud' => now()->toDateString(), 'fecha_emision' => now()->toDateString(),
             'fecha_vencimiento' => now()->endOfYear()->toDateString(),
         ]);

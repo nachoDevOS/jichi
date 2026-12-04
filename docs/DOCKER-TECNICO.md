@@ -104,9 +104,46 @@ Reverb (WebSockets) corre **dentro del mismo contenedor**, sin servicio ni puert
   van como **Build Variable**, y cambiarlas exige redesplegar.
 - El `run` necesita saltos de línea LF (`.gitattributes` lo fuerza) y permiso de ejecución
   (`COPY --chmod=755`, porque Git en Windows no lo guarda).
-- **No probado todavía construyendo la imagen** (Docker estaba apagado el 03/12/2026).
+- **Probado en Coolify el 04/12/2026** con un contenedor de prueba: `/up` 200 y el WebSocket
+  `/app/<llave>` responde 101 (Reverb adentro, nginx pasándole `/app/`).
 
 Variables y cómo comprobarlo: [modulos/TIEMPO-REAL.md](modulos/TIEMPO-REAL.md#8-configurarlo).
+
+### Las variables de Coolify: las que van y las que no (04/12/2026)
+
+Las de Reverb, con su porqué, en [modulos/TIEMPO-REAL.md](modulos/TIEMPO-REAL.md#en-coolify-un-solo-contenedor).
+Lo que costó una caída de producción:
+
+- **NO poner `REVERB_SERVER_HOST` ni `REVERB_SERVER_PORT`.** Las fija el Dockerfile; con
+  `REVERB_SERVER_PORT=8000` Reverb toma el puerto de nginx y el dominio da «no available server».
+- **Las `VITE_REVERB_*` con el valor escrito** (dominio, 443, https) y como **Build Variable**;
+  `REVERB_SCHEME=http`.
+- **Sobran** (nadie las lee): `APROVECHAMIENTO_ESTRICTO` (retirada el 12/10/2026) e
+  `IBARE_JWKS_URL`, `IBARE_AUTHORIZE_URL`, `IBARE_TOKEN_URL`, `IBARE_REDIRECT_URI` (Ibare sale
+  de `IBARE_URL`, `IBARE_CLIENT_ID` e `IBARE_CLIENT_SECRET`).
+- **Conviene agregar** `PHP_OPCACHE_ENABLE=1`: el arranque avisa «OPcache: Disabled».
+- **La clave de la app** (04/12/2026): `JICHI_APP_CLAVE_OBLIGATORIA` **no se pone** (vale `true`);
+  `JICHI_APP_VERSION_MINIMA` solo cuando haya que obligar a actualizar. Después del deploy, generar
+  la clave en el panel de ese servidor y compilar la app con ella: sin clave la app no entra
+  ([api/seguridad.md](api/seguridad.md) § 5).
+- `AUTORUN_ENABLED` no está puesta: al arrancar NO corren `migrate`, `storage:link` ni los
+  caches (el arranque dice «Automations:» vacío). Las migraciones se corren a mano.
+- El límite de subida de la imagen es 100M (`Upload Limit` en el arranque): no hace falta
+  `PHP_UPLOAD_MAX_FILE_SIZE`. El 6M/16M de `docker-compose.yml` es solo para Docker local.
+
+### Si un deploy deja el sitio caído
+
+1. **Volver atrás:** Aplicación › **Rollback** › «Roll Back To This Image» en la imagen anterior.
+   No compila: tarda segundos. «Images to keep» en **5** (de fábrica son 2: la imagen buena se
+   borra a los dos deploys). Después del rollback NO apretar Redeploy hasta arreglar la causa:
+   compila `HEAD` de nuevo.
+2. **Mirar Runtime Logs completos** («All», no 100 líneas). Si se cortan en «defining user
+   bundles … deprecated», es la ruta de s6 (arriba).
+3. «no available server» (503) o «404 page not found» de Traefik: el contenedor no está
+   *healthy* y Traefik le quitó la ruta. No es un error de Jichi.
+4. Para probar sin tocar producción: una segunda aplicación en Coolify con el mismo repositorio,
+   dominio `sslip.io` y Exposed ports **8000**. Ojo: si usa la misma base, los datos son los
+   mismos; borrarla al terminar.
 
 ### Lo demás
 

@@ -8,6 +8,7 @@ use App\Services\CuentaPortalService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
+use Tests\Concerns\ConClaveDeApp;
 use Tests\TestCase;
 
 /**
@@ -16,7 +17,7 @@ use Tests\TestCase;
  */
 class SesionTest extends TestCase
 {
-    use RefreshDatabase;
+    use ConClaveDeApp, RefreshDatabase;
 
     private const ERROR = 'La cédula o la contraseña no son correctas, o su acceso no está habilitado.';
 

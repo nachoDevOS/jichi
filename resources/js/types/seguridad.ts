@@ -51,3 +51,24 @@ export interface UsuarioFila {
     ultimo_acceso: string | null;
     creada: string | null;
 }
+
+/** Una clave de la app BeniDigital (`X-App-Key`), en Seguridad › Claves de la app. */
+export interface ClaveAppFila {
+    id: number;
+    nombre: string;
+    /** Solo la parte pública, `7|jichiapp_…`: la clave entera no se vuelve a mostrar. */
+    inicio: string | null;
+    generada_por: string | null;
+    creada: string | null;
+    ultimo_uso: string | null;
+    revocada: string | null;
+    revocada_por: string | null;
+    motivo: string | null;
+    puede_revocarse: boolean;
+}
+
+/** Cómo está configurada la puerta de la API (config/jichi.php › app). */
+export interface ModoClaveApp {
+    obligatoria: boolean;
+    version_minima: string | null;
+}

@@ -113,6 +113,11 @@ npm run dev
 
 > Sin el programador, ningún pago se aprueba solo: hay que apretar «Verificar
 > pago» en cada ficha. `php artisan dev:list` muestra qué levanta `composer run dev`.
+>
+> `composer run dev` levanta también **Reverb** (el aviso de aprobación en vivo) si el
+> `.env` tiene `BROADCAST_CONNECTION=reverb` y `REVERB_APP_KEY`. En local todo va a
+> `127.0.0.1:8080`; en Coolify las `VITE_REVERB_*` son otras. Ver
+> [modulos/TIEMPO-REAL.md](modulos/TIEMPO-REAL.md#8-configurarlo).
 
 ### En producción (Coolify): una tarea programada que no puede faltar
 

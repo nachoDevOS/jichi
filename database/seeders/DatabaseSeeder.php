@@ -35,6 +35,8 @@ class DatabaseSeeder extends Seeder
             RolPermisoSeeder::class,
             ConfiguracionSeeder::class,
             UsuarioSeeder::class,
+            // También en producción: son los tipos reales, sin ellos no se registra una autorización.
+            TipoEmbarcacionSeeder::class,
         ]);
 
         // Solo fuera de producción: se vacía el dominio y queda únicamente el padrón de prueba.

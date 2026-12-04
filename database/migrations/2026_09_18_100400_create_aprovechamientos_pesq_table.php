@@ -18,6 +18,8 @@ return new class extends Migration
             // RESTRICT: borrar a una persona no puede llevarse el historial que
             // respalda cuánto se pescó bajo su nombre.
             $table->foreignId('beneficiario_id')->constrained('beneficiarios')->restrictOnDelete();
+            // Del catálogo; el nombre que se imprime va copiado en `tipo_embarcacion`.
+            $table->foreignId('tipo_embarcacion_id')->index()->constrained('tipos_embarcacion')->restrictOnDelete();
 
             $table->unsignedInteger('nro')->unique()->comment('Del talonario: 000001');
 
@@ -40,7 +42,7 @@ return new class extends Migration
             $table->json('sireb_envio')->nullable()->comment('Lo enviado a SIREB y su respuesta o error');
             $table->json('sireb_historial')->nullable()->comment('Cada liquidación pedida a SIREB: tarifa, monto, fechas y cómo terminó');
 
-            // Renglón del talonario. Texto libre: no hay padrón de embarcaciones.
+            // Renglón del talonario: copia del nombre del catálogo, congelada al registrar o corregir.
             $table->string('tipo_embarcacion', 120)->comment('Canoa, peque-peque, bote…');
 
             $table->string('estado', 20)->default(EstadoAprovechamiento::Pendiente->value);

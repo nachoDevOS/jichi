@@ -14,6 +14,7 @@ use App\Models\Beneficiario;
 use App\Models\Carnet;
 use App\Models\GuiaMovimiento;
 use App\Models\PermisoFaena;
+use App\Models\TipoEmbarcacion;
 use App\Models\User;
 use App\Services\ApiApp\PedirFaenaService;
 use Database\Seeders\RolPermisoSeeder;
@@ -25,6 +26,7 @@ use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use InvalidArgumentException;
+use Tests\Concerns\ConClaveDeApp;
 use Tests\Concerns\PescadorDePrueba;
 use Tests\Concerns\SirebFalso;
 use Tests\TestCase;
@@ -36,7 +38,7 @@ use Tests\TestCase;
  */
 class OrigenTramiteTest extends TestCase
 {
-    use PescadorDePrueba, RefreshDatabase, SirebFalso;
+    use ConClaveDeApp, PescadorDePrueba, RefreshDatabase, SirebFalso;
 
     private User $cuenta;
 
@@ -152,7 +154,7 @@ class OrigenTramiteTest extends TestCase
         $persona = Beneficiario::factory()->create();
 
         $this->actingAs($this->funcionario)
-            ->post(route('aprovechamientos.store'), ['beneficiario_id' => $persona->id, 'tarifa_sireb' => self::TARIFA_ESCALA_1000, 'tipo_embarcacion' => 'Canoa'])
+            ->post(route('aprovechamientos.store'), ['beneficiario_id' => $persona->id, 'tarifa_sireb' => self::TARIFA_ESCALA_1000, 'tipo_embarcacion_id' => TipoEmbarcacion::query()->firstOrCreate(['nombre' => 'Canoa'])->id])
             ->assertSessionHasNoErrors();
 
         $this->assertSame(OrigenTramite::Ventanilla, AprovechamientoPesq::query()->sole()->origen_tramite);

@@ -87,3 +87,23 @@ export interface TarifaDefinida {
 /** Lo que la pantalla de alta/edición necesita de una asociación. */
 export type AsociacionFormulario = Pick<AsociacionFila, 'id' | 'nombre' | 'sigla' | 'datos' | 'estado'>;
 
+/** Una opción del selector de tipo de embarcación de la autorización. */
+export interface TipoEmbarcacionOpcion {
+    id: number;
+    nombre: string;
+}
+
+/** Una fila del catálogo de tipos de embarcación. */
+export interface TipoEmbarcacionFila extends TipoEmbarcacionOpcion {
+    activo: boolean;
+    /** Autorizaciones que lo llevan, dadas de baja incluidas. Con alguna, no se elimina. */
+    aprovechamientos_count: number;
+    /** null si el usuario ya no existe. */
+    registrado_por: string | null;
+    /** Instante ISO: se muestra con fechaHora(). */
+    creado: string | null;
+}
+
+export interface TipoEmbarcacionFormulario extends TipoEmbarcacionOpcion {
+    activo: boolean;
+}

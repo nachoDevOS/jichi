@@ -208,10 +208,14 @@ const papel = (titulo, cuerpo) => `<html><body style="margin:0;width:900px;heigh
   await clic(escala.getByRole('radio').filter({ hasText: ESCALA }).first());
   await espera(800);
 
-  const embarcacion = page.getByRole('button', { name: 'Peque-peque', exact: true });
-  await foco(embarcacion.locator('..').locator('..'));
-  await narrar('Paso 1 · Autorización', 'Indique el <b>tipo de embarcación</b>; va impreso en la autorización.', 1800);
+  // Selector con buscador (04/12/2026): la lista sale de Parámetros › Tipos de embarcación.
+  const embarcacion = page.locator('#tipo_embarcacion_id');
+  await foco(embarcacion.locator('..'));
+  await narrar('Paso 1 · Autorización', 'Elija el <b>tipo de embarcación</b> de la lista; escriba para buscarlo. Va impreso en la autorización.', 2200);
   await clic(embarcacion);
+  await embarcacion.locator('..').getByRole('textbox').pressSequentially('peque', { delay: 110 * LENTO });
+  await espera(500);
+  await clic(page.getByRole('option', { name: 'Peque-peque', exact: true }));
   await espera(700);
 
   const regAprov = page.getByRole('button', { name: 'Registrar autorización' });

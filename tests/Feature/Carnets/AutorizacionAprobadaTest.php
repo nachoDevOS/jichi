@@ -10,6 +10,7 @@ use App\Models\AprovechamientoPesq;
 use App\Models\Asociacion;
 use App\Models\Beneficiario;
 use App\Models\Carnet;
+use App\Models\TipoEmbarcacion;
 use App\Services\EmitirCarnetService;
 use App\Services\RevisarCarnetService;
 use App\Support\TramitesDisponibles;
@@ -98,7 +99,7 @@ class AutorizacionAprobadaTest extends TestCase
         return AprovechamientoPesq::query()->create([
             'origen_tramite' => OrigenTramite::Ventanilla,
             'beneficiario_id' => $b->id, 'nro' => ++$nro, 'escala' => '801 kg hasta 1000 kg',
-            'volumen_total_kg' => 1000, 'kilos_disponibles' => 1000, 'monto' => 660, 'tipo_embarcacion' => 'Canoa',
+            'volumen_total_kg' => 1000, 'kilos_disponibles' => 1000, 'monto' => 660, 'tipo_embarcacion_id' => TipoEmbarcacion::query()->firstOrCreate(['nombre' => 'Canoa'])->id, 'tipo_embarcacion' => 'Canoa',
             'estado' => $estado, 'fecha_solicitud' => now()->toDateString(),
             'fecha_emision' => $estado === 'aprobado' ? now()->toDateString() : null,
             'fecha_vencimiento' => now()->endOfYear()->toDateString(),

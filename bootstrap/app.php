@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Middleware\ApiApp\ClienteApp;
 use App\Http\Middleware\ApiApp\Idempotente;
 use App\Http\Middleware\ApiApp\SoloBeneficiarioApp;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SoloBeneficiario;
 use App\Http\Middleware\SoloFuncionario;
 use App\Sireb\SirebException;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -37,8 +39,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'funcionario' => SoloFuncionario::class,
             'beneficiario' => SoloBeneficiario::class,
             'beneficiario.app' => SoloBeneficiarioApp::class,
+            'cliente.app' => ClienteApp::class,
             'idempotente' => Idempotente::class,
         ]);
+
+        // La clave de la app y el tope por IP, ANTES del token: si no, un 401 de auth:sanctum se salta los dos.
+        $middleware->prependToPriorityList(before: AuthenticatesRequests::class, prepend: ClienteApp::class);
 
         // Sin sesión en /mi-cuenta va al login del portal, no al de funcionarios.
         $middleware->redirectGuestsTo(

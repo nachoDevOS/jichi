@@ -17,6 +17,10 @@ SIREB** (ver [El pago del QR](#el-pago-del-qr-en-sireb-no-acá)); acá solo se c
 aprobación. «Mi perfil» y el inicio volvieron el 25/11/2026 (README § 2.3). Papeles y pagos no tienen ruta en
 la API: dan 404 (ver README § 2).
 
+**Todos los pedidos**, `POST /sesion` incluido, llevan `X-App-Key` (la clave de la app) y
+`X-App-Version` (04/12/2026): sin clave válida, `401 app_no_autorizada`; app más vieja que la
+mínima, `426 actualizar_app`. Ver [seguridad.md](seguridad.md) § 5.
+
 Todo lo que pide token tiene además un tope de **60 pedidos por minuto por cuenta**, y el token
 **vence a los 90 días sin uso** (README § 5.2 y § 6).
 

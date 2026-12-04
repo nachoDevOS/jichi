@@ -81,6 +81,8 @@ class HandleInertiaRequests extends Middleware
                 'aviso' => fn () => $request->session()->get('aviso'),
                 // La clave temporal del portal: se muestra UNA vez, para dictarla o imprimirla.
                 'cuenta_portal' => fn () => $request->session()->get('cuenta_portal'),
+                // La clave de la app recién generada (Seguridad › Claves de la app): también UNA vez.
+                'clave_app' => fn () => $request->session()->get('clave_app'),
                 // Inertia 3 reusa la prop si llega igual: sin esto, el mismo mensaje dos veces seguidas no salía.
                 'id' => fn () => collect(['exito', 'error', 'info', 'aviso'])->contains(fn ($c) => $request->session()->has($c))
                     ? (string) Str::uuid() : null,
