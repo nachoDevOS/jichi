@@ -23,6 +23,8 @@ class CuentaResource extends JsonResource
     {
         return [
             'nombre' => $this->beneficiario->nombreCompleto,
+            // El saludo de la app (05/12/2026): primer nombre y primer apellido.
+            'nombre_corto' => $this->beneficiario->nombreCorto,
             'ci' => $this->beneficiario->documento_identidad,
             'debe_cambiar_password' => $this->debe_cambiar_password,
             'ultimo_acceso' => $this->ultimo_acceso_at?->toIso8601String(),

@@ -57,6 +57,7 @@ Lo arma `App\Http\Resources\Api\Portal\CuentaResource`. **Cambiarlo rompe la app
 ```json
 {
   "nombre": "Ignacio Molina Guzman",
+  "nombre_corto": "Ignacio Molina",
   "ci": "7633685 BN",
   "debe_cambiar_password": true,
   "ultimo_acceso": "2026-11-19T08:30:00-04:00"
@@ -66,6 +67,7 @@ Lo arma `App\Http\Resources\Api\Portal\CuentaResource`. **Cambiarlo rompe la app
 | Campo | Tipo | Qué es |
 | --- | --- | --- |
 | `nombre` | string | Nombre completo, como en el padrón |
+| `nombre_corto` | string | *(05/12/2026)* Primer nombre y primer apellido (sin paterno, el materno), en letra de nombre propio: el «Hola, …» de la app |
 | `ci` | string | Para mostrar: número, complemento y expedido |
 | `debe_cambiar_password` | bool | `true` mientras use la clave temporal: la app manda a cambiarla |
 | `ultimo_acceso` | string \| null | El que el panel muestra como «Último ingreso» |

@@ -344,13 +344,13 @@ El procedimiento detallado está en
 ## Verificar antes de dar algo por terminado
 
 ```sh
-php artisan test        # las pruebas (371; SIREB simulado: ninguna sale a la red)
+php artisan test        # las pruebas (372; SIREB simulado: ninguna sale a la red)
 npx tsc --noEmit        # tipos de TypeScript
 ./vendor/bin/pint       # formato del PHP
 npm run build           # que el frontend compile
 ```
 
-> **Las pruebas de hoy son 371** (05/12/2026: la ruta de la guía pasó a ids y `RutaObligatoriaTest` tiene 8 casos menos). Empezaron el 13/10/2026 con 29, solo
+> **Las pruebas de hoy son 372** (05/12/2026: la ruta de la guía pasó a ids y `RutaObligatoriaTest` tiene 8 casos menos). Empezaron el 13/10/2026 con 29, solo
 > de la guía; el pago por QR, el webhook y el pago observado están en `tests/Feature/Pagos/`. Las
 > 92 del 12/10/2026 **nunca se commitearon y se perdieron**: la carpeta `tests/`
 > no existía. **`tests/` va en el commit, siempre.** Corren sobre SQLite en

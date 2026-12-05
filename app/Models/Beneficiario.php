@@ -119,6 +119,18 @@ class Beneficiario extends Model
         });
     }
 
+    /**
+     * Primer nombre y primer apellido, para el saludo de la app: «Ignacio Molina». Sin paterno va el
+     * materno. Se guardan en mayúscula (como en la cédula); el saludo va en letra de nombre propio.
+     */
+    protected function nombreCorto(): Attribute
+    {
+        return Attribute::get(fn (): string => mb_convert_case(trim(implode(' ', array_filter([
+            $this->primerNombre,
+            filled($this->apellidoPaterno) ? $this->apellidoPaterno : $this->apellidoMaterno,
+        ], fn ($p): bool => filled($p)))), MB_CASE_TITLE, 'UTF-8'));
+    }
+
     /** La cédula tal como se imprime en el carnet: «1234567-1A BN». */
     protected function documentoIdentidad(): Attribute
     {

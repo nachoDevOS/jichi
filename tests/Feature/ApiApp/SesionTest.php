@@ -39,11 +39,23 @@ class SesionTest extends TestCase
         $this->claveTemporal = app(CuentaPortalService::class)->darAcceso($this->ignacio);
     }
 
+    public function test_el_nombre_corto_es_primer_nombre_y_primer_apellido(): void
+    {
+        $b = new Beneficiario;
+        $b->setRawAttributes(['primerNombre' => 'MARÍA', 'segundoNombre' => 'JOSÉ', 'apellidoPaterno' => 'ÑUFLO', 'apellidoMaterno' => 'ROCA']);
+        $this->assertSame('María Ñuflo', $b->nombreCorto);
+
+        // Sin paterno, el materno.
+        $b->setRawAttributes(['primerNombre' => 'ANA', 'apellidoPaterno' => null, 'apellidoMaterno' => 'CUÉLLAR']);
+        $this->assertSame('Ana Cuéllar', $b->nombreCorto);
+    }
+
     public function test_entra_con_la_clave_temporal_de_ventanilla_y_recibe_un_token(): void
     {
         $respuesta = $this->ingresar($this->claveTemporal)
             ->assertCreated()
             ->assertJsonPath('cuenta.nombre', 'IGNACIO MOLINA GUZMAN')
+            ->assertJsonPath('cuenta.nombre_corto', 'Ignacio Molina')
             ->assertJsonPath('cuenta.debe_cambiar_password', true);
 
         $this->assertIsString($respuesta->json('token'));
