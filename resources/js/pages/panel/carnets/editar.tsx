@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { SelectorArchivo } from '@/components/ui/selector-archivo';
+import { useArchivos } from '@/hooks/use-archivos';
 import LayoutPanel from '@/layouts/layout-panel';
 import { bs, fecha, fechaInput } from '@/lib/utils';
 import type { PageProps } from '@/types';
@@ -30,6 +31,7 @@ export default function EditarCarnet({
     asociaciones: AsociacionElegible[];
 }) {
     const { institucion } = usePage<PageProps>().props;
+    const { ayudaPeso } = useArchivos();
 
     const form = useForm({
         asociacion_id: String(carnet.asociacion_id),
@@ -163,7 +165,7 @@ export default function EditarCarnet({
                                 etiqueta="Cédula del titular"
                                 htmlFor="archivo_ci"
                                 error={form.errors.archivo_ci}
-                                ayuda="Solo si hay que reemplazarla. Foto o PDF, hasta 3 MB."
+                                ayuda={`Solo si hay que reemplazarla. Foto o PDF, ${ayudaPeso}.`}
                             >
                                 <div className="space-y-2">
                                     {carnet.archivo_ci_url && (
@@ -191,7 +193,7 @@ export default function EditarCarnet({
                                 etiqueta="Documento de la asociación"
                                 htmlFor="archivo_asociacion"
                                 error={form.errors.archivo_asociacion}
-                                ayuda="Solo si hay que reemplazarlo. Foto o PDF, hasta 3 MB."
+                                ayuda={`Solo si hay que reemplazarlo. Foto o PDF, ${ayudaPeso}.`}
                             >
                                 <div className="space-y-2">
                                     {carnet.archivo_asociacion_url && (

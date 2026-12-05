@@ -15,9 +15,11 @@ class TipoEmbarcacionSeeder extends Seeder
 
     public function run(): void
     {
+        $admin = UsuarioSeeder::idAdministrador();
+
         foreach (self::TIPOS as $nombre) {
             // withTrashed: uno dado de baja a propósito no se revive.
-            TipoEmbarcacion::withTrashed()->firstOrCreate(['nombre' => $nombre]);
+            TipoEmbarcacion::withTrashed()->firstOrCreate(['nombre' => $nombre], ['registrado_por_id' => $admin]);
         }
     }
 }

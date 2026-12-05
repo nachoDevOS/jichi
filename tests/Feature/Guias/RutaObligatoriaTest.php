@@ -6,6 +6,7 @@ use App\Enums\MedioTransporte;
 use App\Enums\TipoTransporte;
 use App\Http\Requests\Panel\ActualizarGuiaRequest;
 use App\Http\Requests\Panel\EmitirGuiaRequest;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -13,11 +14,14 @@ use Tests\TestCase;
 /** La ruta y el transporte de la guía son obligatorios (23/10/2026), al registrar y al corregir. */
 class RutaObligatoriaTest extends TestCase
 {
+    use RefreshDatabase;
+
     private static function completa(): array
     {
         return [
-            'origen' => 'Camiaco', 'origen_departamento' => 'Beni', 'origen_provincia' => 'Iténez', 'origen_distrito' => 'Mamoré',
-            'destino' => 'Trinidad', 'destino_departamento' => 'Beni', 'destino_provincia' => 'Cercado', 'destino_distrito' => 'Ibare',
+            // Un departamento cualquiera de los que siembra su migración; la cadena la prueba RutaTerritorialTest.
+            'origen' => 'Camiaco', 'origen_departamento_id' => 1,
+            'destino' => 'Trinidad', 'destino_departamento_id' => 1,
             'medio_transporte' => MedioTransporte::cases()[0]->value,
             'tipo_transporte' => TipoTransporte::cases()[0]->value,
             'transporte_nombre' => 'Camioneta', 'transporte_placa' => '1234-ABC', 'transporte_capacidad_kg' => 1500,

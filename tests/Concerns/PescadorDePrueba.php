@@ -8,6 +8,7 @@ use App\Models\AprovechamientoPesq;
 use App\Models\Asociacion;
 use App\Models\Beneficiario;
 use App\Models\Carnet;
+use App\Models\PermisoFaena;
 use App\Models\TipoEmbarcacion;
 use App\Models\User;
 use App\Services\CuentaPortalService;
@@ -77,5 +78,25 @@ trait PescadorDePrueba
     protected function pescadorListo(Beneficiario $b, float $kilos = 1000): Carnet
     {
         return $this->carnetDe($b, 'pescador', $this->autorizacionDe($b, kilos: $kilos));
+    }
+
+    /**
+     * Le da al titular de la autorización una faena ya PAGADA: sin ella no se le compra pescado
+     * (04/12/2026). De hace dos meses, así no cuenta como salida en curso. Usa su carnet de pescador
+     * si ya lo tiene.
+     */
+    protected function faenaPagadaDe(AprovechamientoPesq $a, string $estado = 'aprobado'): PermisoFaena
+    {
+        static $nro = 900000;
+        $carnet = Carnet::query()->where('beneficiario_id', $a->beneficiario_id)->where('tipo_actor', 'pescador')->first()
+            ?? $this->carnetDe($a->beneficiario()->firstOrFail(), 'pescador', $a);
+
+        return PermisoFaena::query()->create([
+            'origen_tramite' => OrigenTramite::Ventanilla,
+            'carnet_id' => $carnet->id, 'nro' => ++$nro, 'estado' => $estado,
+            'fecha_solicitud' => now()->subMonths(2)->toDateString(),
+            'fecha_salida' => now()->subMonths(2)->toDateString(),
+            'fecha_desembarque' => now()->subMonth()->toDateString(),
+        ]);
     }
 }

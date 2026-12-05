@@ -74,8 +74,10 @@ export default function Perfil({
                     <Dato rotulo="Dirección" ancho>
                         {datos.direccion}
                     </Dato>
-                    <Dato rotulo="Ciudad">{datos.ciudad}</Dato>
+                    <Dato rotulo="Departamento">{datos.departamento}</Dato>
                     <Dato rotulo="Provincia">{datos.provincia}</Dato>
+                    <Dato rotulo="Municipio">{datos.municipio}</Dato>
+                    <Dato rotulo="Localidad">{datos.localidad}</Dato>
                 </Bloque>
 
                 <Bloque titulo="Mis actividades" icono={<Fish className="size-4.5" />}>

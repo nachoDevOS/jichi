@@ -39,9 +39,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'fechaNacimiento',
     'genero',
     'nacionalidad',
+    'domicilio_departamento_id',
+    'provincia_id',
+    'municipio_id',
+    'localidad_id',
     'direccion',
-    'ciudad',
-    'provincia',
     'telefono',
     'email',
 ])]
@@ -58,11 +60,29 @@ class Beneficiario extends Model
         'nacionalidad' => 'Boliviana',
     ];
 
+    /** Las cinco partes del nombre: se guardan en mayúscula, como en la cédula. */
+    public const PARTES_NOMBRE = ['primerNombre', 'segundoNombre', 'apellidoPaterno', 'apellidoMaterno', 'apellidoCasado'];
+
     protected function casts(): array
     {
         return [
             'fechaNacimiento' => 'date',
         ];
+    }
+
+    /**
+     * En el modelo y no en el formulario: así valen igual el panel, el portal, la app
+     * y los seeders. No con mutadores: un método `primerNombre()` pasa por relación.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Beneficiario $b): void {
+            foreach (self::PARTES_NOMBRE as $parte) {
+                if (filled($b->{$parte})) {
+                    $b->{$parte} = mb_strtoupper(trim((string) $b->{$parte}), 'UTF-8');
+                }
+            }
+        });
     }
 
     /**
@@ -150,6 +170,27 @@ class Beneficiario extends Model
         return $this->belongsTo(Departamento::class);
     }
 
+    /** Dónde vive: de Territorio. Con withTrashed: dar de baja el catálogo no borra el domicilio. */
+    public function domicilioDepartamento(): BelongsTo
+    {
+        return $this->belongsTo(Departamento::class, 'domicilio_departamento_id');
+    }
+
+    public function provincia(): BelongsTo
+    {
+        return $this->belongsTo(Provincia::class)->withTrashed();
+    }
+
+    public function municipio(): BelongsTo
+    {
+        return $this->belongsTo(Municipio::class)->withTrashed();
+    }
+
+    public function localidad(): BelongsTo
+    {
+        return $this->belongsTo(Localidad::class)->withTrashed();
+    }
+
     /** Su cuenta del portal /mi-cuenta, si se la dieron en ventanilla. */
     public function cuenta(): HasOne
     {
@@ -198,6 +239,62 @@ class Beneficiario extends Model
             'id',
             'id',
         );
+    }
+
+    /**
+     * ¿Pagó alguna vez un permiso de faena? Sin eso no se le compra pescado (04/12/2026), ver
+     * `AprovechamientoPesq::motivoSinGuia()`. Usa el `withExists(conFaenaPagada())` si vino en la consulta.
+     */
+    public function pagoAlgunaFaena(): bool
+    {
+        if (array_key_exists('pago_alguna_faena', $this->getAttributes())) {
+            return (bool) $this->getAttributes()['pago_alguna_faena'];
+        }
+
+        return $this->faenas()->whereIn((new PermisoFaena)->qualifyColumn('estado'), EstadoFaena::pagados())->exists();
+    }
+
+    /** Para `withExists()`: el mismo criterio que `pagoAlgunaFaena()`, en la consulta del listado. */
+    public static function conFaenaPagada(): array
+    {
+        return ['faenas as pago_alguna_faena' => fn ($q) => $q->whereIn((new PermisoFaena)->qualifyColumn('estado'), EstadoFaena::pagados())];
+    }
+
+    //  Domicilio
+
+    /** Las relaciones que leen los dos métodos de abajo: precargarlas en un listado. */
+    public const RELACIONES_DOMICILIO = ['domicilioDepartamento:id,nombre', 'provincia:id,nombre', 'municipio:id,nombre', 'localidad:id,nombre'];
+
+    /**
+     * Los nombres del domicilio. `lugar` es lo que se imprime como localidad (la del
+     * municipio si no la cargaron) y `region`, la provincia (el departamento, fuera del Beni).
+     *
+     * @return array{departamento: ?string, provincia: ?string, municipio: ?string, localidad: ?string, lugar: ?string, region: ?string}
+     */
+    public function domicilio(): array
+    {
+        $nombres = [
+            'departamento' => $this->domicilioDepartamento?->nombre,
+            'provincia' => $this->provincia?->nombre,
+            'municipio' => $this->municipio?->nombre,
+            'localidad' => $this->localidad?->nombre,
+        ];
+
+        return [
+            ...$nombres,
+            'lugar' => $nombres['localidad'] ?? $nombres['municipio'],
+            'region' => $nombres['provincia'] ?? $nombres['departamento'],
+        ];
+    }
+
+    /** «Barrio Pompeya · Loma Suárez · Trinidad · Cercado · Beni», sin vacíos ni repetidos. */
+    public function domicilioEnUnRenglon(): string
+    {
+        $d = $this->domicilio();
+
+        return implode(' · ', array_unique(array_filter([
+            $this->direccion, $d['localidad'], $d['municipio'], $d['provincia'], $d['departamento'],
+        ], fn ($p): bool => filled($p))));
     }
 
     //  Reglas de negocio

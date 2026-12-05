@@ -16,12 +16,13 @@ import {
 import { useState, type FormEvent } from 'react';
 import { Aviso, BandaFormulario, kg, SeccionFormulario } from '@/components/panel/comunes/ficha';
 import { BuscadorBeneficiario } from '@/components/panel/comunes/buscador-beneficiario';
+import { SelectorConBusqueda } from '@/components/panel/comunes/selector-con-busqueda';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Campo } from '@/components/ui/campo';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select } from '@/components/ui/select';
 import { SelectorArchivo } from '@/components/ui/selector-archivo';
+import { useArchivos } from '@/hooks/use-archivos';
 import LayoutPanel from '@/layouts/layout-panel';
 import { bs, cn, fecha } from '@/lib/utils';
 import type { OpcionEnum, PageProps, TipoActor } from '@/types';
@@ -59,6 +60,7 @@ export default function CrearCarnet({
     servicioConfigurado: boolean;
 }) {
     const { institucion } = usePage<PageProps>().props;
+    const { ayudaPeso } = useArchivos();
     const [persona, setPersona] = useState<BeneficiarioSugerido | null>(beneficiario);
 
     const form = useForm({
@@ -345,20 +347,18 @@ export default function CrearCarnet({
                         ayuda="La que certifica al titular. Se imprime en el carnet."
                         hecho={asociacion !== null}
                     >
-                        <Select
+                        <SelectorConBusqueda
                             id="asociacion_id"
-                            value={form.data.asociacion_id}
-                            onChange={(e) => form.setData('asociacion_id', e.target.value)}
-                            aria-invalid={Boolean(form.errors.asociacion_id)}
-                            aria-label="Asociación"
-                        >
-                            <option value="">Elija una asociación…</option>
-                            {asociaciones.map((a) => (
-                                <option key={a.id} value={a.id}>
-                                    {a.nombre}
-                                </option>
-                            ))}
-                        </Select>
+                            opciones={asociaciones.map((a) => ({
+                                value: a.id,
+                                label: a.sigla ? `${a.nombre} (${a.sigla})` : a.nombre,
+                            }))}
+                            valor={form.data.asociacion_id === '' ? null : Number(form.data.asociacion_id)}
+                            onCambiar={(id) => form.setData('asociacion_id', String(id))}
+                            placeholder="Elija una asociación…"
+                            sinResultados="Ninguna asociación coincide."
+                            invalido={Boolean(form.errors.asociacion_id)}
+                        />
                         {form.errors.asociacion_id && (
                             <p className="text-sm text-destructive">{form.errors.asociacion_id}</p>
                         )}
@@ -368,7 +368,7 @@ export default function CrearCarnet({
                         obligatorio
                         numero={siguiente()}
                         titulo="Respaldos"
-                        ayuda="Los papeles que trae al mostrador quedan adjuntos al carnet. Foto o PDF, hasta 3 MB."
+                        ayuda={`Los papeles que trae al mostrador quedan adjuntos al carnet. Foto o PDF, ${ayudaPeso}.`}
                         hecho={conArchivos}
                     >
                         <div className="grid gap-4 sm:grid-cols-2">

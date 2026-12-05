@@ -40,6 +40,7 @@ class KilosPorMesTest extends TestCase
         $this->pescador = $this->beneficiarioConCuenta();
         $this->cupo = $this->pescadorListo($this->pescador->beneficiario)->aprovechamiento;
         $this->cupo->asignarCodigo();
+        $this->faenaPagadaDe($this->cupo);
 
         $this->comprador = $this->beneficiarioConCuenta('5544332', 'Juan');
         $this->carnetDe($this->comprador->beneficiario, 'comercializador');

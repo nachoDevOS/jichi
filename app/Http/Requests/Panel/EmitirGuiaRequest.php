@@ -5,8 +5,11 @@ namespace App\Http\Requests\Panel;
 use App\Enums\CondicionProducto;
 use App\Enums\MedioTransporte;
 use App\Enums\TipoTransporte;
+use App\Models\GuiaMovimiento;
+use App\Support\CadenaTerritorial;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Reglas para emitir una guía de movimiento — los bloques A a D del papel.
@@ -39,16 +42,12 @@ class EmitirGuiaRequest extends FormRequest
     protected function reglasDelPapel(): array
     {
         return [
-            // Bloques B y C del papel: obligatorios desde el 23/10/2026 (decisión del responsable).
-            'origen' => ['required', 'string', 'max:160'],
-            'origen_departamento' => ['required', 'string', 'max:100'],
-            'origen_provincia' => ['required', 'string', 'max:100'],
-            'origen_distrito' => ['required', 'string', 'max:100'],
+            // Bloque B: departamento → provincia → municipio → localidad de Territorio y el lugar
+            // (05/12/2026). Que cada nivel sea del de arriba lo revisa after().
+            ...$this->reglasDeUbicacion('origen'),
+            ...$this->reglasDeUbicacion('destino'),
 
-            'destino' => ['required', 'string', 'max:160'],
-            'destino_departamento' => ['required', 'string', 'max:100'],
-            'destino_provincia' => ['required', 'string', 'max:100'],
-            'destino_distrito' => ['required', 'string', 'max:100'],
+            // Bloque C: obligatorio desde el 23/10/2026 (decisión del responsable).
 
             'medio_transporte' => ['required', Rule::enum(MedioTransporte::class)],
             'tipo_transporte' => ['required', Rule::enum(TipoTransporte::class)],
@@ -87,6 +86,44 @@ class EmitirGuiaRequest extends FormRequest
     }
 
     /**
+     * Un extremo del viaje. Provincia, municipio y localidad son obligatorios donde Territorio
+     * los tiene (el Beni): lo decide after(), porque depende del departamento elegido.
+     *
+     * @return array<string, mixed>
+     */
+    protected function reglasDeUbicacion(string $extremo): array
+    {
+        return [
+            "{$extremo}_departamento_id" => ['required', 'integer', Rule::exists('departamentos', 'id')],
+            "{$extremo}_provincia_id" => ['nullable', 'integer', Rule::exists('provincias', 'id')->whereNull('deleted_at')],
+            "{$extremo}_municipio_id" => ['nullable', 'integer', Rule::exists('municipios', 'id')->whereNull('deleted_at')],
+            "{$extremo}_localidad_id" => ['nullable', 'integer', Rule::exists('localidades', 'id')->whereNull('deleted_at')],
+            $extremo => ['required', 'string', 'max:160'],
+        ];
+    }
+
+    /** Cada nivel del de arriba, como en el domicilio del beneficiario. Al corregir, el inactivo propio se conserva. */
+    public function after(): array
+    {
+        return [function (Validator $v): void {
+            if ($v->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $guia = $this->route('guia');
+
+            foreach (['origen', 'destino'] as $e) {
+                CadenaTerritorial::validar($v, $this->all(), [
+                    'departamento' => "{$e}_departamento_id", 'provincia' => "{$e}_provincia_id",
+                    'municipio' => "{$e}_municipio_id", 'localidad' => "{$e}_localidad_id",
+                ], " de {$e}", $guia instanceof GuiaMovimiento ? [
+                    'provincia' => $guia->{"{$e}_provincia_id"}, 'municipio' => $guia->{"{$e}_municipio_id"}, 'localidad' => $guia->{"{$e}_localidad_id"},
+                ] : []);
+            }
+        }];
+    }
+
+    /**
      * @return array<string, string>
      */
     public function messages(): array
@@ -94,14 +131,10 @@ class EmitirGuiaRequest extends FormRequest
         return [
             'carnet_id.required' => 'Elija el carnet del comercializador.',
             'carnet_id.exists' => 'Ese carnet no existe.',
-            'origen.required' => 'Indique desde dónde sale la carga.',
-            'destino.required' => 'Indique a dónde va la carga.',
-            'origen_departamento.required' => 'Indique el departamento de origen.',
-            'origen_provincia.required' => 'Indique la provincia de origen.',
-            'origen_distrito.required' => 'Indique el distrito o cuenca de origen.',
-            'destino_departamento.required' => 'Indique el departamento de destino.',
-            'destino_provincia.required' => 'Indique la provincia de destino.',
-            'destino_distrito.required' => 'Indique el distrito o cuenca de destino.',
+            'origen.required' => 'Indique el lugar de origen: puerto, mercado o comunidad.',
+            'destino.required' => 'Indique el lugar de destino: puerto, mercado o comunidad.',
+            'origen_departamento_id.required' => 'Elija el departamento de origen.',
+            'destino_departamento_id.required' => 'Elija el departamento de destino.',
             'medio_transporte.required' => 'Elija por dónde viaja la carga.',
             'tipo_transporte.required' => 'Elija en qué vehículo viaja.',
             'transporte_nombre.required' => 'Indique el nombre o tipo del transporte.',
@@ -136,7 +169,17 @@ class EmitirGuiaRequest extends FormRequest
             ->values()
             ->all();
 
+        // Los ids llegan como texto del formulario: '' es null, lo demás entero.
+        $ids = [];
+        foreach (['origen', 'destino'] as $e) {
+            foreach (['departamento', 'provincia', 'municipio', 'localidad'] as $n) {
+                $valor = $this->input("{$e}_{$n}_id");
+                $ids["{$e}_{$n}_id"] = is_numeric($valor) ? (int) $valor : null;
+            }
+        }
+
         $this->merge([
+            ...$ids,
             'origen' => trim((string) $this->input('origen')),
             'destino' => trim((string) $this->input('destino')),
             'es_piscicultura' => $this->boolean('es_piscicultura'),

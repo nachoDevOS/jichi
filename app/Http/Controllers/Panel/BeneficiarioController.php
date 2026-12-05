@@ -14,6 +14,7 @@ use App\Models\PermisoFaena;
 use App\Models\Recibo;
 use App\Services\DocumentoEmitidoService;
 use App\Support\Archivos;
+use App\Support\CadenaTerritorial;
 use App\Support\ExpedienteBeneficiario;
 use App\Support\Paginacion;
 use Illuminate\Http\RedirectResponse;
@@ -134,8 +135,9 @@ class BeneficiarioController extends Controller
                     'id', 'ci', 'complemento', 'departamento_id', 'primerNombre',
                     'segundoNombre', 'apellidoPaterno', 'apellidoMaterno',
                     'apellidoCasado', 'genero', 'nacionalidad', 'direccion',
-                    'ciudad', 'provincia', 'telefono', 'email',
+                    'telefono', 'email',
                 ]),
+                'domicilio' => $beneficiario->domicilio(),
                 'nombreCompleto' => $beneficiario->nombreCompleto,
                 'documento_identidad' => $beneficiario->documento_identidad,
                 'foto_url' => $beneficiario->foto_url,
@@ -283,12 +285,13 @@ class BeneficiarioController extends Controller
                     'id', 'ci', 'complemento', 'departamento_id', 'primerNombre',
                     'segundoNombre', 'apellidoPaterno', 'apellidoMaterno',
                     'apellidoCasado', 'genero', 'nacionalidad', 'direccion',
-                    'ciudad', 'provincia', 'telefono', 'email',
+                    'domicilio_departamento_id', 'provincia_id', 'municipio_id', 'localidad_id',
+                    'telefono', 'email',
                 ]),
                 'fechaNacimiento' => $beneficiario->fechaNacimiento?->toDateString(),
                 'foto_url' => $beneficiario->foto_url,
             ],
-            ...$this->catalogos(),
+            ...$this->catalogos($beneficiario),
         ]);
     }
 
@@ -343,8 +346,14 @@ class BeneficiarioController extends Controller
             return [];
         }
 
-        // En «Procedencia del pescado» también vale el código de la autorización (o la URL de su QR).
-        $porCodigo = $request->boolean('autorizacion') ? AprovechamientoPesq::porCodigo($termino) : null;
+        // En «Procedencia del pescado» también vale el código de la autorización (o la URL de su QR);
+        // con `solo_codigo` (la pestaña «Por código», 04/12/2026) no cae a buscar por nombre.
+        $soloCodigo = $request->boolean('solo_codigo');
+        $porCodigo = $request->boolean('autorizacion') || $soloCodigo ? AprovechamientoPesq::porCodigo($termino) : null;
+
+        if ($soloCodigo && $porCodigo === null) {
+            return [];
+        }
 
         return Beneficiario::query()
             ->when(
@@ -364,6 +373,8 @@ class BeneficiarioController extends Controller
              * salir el cupo impreso, y la pantalla tiene que poder decir cuál.
              */
             ->with('aprovechamientos')
+            ->withExists(Beneficiario::conFaenaPagada())
+            ->with(Beneficiario::RELACIONES_DOMICILIO)
             ->with(['carnets' => fn ($q) => $q
                 ->vigentes()
                 ->with([
@@ -384,8 +395,8 @@ class BeneficiarioController extends Controller
                 // Van al carnet: se imprimen debajo de la asociación. Salen de la
                 // FICHA de la persona, no del formulario de trámite —son datos
                 // del padrón, y se corrigen editando al beneficiario—.
-                'ciudad' => $b->ciudad,
-                'provincia' => $b->provincia,
+                'localidad' => $b->domicilio()['lugar'],
+                'provincia' => $b->domicilio()['region'],
                 'direccion' => $b->direccion,
 
                 /*
@@ -395,9 +406,10 @@ class BeneficiarioController extends Controller
 
                 'cupos_elegibles' => self::cuposElegibles($b),
 
-                // Para la guía: las autorizaciones de las que se le puede comprar (aprobadas y en fecha).
+                // Para la guía: de cuáles se le puede comprar (motivoSinGuia: en fecha y con una faena pagada).
                 'autorizaciones_vendibles' => $b->aprovechamientos
-                    ->filter(fn (AprovechamientoPesq $a): bool => $a->estaVigente())
+                    ->each(fn (AprovechamientoPesq $a) => $a->setRelation('beneficiario', $b))
+                    ->filter(fn (AprovechamientoPesq $a): bool => $a->motivoSinGuia() === null)
                     ->map(fn (AprovechamientoPesq $a): array => [
                         'id' => $a->id,
                         'numero' => $a->numeroLegible(),
@@ -408,6 +420,9 @@ class BeneficiarioController extends Controller
                     ])
                     ->values()
                     ->all(),
+
+                // Por qué no hay ninguna, si es por él y no por la autorización: la pantalla lo dice tal cual.
+                'motivo_sin_venta' => $b->pagoAlgunaFaena() ? null : AprovechamientoPesq::SIN_FAENA_PAGADA,
 
                 // La que se buscó por código: la pantalla la elige sola, si se puede vender.
                 'autorizacion_buscada_id' => $porCodigo?->id,
@@ -494,13 +509,15 @@ class BeneficiarioController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function catalogos(): array
+    private function catalogos(?Beneficiario $actual = null): array
     {
         return [
             // De la TABLA, que es la fuente desde que existe `departamentos`.
             // El config quedó solo como la semilla de esa migración.
             'expedidos' => Departamento::opciones(),
-            'provincias' => config('jichi.provincias'),
+            'territorio' => CadenaTerritorial::opciones([
+                'provincia' => [$actual?->provincia_id], 'municipio' => [$actual?->municipio_id], 'localidad' => [$actual?->localidad_id],
+            ]),
         ];
     }
 

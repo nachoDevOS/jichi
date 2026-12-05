@@ -15,6 +15,7 @@ use App\Models\Carnet;
 use App\Models\GuiaMovimiento;
 use App\Services\EmitirGuiaService;
 use App\Support\Archivos;
+use App\Support\CadenaTerritorial;
 use App\Support\Vigencia;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
@@ -70,6 +71,8 @@ class PedirGuiaService
             'medios' => MedioTransporte::opciones(),
             'tipos_transporte' => TipoTransporte::opciones(),
             'vigencia' => Vigencia::texto(TramiteConVigencia::Guia),
+            // Origen y destino de Territorio (05/12/2026): cada opción trae `padre` para la cascada.
+            'territorio' => CadenaTerritorial::opciones(),
         ];
     }
 

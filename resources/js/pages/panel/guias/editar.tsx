@@ -31,6 +31,7 @@ export default function EditarGuia({
     condiciones,
     vigencia,
     descuentoPiscicultura,
+    territorio,
 }: CatalogosGuia & { guia: GuiaEditable }) {
     // `general` no es un campo del formulario, así que no está en form.errors:
     // sale del bolso que Inertia comparte en cada respuesta.
@@ -44,14 +45,16 @@ export default function EditarGuia({
 
     const form = useForm<FormularioGuia>({
         origen: guia.origen ?? '',
-        origen_departamento: guia.origen_departamento ?? '',
-        origen_provincia: guia.origen_provincia ?? '',
-        origen_distrito: guia.origen_distrito ?? '',
+        origen_departamento_id: guia.origen_departamento_id,
+        origen_provincia_id: guia.origen_provincia_id,
+        origen_municipio_id: guia.origen_municipio_id,
+        origen_localidad_id: guia.origen_localidad_id,
 
         destino: guia.destino ?? '',
-        destino_departamento: guia.destino_departamento ?? '',
-        destino_provincia: guia.destino_provincia ?? '',
-        destino_distrito: guia.destino_distrito ?? '',
+        destino_departamento_id: guia.destino_departamento_id,
+        destino_provincia_id: guia.destino_provincia_id,
+        destino_municipio_id: guia.destino_municipio_id,
+        destino_localidad_id: guia.destino_localidad_id,
 
         medio_transporte: guia.medio_transporte ?? '',
         tipo_transporte: guia.tipo_transporte ?? '',
@@ -95,7 +98,7 @@ export default function EditarGuia({
 
     const completo =
         (form.data.es_piscicultura || (autorizacion !== null && !excede)) &&
-        rutaCompleta(form.data) &&
+        rutaCompleta(form.data, territorio) &&
         form.data.detalles.some((f) => f.tarifa_sireb !== '' && f.condicion !== '' && Number(f.cantidad_kg || 0) > 0);
 
     return (
@@ -161,6 +164,7 @@ export default function EditarGuia({
                                 medios={medios}
                                 tiposTransporte={tiposTransporte}
                                 descuentoPiscicultura={descuentoPiscicultura}
+                                territorio={territorio}
                                 onCambio={(campo, valor) => form.setData((datos) => ({ ...datos, [campo]: valor }))}
                             />
                         </CardContent>

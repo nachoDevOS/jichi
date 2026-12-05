@@ -246,14 +246,22 @@ class AprovechamientoPesq extends Model
         $this->update(['kilos_disponibles' => min((float) $this->volumen_total_kg, round((float) $this->kilos_disponibles + $kilos, 2))]);
     }
 
-    /** POR QUÉ no se le puede comprar pescado (guía), o null si sí. */
+    /** El pescador nunca pagó una faena: no se le compra aunque su autorización valga (04/12/2026). */
+    public const SIN_FAENA_PAGADA = 'nunca pagó un permiso de faena';
+
+    /**
+     * POR QUÉ no se le puede comprar pescado (guía), o null si sí. Lo usan el panel, el portal web y
+     * la app: autorización aprobada y en fecha, y el titular con al menos una faena PAGADA, aunque
+     * hoy esté vencida o revocada (`EstadoFaena::pagados()`). Ver docs/REGLAS-NEGOCIO.md.
+     */
     public function motivoSinGuia(): ?string
     {
         return match (true) {
-            $this->estaVigente() => null,
             $this->estado === EstadoAprovechamiento::Revocado => 'su autorización fue revocada',
             $this->estado === EstadoAprovechamiento::Pendiente => 'su autorización todavía no se pagó',
-            default => 'su autorización venció',
+            ! $this->estaVigente() => 'su autorización venció',
+            ! $this->beneficiario?->pagoAlgunaFaena() => self::SIN_FAENA_PAGADA,
+            default => null,
         };
     }
 

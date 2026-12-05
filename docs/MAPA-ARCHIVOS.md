@@ -36,7 +36,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | --- | --- | --- | --- |
 | `EstadoAprovechamiento.php` | 98 | `pendiente`, `aprobado`, `revocado` (sin `agotado` desde el 12/10/2026) | `estaAbierto()` = esperando pago. **No hay `vencido`**: la vigencia la dicen las fechas. `no_pagado` = venció el plazo de pago en SIREB sin pago |
 | `EstadoCarnet.php` | 116 | `pendiente`, `aprobado`, `revocado` | Solo `aprobado` habilita; si vale HOY lo dice `Carnet::estaVigente()` con la fecha |
-| `EstadoFaena.php` | 122 | `pendiente`, `aprobado`, `revocado` | `revocado` es histórico. Ningún estado descuenta kilos (12/10/2026) |
+| `EstadoFaena.php` | 122 | `pendiente`, `aprobado`, `revocado` | `revocado` es histórico. Ningún estado descuenta kilos (12/10/2026). `pagados()` (aprobado + revocado): las que cuentan para venderle a un comercializador (04/12/2026) |
 | `EstadoGuia.php` | 101 | `pendiente`, `aprobado` (`Aprobada`), `revocado` (`Revocada`) | Los casos van en femenino; los valores, iguales a los otros tres |
 | `EstadoLiquidacionSireb.php` | 36 | `por_enviar`, `registrada`, `anulada` | Dónde está la liquidación respecto de SIREB, no si se pagó: eso se pregunta |
 | `TipoActor.php` | 60 | `pescador`, `comercializador` | **Qué emite cada carnet**: `emiteFaenas()`, `emiteGuias()`, `requiereAprovechamiento()`. Nunca por el nombre del tipo de carnet |
@@ -91,12 +91,12 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | --- | --- | --- |
 | `ClienteApi.php` | 38 | Una clave de la app (04/12/2026). **Sin `HasApiTokens` a propósito**: así el guard de Sanctum no la acepta como cuenta en `Authorization`. Sus tokens, por un `morphMany` propio. Ver api/seguridad.md § 5 |
 | `Rol.php` | 39 | Hereda el `Role` de Spatie para llevar `Auditable`; registrado en `config/permission.php`. `esDelSistema()` = está en `RolSistema` |
-| `AprovechamientoPesq.php` | 451 | La bolsa madre. `escala` es la etiqueta de la tarifa de SIREB; `volumen_total_kg`, su `rango_hasta`; `kilos_disponibles`, el SALDO que bajan las guías (`descontar()` / `devolver()`, `motivoSinGuia()`); las faenas no descuentan (12/10/2026). `puedeEmitirFaena()` = `estaVigente()`. `numeroLegible()` lee `nro` |
+| `AprovechamientoPesq.php` | 451 | La bolsa madre. `escala` es la etiqueta de la tarifa de SIREB; `volumen_total_kg`, su `rango_hasta`; `kilos_disponibles`, el SALDO que bajan las guías (`descontar()` / `devolver()`, `motivoSinGuia()`: además pide que el titular haya pagado una faena, `SIN_FAENA_PAGADA`, 04/12/2026); las faenas no descuentan (12/10/2026). `puedeEmitirFaena()` = `estaVigente()`. `numeroLegible()` lee `nro` |
 | `Carnet.php` | 425 | `estaVigente()`, `sinEfecto()` y `etiquetaEstado()` **miran a su autorización**: la consulta tiene que precargarla. `amparaSusPapeles()`: faenas y guías valen si el titular tiene carnet vigente de la actividad. `registro_legible` = `nro` con seis dígitos |
 | `PermisoFaena.php` | 305 | Vigencia configurable (`fecha_desembarque`, ver `Support\Vigencia`). Vale si su carnet y su autorización valen. `$attributes` lleva los defaults que lee el código |
 | `GuiaMovimiento.php` | 330 | Vigencia configurable (`Support\Vigencia`). `factorArancel()`: piscicultura al 50%. `numero_legible` lee `nro` |
 | `GuiaDetalle.php` | 67 | Un renglón del cuadro D; copia el precio por kilo |
-| `Beneficiario.php` | 273 | **camelCase** de `primerNombre` en adelante: en SQL a mano va entrecomillado (`SQL_NOMBRE`). `documento_identidad` lee `ci`, `complemento` y `departamento_id`: los tres van en el select |
+| `Beneficiario.php` | 273 | **camelCase** de `primerNombre` en adelante: en SQL a mano va entrecomillado (`SQL_NOMBRE`). `documento_identidad` lee `ci`, `complemento` y `departamento_id`: los tres van en el select. `pagoAlgunaFaena()` (con `withExists(conFaenaPagada())` en listados) |
 | `Recibo.php` | 65 | Copia congelada: monto, concepto, N° de transacción, banco y fecha de pago de SIREB. `recibible` es polimórfica: se precarga con `morphWith` |
 | `Codigo.php` | 31 | El código de verificación de los cinco documentos, en una tabla aparte. Ver trait `Codificable` |
 | `ArancelSireb.php` | 60 | El único catálogo de precios: nombre y `servicio_sireb`; los de los trámites llevan `concepto` y se buscan con `de($concepto)`. `tarifasDefinidas()`, `clavesFijas()`, `usaTarifasDefinidas()` |
@@ -132,6 +132,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | `Panel/ReporteController.php` | 150 | Reportes por tipo de servicio (24/11/2026): `index()`, `excel()` (CSV) y `pdf()`. **Sin permiso propio**, a pedido. Ver modulos/REPORTES.md |
 | `Panel/ClaveAppController.php` | 89 | Seguridad › Claves de la app (04/12/2026): lista (vivas y revocadas, con motivo), generar (la clave por flash `clave_app`, una vez) y revocar con `MotivoRequest`. Las reglas, en `ClaveAppService` |
 | `Panel/RolController.php` | 175 | Seguridad › Roles: lista y CRUD de roles. Lee la base (lo que hace cumplir el middleware); los módulos, nombres y secciones salen de `RolSistema::CATALOGO`. Las reglas, en `GestionarRolService` |
+| `Panel/TerritorioController.php` | 260 | Territorio (04/12/2026): departamentos (consulta) y UN controlador para provincias, municipios y localidades; el catálogo llega como `defaults('catalogo')` de la ruta y lo describe `Enums/CatalogoTerritorial`. Reglas en `TerritorioService`; pantallas `pages/panel/territorio/{listado,formulario,departamentos}.tsx` |
 | Catálogos: `Asociacion`, `ArancelSireb`, `TipoEmbarcacion` (04/12/2026: lo elige la autorización; guarda quién lo registró y quién lo dio de baja) | 85–198 | Aranceles elige el servicio de SIREB de cada trámite con `TarifarioSireb` |
 | `Panel/CuentaPortalController.php` | 68 | La clave temporal vuelve por flash una sola vez |
 | `Portal/FaenaController.php`, `Portal/GuiaController.php` | 45 / 55 | «Pedir permiso de faena» y «Pedir guía de transporte» (19/11/2026): lo único que el portal escribe, junto con la clave. Usan `PedirFaenaService` y `PedirGuiaService` |
@@ -142,7 +143,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | `../Middleware/ApiApp/SoloBeneficiarioApp.php` | 70 | Exige un `User` beneficiario con token `portal` (04/12/2026: nunca otro modelo con token). Además de las reglas del portal, renueva el `expires_at` del token a 90 días cuando le quedan menos de 83 (vencimiento deslizante, una escritura por semana) |
 | `Publico/VerificacionController.php` | 335 | La única pantalla sin sesión. `datosPublicos()` decide qué se muestra: nada de datos personales completos |
 | `Panel/ManualController.php` | 55 | Manual de usuario: JSON de los tutoriales filtrados por permiso y el video con sesión (206 por rangos). Ver modulos/MANUAL.md |
-| `StorageController.php` | 92 | **El único que escribe archivos**: 3 MB (o el `maxKb:` que se pase: el comprobante de pago, 5), nombre aleatorio, disco |
+| `StorageController.php` | 92 | **El único que escribe archivos**: `jichi.archivos.max_kb` (`JICHI_ARCHIVO_MAX_MB`, 3 MB; o el `maxKb:` que se pase: el comprobante de pago, 5), nombre aleatorio, disco |
 
 ## `app/Http/Requests/` y `app/Exceptions/`
 
@@ -171,6 +172,7 @@ funcionario; el controlador lo pone en el campo o en el aviso.
 | `ApiApp/PantallaPortal.php`, `ApiApp/PerfilPortal.php` (compartidos app + web) | Los datos de Inicio, En curso, Mis papeles, Pagos y Mis datos del portal. Los usa la web (`Portal\*Controller`); la app pide «En curso» (`ApiApp\EnCursoController`) y «Mi perfil» (`ApiApp\PerfilController`, 25/11/2026). La API les quita las URLs web en `Resources/ApiApp/DocumentoResource` y `PerfilResource` |
 | `TramitesDisponibles.php` | Qué puede pedir la persona (el sello «Usted puede pedirlo» de la vitrina del portal): pregunta a los mismos métodos del modelo |
 | `ApiApp/DocumentoDelPortal.php` (compartido app + web) | Busca por código público, solo lo propio: lo ajeno da 404 igual que lo inexistente. La usan la descarga, la vista previa y el QR de la web, y el estado del trámite de la app |
+| `CadenaTerritorial.php` | Departamento → provincia → municipio → localidad, compartida por el domicilio del beneficiario y la ruta de la guía (05/12/2026): `opciones()` (las cuatro listas con `padre`, más las inactivas que el registro ya tenía), `validar()` (cada nivel del de arriba; un nivel se pide solo si su padre tiene hijos activos, así fuera del Beni basta el departamento) y `nombres()` (lo que se copia en el papel). Ver MER.md, `guias_movimiento` |
 | `Vigencia.php` | 60 | Hasta cuándo vale autorización, carnets (uno por actividad, `carnetDe()`), faena y guía | Lee `configuraciones` (`vigencia.{tramite}.modo/dias`); `hasta()` conserva la hora (la guía se cuenta con hora). Pantalla: `VigenciaController` |
 | `QrVerificacion.php`, `CodigoQr.php` | URL **relativa + `APP_URL`** (nunca el host de la petición); QR pintado con `gd` |
 | `ReciboImpreso.php`, `TextoVertical.php`, `MarcaAgua.php` | Piezas de los PDF: lo que DomPDF no sabe hacer va horneado en PNG |
@@ -223,6 +225,8 @@ desconecta entero. Ver [modulos/IBARE.md](modulos/IBARE.md).
 | `lib/tiempo-real.ts` | Configura Echo/Reverb **solo si se compiló con `VITE_REVERB_APP_KEY`**, con un autorizador que manda la cookie `XSRF-TOKEN` (la página no tiene `<meta csrf-token>`) |
 | `hooks/use-movimiento.ts` | `useConteo` (cifras que cuentan), `useMontado` (barras que se llenan), `useReducirMovimiento`: todo se apaga con «reducir movimiento» |
 | `components/panel/aprovechamientos/grafico-disponible.tsx` | «Cómo bajó el disponible», en escalón; la serie la arma `AprovechamientoController::show()` (`evolucion`) |
+| `lib/codigo.ts` | `formatearCodigo()`: el código de un documento como va impreso (`XXXX-XXXX-XXXX-XXXX`), también desde la URL del QR. La usan la verificación pública y «Por código» de la guía |
+| `components/panel/comunes/selector-con-busqueda.tsx` | Lista con buscador, tipo select2 (embarcación, asociación, domicilio). El panel va en un portal `fixed` y se abre hacia arriba si abajo no entra: dentro del formulario, el foco del buscador arrastraba la página y la lista quedaba cortada |
 | `components/panel/comunes/enlace-permitido.tsx` | Enlace a otro módulo que solo es enlace si el rol tiene su `ver`; si no, queda el texto |
 | `components/comunes/texto-copiable.tsx` | Copiar con un clic; respaldo con `execCommand` fuera de HTTPS |
 | `components/panel/beneficiarios/*` | La ficha del beneficiario por pestañas: pescador, comercializador, pagos |

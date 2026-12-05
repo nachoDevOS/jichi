@@ -158,14 +158,12 @@ class AutorizacionPescaController extends Controller
         ];
     }
 
-    /** Dirección, ciudad y provincia en un renglón, sin separadores vacíos. */
+    /** Dirección y lugar en un renglón, sin separadores vacíos. */
     private function domicilioDe(AprovechamientoPesq $cupo): string
     {
-        $b = $cupo->beneficiario;
+        $renglon = (string) $cupo->beneficiario?->domicilioEnUnRenglon();
 
-        $partes = array_filter([$b?->direccion, $b?->ciudad, $b?->provincia]);
-
-        return $partes === [] ? 'Sin domicilio en la ficha' : implode(' · ', $partes);
+        return $renglon === '' ? 'Sin domicilio en la ficha' : $renglon;
     }
 
     /** La fecha del pago en SIREB, copiada al recibo: cuándo quedó cancelada. */

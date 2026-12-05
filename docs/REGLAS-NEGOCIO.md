@@ -17,7 +17,8 @@
   (**`expedido`**).
 - Almacena de forma rigurosa los datos personales —nombres, apellidos, fecha de
   nacimiento, género y nacionalidad— y los datos de contacto o ubicación
-  —dirección, ciudad, provincia, teléfono y correo—.
+  —domicilio (departamento, provincia, municipio y localidad, elegidos de Territorio, más
+  barrio y calle), teléfono y correo—.
 - Cuenta con **borrado lógico** (`deleted_at`) para preservar la integridad
   histórica de los registros ante auditorías o trámites pasados.
 
@@ -234,17 +235,30 @@ dentro de una transacción deshecha con `rollBack()`.
   comercializador (`carnet_id`) y a su respectiva asociación (`asociacion_id`).
 - Controla las rutas especificando `origen`, `destino`, `peso_total_kg` y un
   indicador booleano de si proviene de **piscicultura**.
-- *(23/10/2026)* **La ruta y el transporte son obligatorios**: lugar, departamento,
-  provincia y distrito de origen y de destino, y medio, vehículo, nombre, placa y
-  capacidad (mayor que 0), en el formulario y en `EmitirGuiaRequest` (también al
-  corregir). Solo las observaciones son opcionales. Antes era obligatorio solo el lugar.
+- *(23/10/2026)* **La ruta y el transporte son obligatorios**: origen y destino, y
+  medio, vehículo, nombre, placa y capacidad (mayor que 0), en el formulario y en
+  `EmitirGuiaRequest` (también al corregir). Solo las observaciones son opcionales.
+- *(05/12/2026)* **El origen y el destino salen de Territorio**: departamento →
+  provincia → municipio → localidad, cada uno del de arriba, y al final el **lugar**
+  escrito (puerto, mercado o comunidad). En el Beni se piden los cuatro niveles; fuera
+  del Beni, donde no hay provincias cargadas, basta el departamento y el lugar. El
+  papel imprime las cinco columnas con los nombres copiados al registrar. Vale igual
+  en el panel, el portal web y la app; la app anterior, que manda la ruta escrita, se
+  sigue aceptando hasta que la nueva esté en los celulares.
+
+  | Caso | Se pide |
+  | --- | --- |
+  | Sale de Puerto Almacén (Beni) | Beni · Cercado · Trinidad · Puerto Almacén · «Muelle 3» |
+  | Va a Santa Cruz | Santa Cruz · «Mercado Abasto» (sin provincia ni municipio) |
+  | Provincia de Vaca Díez con municipio de Trinidad | No pasa: «El municipio de origen no es de la provincia elegida.» |
 - **La guía descuenta el cupo del pescador que vendió** *(decidido en reunión,
   13/10/2026)*. El comercializador declara **a qué pescador le compró** y de qué
   autorización (`aprovechamiento_id`). Reglas:
   1. Se descuenta el total del cuadro D **al registrar** la guía (queda reservado
      aunque no esté pagada).
   2. **Un solo pescador por guía.**
-  3. Solo de una autorización **aprobada y en fecha**.
+  3. Solo de una autorización **aprobada y en fecha**, y solo si el pescador
+     **pagó al menos una faena** *(04/12/2026, regla del responsable; ver abajo)*.
   4. **Si no alcanzan los `kilos_disponibles`, se frena.**
   5. **Eliminar** una guía pendiente devuelve los kilos; **revocarla, no** (el
      pescado ya viajó). Corregirla devuelve los viejos y descuenta los nuevos.
@@ -258,6 +272,22 @@ dentro de una transacción deshecha con `rollBack()`.
   le quedan 700. Pedro registra otra por 500 → 200. Pedro no paga y su guía se
   elimina → 700. Una guía de 800 → «Juan solo tiene 700 kg disponibles».
   Detalle en [modulos/GUIA-DESCUENTA-CUPO.md](modulos/GUIA-DESCUENTA-CUPO.md).
+- **Solo se le compra a un pescador que PAGÓ al menos una faena** *(04/12/2026,
+  regla del responsable)*. Cuenta cualquier faena suya —de esta autorización o de
+  otra— que haya llegado a **aprobarse** (pagarse en SIREB), esté como esté hoy:
+  vigente, vencida o revocada. La **pendiente no cuenta**: nunca se pagó. Y la
+  autorización sigue mandando: con diez faenas pagadas, si la autorización venció,
+  fue revocada o no se pagó, no se le compra. Vale **igual en el panel, el portal
+  web y la app**, y no toca las guías ya registradas. En todos los casos del cuadro
+  la autorización está aprobada y en fecha:
+
+''' + '
+'.join('  '+l for l in TABLA.split('
+')) + '''
+
+  Lo decide `AprovechamientoPesq::motivoSinGuia()` («nunca pagó un permiso de
+  faena») con `Beneficiario::pagoAlgunaFaena()` y `EstadoFaena::pagados()` (aprobado
+  y revocado: solo se revoca una aprobada). Prueba: `CompraConFaenaPagadaTest`.
 - **Una guía aprobada vale si está en fecha y el titular tiene un carnet de
   comercializador vigente** (el suyo o el que lo reemplazó). Ejemplo: Juan
   pierde el carnet 00010 con la guía 000308 en ruta → se revoca el 00010 y la
@@ -546,7 +576,7 @@ desde el 19/11/2026:
 | No se elimina con un pago cargado; con el pago validado, se aprueba | `LiquidarSirebService::anular()` (`pagoEnRevision()` / `liquidacionPagada()`) + `ConfirmarPagoService::alNoPoderEliminar()` en los cuatro `destroy()` |
 | La autorización solo corrige la embarcación | `OtorgarCupoService::editar()` + `EditarCupoRequest` |
 | Los números impresos no son el id | Columna `nro` + `CorrelativoService::siguienteContinuo()` (el registro del carnet, por gestión) |
-| Los dos adjuntos del carnet, 3 MB | `EmitirCarnetRequest` + `StorageController` |
+| Los dos adjuntos del carnet, hasta `JICHI_ARCHIVO_MAX_MB` (3 MB) | `EmitirCarnetRequest` + `StorageController` |
 | Comercializador NUNCA lleva cupo | `EmitirCarnetService` + `EmitirCarnetRequest` (`prohibitedIf`) |
 | La faena solo cuelga del carnet | `permisos_faena.carnet_id` es la única FK; el cupo llega por `hasManyThrough` |
 | La faena sale con los `kilos_disponibles` de ese día y no descuenta | `EmitirFaenaService::emitir()` |

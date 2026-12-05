@@ -37,13 +37,19 @@ class DatabaseSeeder extends Seeder
             UsuarioSeeder::class,
             // También en producción: son los tipos reales, sin ellos no se registra una autorización.
             TipoEmbarcacionSeeder::class,
+            // Provincias, municipios y localidades del Beni (Excel «codigos_beni»).
+            TerritorioSeeder::class,
         ]);
 
         // Solo fuera de producción: se vacía el dominio y queda únicamente el padrón de prueba.
         if (! app()->isProduction()) {
-            $this->call(CatalogoSeeder::class);
             $this->vaciarDominio();
-            $this->call(BeneficiarioSeeder::class);
+        }
+
+        // Aranceles, asociaciones y los cinco beneficiarios: fuera de producción siempre; en
+        // producción, solo con JICHI_DATOS_DE_PRUEBA=true (este equipo corre con APP_ENV=production).
+        if (config('jichi.datos_de_prueba')) {
+            $this->call([CatalogoSeeder::class, BeneficiarioSeeder::class]);
         }
     }
 

@@ -116,18 +116,8 @@ class GuiaImpresionController extends Controller
             'autorizacion' => $guia->aprovechamiento?->numeroLegible() ?: '',
 
             //  BLOQUE B — la ubicación
-            'origen' => [
-                'lugar' => $guia->origen ?: '',
-                'departamento' => $guia->origen_departamento ?: '',
-                'provincia' => $guia->origen_provincia ?: '',
-                'distrito' => $guia->origen_distrito ?: '',
-            ],
-            'destino' => [
-                'lugar' => $guia->destino ?: '',
-                'departamento' => $guia->destino_departamento ?: '',
-                'provincia' => $guia->destino_provincia ?: '',
-                'distrito' => $guia->destino_distrito ?: '',
-            ],
+            'origen' => $this->extremo($guia, 'origen'),
+            'destino' => $this->extremo($guia, 'destino'),
 
             //  BLOQUE C — el medio y el vehículo
             'medio' => $guia->medio_transporte?->value,
@@ -229,5 +219,21 @@ class GuiaImpresionController extends Controller
         return is_file($ruta)
             ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($ruta))
             : '';
+    }
+
+    /**
+     * Un renglón del bloque B, con los nombres como quedaron al registrar (05/12/2026: de Territorio).
+     *
+     * @return array{departamento: string, provincia: string, municipio: string, localidad: string, lugar: string}
+     */
+    private function extremo(GuiaMovimiento $guia, string $e): array
+    {
+        return [
+            'departamento' => $guia->{"{$e}_departamento"} ?: '',
+            'provincia' => $guia->{"{$e}_provincia"} ?: '',
+            'municipio' => $guia->{"{$e}_municipio"} ?: '',
+            'localidad' => $guia->{"{$e}_localidad"} ?: '',
+            'lugar' => $guia->{$e} ?: '',
+        ];
     }
 }

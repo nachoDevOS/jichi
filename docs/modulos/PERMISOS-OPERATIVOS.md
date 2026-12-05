@@ -114,6 +114,11 @@ carnet sin reemplazo).
 que baja el saldo es la **guía** (13/10/2026): ver
 [GUIA-DESCUENTA-CUPO.md](GUIA-DESCUENTA-CUPO.md).
 
+**Pero la faena es la llave para venderle a un comercializador** (04/12/2026): a un
+pescador se le compra solo si pagó al menos una faena, aunque hoy esté vencida o
+revocada (`EstadoFaena::pagados()`; la pendiente no cuenta). Ver
+[GUIA-DESCUENTA-CUPO.md](GUIA-DESCUENTA-CUPO.md).
+
 **Historia:** hasta el 12/10/2026 la faena reservaba sus kilos al registrarse y
 los descontaba al aprobarse, con un modo estricto que frenaba lo que no
 entraba. Está en el historial de git.
@@ -163,6 +168,21 @@ porque Contabilidad audita sus huecos; el código de 16 caracteres es al azar
 porque es la llave de `/verificar`. Ver [MER.md](../MER.md), tabla `codigos`.
 
 ---
+
+## La ruta de la guía *(05/12/2026)*
+
+Origen y destino son una cadena de Territorio —departamento → provincia → municipio →
+localidad, cada uno hijo del de arriba— y al final el **lugar** escrito (puerto, mercado o
+comunidad). En el Beni se piden los cuatro niveles; fuera, donde no hay provincias cargadas,
+basta el departamento. Lo valida `EmitirGuiaRequest::after()` con `CadenaTerritorial::validar()`
+(los mensajes dicen «de origen» / «de destino»; al corregir, un nivel inactivo que la guía ya
+tenía se conserva). `EmitirGuiaService` guarda los ids y **copia los nombres**, que es lo que
+imprime el bloque B del papel (Departamento · Provincia · Municipio · Localidad · Lugar).
+
+Los tres formularios —panel (`campos-guia.tsx`, selectores con buscador), portal web
+(`portal/guia.tsx`, selects nativos) y app— reciben las listas en `territorio`. La app anterior
+mandaba departamento, provincia y «distrito» escritos: `ApiApp\PedirGuiaRequest` lo sigue
+aceptando sin ids y guarda el distrito como municipio. Pruebas: `RutaTerritorialTest`.
 
 ## 5. La carga de la guía
 
@@ -259,7 +279,8 @@ de pescador muestra «Faenas emitidas» y el de comercializador «Guías emitida
   los peces (`faena-peces.png`), el mismo PNG que usa la autorización.
 - **El PDF de la guía** lo dibuja `GuiaImpresionController` con
   `documentos/guia-transporte.blade.php`. DomPDF no rota texto: los rótulos
-  verticales del cuadro D se apilan letra por letra.
+  verticales del cuadro D se apilan letra por letra. El bloque B tiene cinco
+  columnas (05/12/2026); un nombre largo pasa a dos renglones, no se corta.
 
 **Los archivos del módulo:**
 

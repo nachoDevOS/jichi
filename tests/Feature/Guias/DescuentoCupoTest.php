@@ -21,6 +21,7 @@ use App\Support\ApiApp\ResumenPortal;
 use App\Support\ExpedienteBeneficiario;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Concerns\PescadorDePrueba;
 use Tests\Concerns\SirebFalso;
 use Tests\TestCase;
 
@@ -30,7 +31,7 @@ use Tests\TestCase;
  */
 class DescuentoCupoTest extends TestCase
 {
-    use RefreshDatabase, SirebFalso;
+    use PescadorDePrueba, RefreshDatabase, SirebFalso;
 
     private EmitirGuiaService $guias;
 
@@ -66,6 +67,16 @@ class DescuentoCupoTest extends TestCase
         $this->registrar($this->autJuan, 450);
 
         $this->assertSame(250.0, $this->disponibles($this->autJuan));
+    }
+
+    public function test_sin_observaciones_la_guia_dice_ninguna_y_con_ellas_las_respeta(): void
+    {
+        $this->assertSame('Ninguna', $this->registrar($this->autJuan, 100)->observaciones);
+
+        $papel = [...$this->papel($this->autJuan->id), 'observaciones' => '  Llega por la tarde  '];
+        $guia = $this->guias->emitir($this->carnetNacho, $papel, $this->detalle(100), OrigenTramite::App);
+
+        $this->assertSame('Llega por la tarde', $guia->observaciones);
     }
 
     public function test_se_puede_usar_justo_todo_el_saldo(): void
@@ -274,13 +285,17 @@ class DescuentoCupoTest extends TestCase
     {
         static $nro = 0;
 
-        return AprovechamientoPesq::query()->create([
+        $a = AprovechamientoPesq::query()->create([
             'origen_tramite' => OrigenTramite::Ventanilla,
             'beneficiario_id' => $b->id, 'nro' => ++$nro, 'escala' => '801 kg hasta 1000 kg',
             'volumen_total_kg' => $kilos, 'kilos_disponibles' => $kilos, 'monto' => 660, 'tipo_embarcacion_id' => TipoEmbarcacion::query()->firstOrCreate(['nombre' => 'Canoa'])->id, 'tipo_embarcacion' => 'Canoa',
             'estado' => $estado, 'fecha_solicitud' => now()->toDateString(), 'fecha_emision' => now()->toDateString(),
             'fecha_vencimiento' => $vence ?? now()->endOfYear()->toDateString(),
         ]);
+        // Para que se le pueda comprar: una faena pagada (04/12/2026).
+        $this->faenaPagadaDe($a);
+
+        return $a;
     }
 
     private function carnet(Beneficiario $b, string $actor, ?AprovechamientoPesq $cupo = null): Carnet

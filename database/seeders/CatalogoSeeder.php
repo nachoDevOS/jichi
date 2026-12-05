@@ -26,38 +26,32 @@ class CatalogoSeeder extends Seeder
     ];
 
     /**
-     * Servicio «Autorización de Pesca…» de SIREB (código `p`): sus tarifas son
-     * las escalas del Art. 20 del Reglamento de Pesca. Id de test.sireb al 13/10/2026
-     * (el del 30/09 ya no existe: la escala se volvió a cargar allá).
-     */
-    private const SERVICIO_ESCALA = '01a13592-0a9f-7122-980d-4baffb3f462e';
-
-    /** Servicio «Carnet» de SIREB: una tarifa por actividad. */
-    private const SERVICIO_CARNET = '01a0f39c-d6b4-731b-a76d-c4ef5695edbf';
-
-    /** Servicio de SIREB de los productos de la guía: cada tarifa es una especie, por kilo. */
-    private const SERVICIO_PRODUCTOS = '01a0f4e4-120d-7095-bea1-17b44b338d62';
-
-    /** Servicio «Aranceles» de SIREB: entre sus tarifas está la del permiso de faena. */
-    private const SERVICIO_ARANCELES = '01a0f40b-baf6-7191-adaa-d72a61f9caf6';
-
-    /**
-     * El servicio de SIREB de cada trámite, por concepto. Solo el servicio: la
-     * tarifa la elige ventanilla al emitir. Ids copiados de SIREB el 30/09/2026.
+     * El servicio de SIREB de cada trámite: ids de test.sireb copiados de Aranceles el
+     * 04/12/2026 (los del 13/10 ya no existen). Las tarifas de la escala y de la guía las
+     * elige ventanilla; las fijas por código van abajo.
      *
      * @var array<string, string>
      */
-    /** Las tarifas del servicio «Carnet» de test.sireb, por actividad (13/10/2026). */
-    private const TARIFAS_CARNET = [
-        'pescador' => ['01a0f3a1-b0a0-7234-a607-a05ba41d9caa', 'Carnet de pescador'],
-        'comercializador' => ['01a0f3a3-7544-71d7-951f-68ea41a80dd5', 'Carnet de comercializador'],
+    private const ARANCELES = [
+        'autorizacion' => 'ad35b8f2-2c43-4186-beca-98c87dc85cf8', // Autorización de pesca
+        'carnet' => '01a212bd-56db-7305-8e04-e17c3eca1ca3',       // Carnet
+        'faena' => '01a212c0-3c6f-72fd-962d-189078316f2e',        // Certificado de Faena
+        'guia' => '01a212c1-4b64-7247-b3a0-63a071f1a833',         // Guía Única de Transporte
     ];
 
-    private const ARANCELES = [
-        'autorizacion' => self::SERVICIO_ESCALA,
-        'carnet' => self::SERVICIO_CARNET,
-        'faena' => self::SERVICIO_ARANCELES,
-        'guia' => self::SERVICIO_PRODUCTOS,
+    /**
+     * Las tarifas que fija el código (`ConceptoArancel::claves()`): concepto → clave → [id, etiqueta].
+     *
+     * @var array<string, array<string, array{0: string, 1: string}>>
+     */
+    private const TARIFAS = [
+        'carnet' => [
+            'pescador' => ['01a212c1-f4ed-71c4-9618-45f3e2cadbf9', 'Carnet de pescador'],
+            'comercializador' => ['01a212c2-93e7-7163-ba44-0cf85e1ae9c4', 'Carnet de comercializador'],
+        ],
+        'faena' => [
+            ConceptoArancel::CLAVE_FAENA => ['01a212c3-b411-72b5-a77b-abbe73691c5c', 'Permiso de faena'],
+        ],
     ];
 
     public function run(): void
@@ -76,10 +70,12 @@ class CatalogoSeeder extends Seeder
             ]);
         }
 
-        $carnet = ArancelSireb::de(ConceptoArancel::Carnet);
+        foreach (self::TARIFAS as $concepto => $tarifas) {
+            $arancel = ArancelSireb::de(ConceptoArancel::from($concepto));
 
-        foreach (self::TARIFAS_CARNET as $clave => [$id, $etiqueta]) {
-            ArancelTarifa::firstOrCreate(['arancel_id' => $carnet->id, 'clave' => $clave], ['sireb_tarifa_id' => $id, 'etiqueta' => $etiqueta]);
+            foreach ($tarifas as $clave => [$id, $etiqueta]) {
+                ArancelTarifa::firstOrCreate(['arancel_id' => $arancel->id, 'clave' => $clave], ['sireb_tarifa_id' => $id, 'etiqueta' => $etiqueta]);
+            }
         }
 
         $this->command?->warn(

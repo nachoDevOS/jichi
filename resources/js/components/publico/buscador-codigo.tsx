@@ -3,20 +3,8 @@ import { LoaderCircle, Search } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatearCodigo } from '@/lib/codigo';
 import { cn } from '@/lib/utils';
-
-// 16 caracteres en grupos de cuatro, igual que va impreso: «EFGT-96R4-CJ42-AHYJ».
-const LARGO_CODIGO = 16;
-
-/** Deja solo letras y números, en mayúsculas, y pone el guion cada cuatro. Sirve también al pegar. */
-function formatearCodigo(valor: string): string {
-    const limpio = valor
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, '')
-        .slice(0, LARGO_CODIGO);
-
-    return limpio.match(/.{1,4}/g)?.join('-') ?? '';
-}
 
 /**
  * Caja para escribir a mano el código de un documento.

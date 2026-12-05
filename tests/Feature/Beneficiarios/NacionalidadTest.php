@@ -3,6 +3,7 @@
 namespace Tests\Feature\Beneficiarios;
 
 use App\Models\Beneficiario;
+use App\Models\Departamento;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
@@ -28,6 +29,8 @@ class NacionalidadTest extends TestCase
             'primerNombre' => 'Ignacio',
             'apellidoPaterno' => 'Molina',
             'fechaNacimiento' => '1997-03-08',
+            'telefono' => '71234567',
+            'domicilio_departamento_id' => Departamento::query()->where('codigo', 'BN')->value('id'),
             'nacionalidad' => '',
         ])->assertRedirect();
 
@@ -45,8 +48,8 @@ class NacionalidadTest extends TestCase
             'primerNombre' => 'Ignacio',
             'apellidoPaterno' => 'Molina',
             'fechaNacimiento' => '1997-03-08',
-            'ciudad' => str_repeat('a', 81),
-        ])->assertSessionHasErrors('ciudad');
+            'telefono' => str_repeat('7', 31),
+        ])->assertSessionHasErrors('telefono');
 
         $this->assertSame(0, Beneficiario::count());
     }

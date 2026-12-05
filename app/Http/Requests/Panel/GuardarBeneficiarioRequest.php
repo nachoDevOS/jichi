@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Panel;
 
 use App\Models\Beneficiario;
+use App\Support\CadenaTerritorial;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Reglas de validación para crear y editar un beneficiario.
@@ -36,7 +38,8 @@ class GuardarBeneficiarioRequest extends FormRequest
              * Unicidad de la cédula.
              */
             'ci' => [
-                'required', 'string', 'max:30',
+                // Solo dígitos: la letra del duplicado va en `complemento`.
+                'required', 'string', 'max:30', 'regex:/^[0-9]+$/',
                 Rule::unique('beneficiarios', 'ci')
                     ->where(fn ($q) => $q->whereNull('deleted_at'))
                     ->ignore($idActual),
@@ -66,13 +69,14 @@ class GuardarBeneficiarioRequest extends FormRequest
             'genero' => ['nullable', Rule::in(['masculino', 'femenino'])],
             'nacionalidad' => ['required', 'string', 'max:60'],
 
+            // El domicilio, de Territorio. Que cada nivel cuelgue del de arriba lo mira after().
+            'domicilio_departamento_id' => ['required', 'integer', Rule::exists('departamentos', 'id')],
+            'provincia_id' => ['nullable', 'integer', Rule::exists('provincias', 'id')->whereNull('deleted_at')],
+            'municipio_id' => ['nullable', 'integer', Rule::exists('municipios', 'id')->whereNull('deleted_at')],
+            'localidad_id' => ['nullable', 'integer', Rule::exists('localidades', 'id')->whereNull('deleted_at')],
             'direccion' => ['nullable', 'string', 'max:1000'],
-            // Los `max` copian el largo de la columna: pasarse es un 500 en PostgreSQL.
-            'ciudad' => ['nullable', 'string', 'max:80'],
-            // Lista abierta a propósito: el beneficiario puede vivir fuera del
-            // Beni y las ocho provincias son solo las de acá.
-            'provincia' => ['nullable', 'string', 'max:80'],
-            'telefono' => ['nullable', 'string', 'max:30'],
+            // Obligatorio solo en ventanilla (04/12/2026); la columna sigue nullable.
+            'telefono' => ['required', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:255'],
 
             // La foto se imprime en el carnet. El peso y los formatos salen de
@@ -88,6 +92,31 @@ class GuardarBeneficiarioRequest extends FormRequest
     }
 
     /**
+     * Provincia, municipio y localidad son obligatorios donde Territorio los tiene cargados (hoy, el
+     * Beni); fuera de ahí basta el departamento. Uno inactivo solo vale si ya era el suyo.
+     *
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [function (Validator $v): void {
+            if ($v->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $actual = $this->route('beneficiario');
+
+            // Cada nivel del de arriba; obligatorio si hay de dónde elegir. Ver CadenaTerritorial.
+            CadenaTerritorial::validar($v, $this->all(), [
+                'departamento' => 'domicilio_departamento_id', 'provincia' => 'provincia_id',
+                'municipio' => 'municipio_id', 'localidad' => 'localidad_id',
+            ], actuales: $actual instanceof Beneficiario ? [
+                'provincia' => $actual->provincia_id, 'municipio' => $actual->municipio_id, 'localidad' => $actual->localidad_id,
+            ] : []);
+        }];
+    }
+
+    /**
      * Mensajes en español y con lenguaje de ventanilla, no de programador.
      *
      * @return array<string, string>
@@ -97,7 +126,9 @@ class GuardarBeneficiarioRequest extends FormRequest
         return [
             'ci.required' => 'El número de cédula es obligatorio.',
             'ci.unique' => 'Ya existe un beneficiario registrado con esa cédula.',
+            'ci.regex' => 'La cédula lleva solo números; la letra va en «Complemento».',
             'departamento_id.exists' => 'El lugar de expedición no es un departamento válido.',
+            'domicilio_departamento_id.required' => 'Elija el departamento donde vive.',
             'primerNombre.required' => 'El primer nombre es obligatorio.',
             'apellidoPaterno.required' => 'El apellido paterno es obligatorio.',
             'fechaNacimiento.required' => 'La fecha de nacimiento es obligatoria.',
@@ -125,6 +156,9 @@ class GuardarBeneficiarioRequest extends FormRequest
             'departamento_id' => filled($this->input('departamento_id'))
                 ? (int) $this->input('departamento_id')
                 : null,
+            ...collect(['domicilio_departamento_id', 'provincia_id', 'municipio_id', 'localidad_id'])
+                ->mapWithKeys(fn (string $c): array => [$c => filled($this->input($c)) ? (int) $this->input($c) : null])
+                ->all(),
             'email' => filled($this->input('email'))
                 ? strtolower(trim((string) $this->input('email')))
                 : null,
@@ -135,7 +169,7 @@ class GuardarBeneficiarioRequest extends FormRequest
             'quitar_foto' => $this->boolean('quitar_foto'),
         ]);
 
-        foreach (['primerNombre', 'segundoNombre', 'apellidoPaterno', 'apellidoMaterno', 'apellidoCasado'] as $parte) {
+        foreach (Beneficiario::PARTES_NOMBRE as $parte) {
             $this->merge([
                 $parte => filled($this->input($parte)) ? trim((string) $this->input($parte)) : null,
             ]);
@@ -158,6 +192,10 @@ class GuardarBeneficiarioRequest extends FormRequest
             'apellidoMaterno' => 'apellido materno',
             'apellidoCasado' => 'apellido de casada',
             'fechaNacimiento' => 'fecha de nacimiento',
+            'domicilio_departamento_id' => 'departamento',
+            'provincia_id' => 'provincia',
+            'municipio_id' => 'municipio',
+            'localidad_id' => 'localidad',
             'direccion' => 'dirección',
             'telefono' => 'teléfono',
         ];

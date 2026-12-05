@@ -124,7 +124,7 @@
         $altoNombre = $nombre['lineas'] > 1 ? 18 : 12;
         $y = 49 + $altoNombre + 1.5;
         $altoDe = fn (array $t) => $t['lineas'] > 1 ? 13 : 8.5;
-        $mitadAlta = max($altoDe($ciudad), $altoDe($provincia));
+        $mitadAlta = max($altoDe($localidad), $altoDe($provincia));
     @endphp
     <div class="abs nombre" style="top: 49pt; height: {{ $altoNombre }}pt; font-size: {{ $nombre['cuerpo'] }}pt;">
         {{ $nombre['valor'] !== '' ? $nombre['valor'] : $nombre['molde'] }}
@@ -132,11 +132,11 @@
 
     @foreach ([['ASOCIACIÓN', $asociacion, 98, 139, $altoDe($asociacion)], null, ['DIRECCIÓN', $direccion, 98, 139, $altoDe($direccion)]] as $fila)
         @if ($fila === null)
-            {{-- Ciudad y provincia comparten renglón: van cortas. --}}
+            {{-- Localidad y provincia comparten renglón: van cortas. --}}
             <div class="abs" style="left: 98pt; top: {{ $y }}pt; width: 66pt;">
-                <div class="rotulo">CIUDAD</div>
-                <div class="valor {{ $ciudad['valor'] === '' ? 'vacio' : '' }}" style="height: {{ $mitadAlta }}pt; font-size: {{ $ciudad['cuerpo'] }}pt;">
-                    {{ $ciudad['valor'] !== '' ? $ciudad['valor'] : $ciudad['molde'] }}
+                <div class="rotulo">LOCALIDAD</div>
+                <div class="valor {{ $localidad['valor'] === '' ? 'vacio' : '' }}" style="height: {{ $mitadAlta }}pt; font-size: {{ $localidad['cuerpo'] }}pt;">
+                    {{ $localidad['valor'] !== '' ? $localidad['valor'] : $localidad['molde'] }}
                 </div>
             </div>
             <div class="abs" style="left: 171pt; top: {{ $y }}pt; width: 66pt;">

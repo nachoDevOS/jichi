@@ -1,4 +1,5 @@
-import { Check, ShieldAlert } from 'lucide-react';
+import { Check, QrCode, ShieldAlert, UserRound } from 'lucide-react';
+import { useState } from 'react';
 import { BuscadorBeneficiario } from '@/components/panel/comunes/buscador-beneficiario';
 import { BarraDisponible } from '@/components/panel/comunes/ficha';
 import { Campo } from '@/components/ui/campo';
@@ -22,7 +23,16 @@ export function BloqueProcedencia({
     onPescador: (p: BeneficiarioSugerido | null) => void;
     onAutorizacion: (a: AutorizacionVendible | null) => void;
 }) {
+    // Se busca al pescador (nombre o C.I.) o directo su autorización por código (04/12/2026).
+    const [modo, setModo] = useState<'pescador' | 'codigo'>(pescador?.autorizacion_buscada_id != null ? 'codigo' : 'pescador');
     const autorizaciones = pescador?.autorizaciones_vendibles ?? [];
+
+    function cambiarModo(nuevo: 'pescador' | 'codigo') {
+        if (nuevo === modo) return;
+        setModo(nuevo);
+        onPescador(null);
+        onAutorizacion(null);
+    }
     // Buscada por código, pero esa autorización no está aprobada y en fecha.
     const buscadaNoVendible =
         pescador?.autorizacion_buscada_id != null &&
@@ -31,7 +41,34 @@ export function BloqueProcedencia({
     return (
         <div className="space-y-5">
             <Campo etiqueta="Pescador que vende" obligatorio error={error}>
+                <div role="tablist" aria-label="Buscar por" className="mb-2 inline-flex rounded-md border border-border p-0.5">
+                    {(
+                        [
+                            { valor: 'pescador', texto: 'Por pescador', Icono: UserRound },
+                            { valor: 'codigo', texto: 'Por código de autorización', Icono: QrCode },
+                        ] as const
+                    ).map(({ valor, texto, Icono }) => (
+                        <button
+                            key={valor}
+                            type="button"
+                            role="tab"
+                            aria-selected={modo === valor}
+                            onClick={() => cambiarModo(valor)}
+                            className={cn(
+                                'flex items-center gap-1.5 rounded px-2.5 py-1 text-[13px] transition-colors',
+                                modo === valor
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
+                            )}
+                        >
+                            <Icono className="size-3.5" />
+                            {texto}
+                        </button>
+                    ))}
+                </div>
+
                 <BuscadorBeneficiario
+                    key={modo}
                     seleccionado={pescador}
                     onSeleccionar={(p) => {
                         onPescador(p);
@@ -45,8 +82,13 @@ export function BloqueProcedencia({
                                   : null;
                         onAutorizacion(elegida);
                     }}
-                    porCodigoDeAutorizacion
-                    ayuda="Nombre, C.I. o código de su autorización (o escanee el QR). Tiene que estar aprobada y en fecha."
+                    soloCodigoDeAutorizacion={modo === 'codigo'}
+                    placeholder={modo === 'codigo' ? 'XXXX-XXXX-XXXX-XXXX' : 'Buscar por cédula o nombre…'}
+                    ayuda={
+                        modo === 'codigo'
+                            ? 'El código impreso en la autorización, o escanee su QR. Tiene que estar aprobada y en fecha.'
+                            : 'Nombre o C.I. del pescador. Tiene que tener una autorización aprobada y en fecha.'
+                    }
                 />
             </Campo>
 
@@ -60,8 +102,9 @@ export function BloqueProcedencia({
             {pescador && autorizaciones.length === 0 && (
                 <p className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
                     <ShieldAlert className="mt-0.5 size-4 shrink-0" />
-                    {pescador.nombreCompleto} no tiene una Autorización de Pesca aprobada y vigente: no se le puede
-                    comprar pescado.
+                    {pescador.motivo_sin_venta
+                        ? `${pescador.nombreCompleto} ${pescador.motivo_sin_venta}: no se le puede comprar pescado. Hace falta al menos una faena pagada, aunque ya esté vencida o revocada.`
+                        : `${pescador.nombreCompleto} no tiene una Autorización de Pesca aprobada y vigente: no se le puede comprar pescado.`}
                 </p>
             )}
 

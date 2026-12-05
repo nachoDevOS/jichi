@@ -1,6 +1,7 @@
 import { router, useForm } from '@inertiajs/react';
-import { Camera, IdCard, Phone, User, UserRound, X } from 'lucide-react';
+import { Camera, House, IdCard, Phone, User, UserRound, X } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { SelectorConBusqueda } from '@/components/panel/comunes/selector-con-busqueda';
 import { Button } from '@/components/ui/button';
 import { Campo } from '@/components/ui/campo';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,7 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useArchivos } from '@/hooks/use-archivos';
 import { cn } from '@/lib/utils';
 import { edadEnAnios, fecha, fechaInput } from '@/lib/utils';
-import type { BeneficiarioFicha, FormularioBeneficiario } from '@/types/beneficiarios';
+import type { BeneficiarioFicha, FormularioBeneficiario, TerritorioDomicilio } from '@/types/beneficiarios';
 
 /**
  *  El formulario de beneficiario
@@ -18,12 +19,12 @@ import type { BeneficiarioFicha, FormularioBeneficiario } from '@/types/benefici
 export function FormularioBeneficiarioComponente({
     beneficiario,
     expedidos,
-    provincias,
+    territorio,
 }: {
     /** Null en el alta; la ficha cargada en la edición. */
     beneficiario?: (Partial<BeneficiarioFicha> & { id: number }) | null;
     expedidos: { value: number; label: string }[];
-    provincias: string[];
+    territorio: TerritorioDomicilio;
 }) {
     const editando = Boolean(beneficiario?.id);
     const { aceptaImagen, ayudaPeso, validar } = useArchivos();
@@ -46,9 +47,12 @@ export function FormularioBeneficiarioComponente({
         fechaNacimiento: beneficiario?.fechaNacimiento ?? '',
         genero: beneficiario?.genero ?? '',
         nacionalidad: beneficiario?.nacionalidad ?? 'Boliviana',
+        // El alta arranca en el Beni; la edición, con lo que tenía.
+        domicilio_departamento_id: editando ? (beneficiario?.domicilio_departamento_id ?? null) : territorio.por_defecto,
+        provincia_id: beneficiario?.provincia_id ?? null,
+        municipio_id: beneficiario?.municipio_id ?? null,
+        localidad_id: beneficiario?.localidad_id ?? null,
         direccion: beneficiario?.direccion ?? '',
-        ciudad: beneficiario?.ciudad ?? '',
-        provincia: beneficiario?.provincia ?? '',
         telefono: beneficiario?.telefono ?? '',
         email: beneficiario?.email ?? '',
         foto: null,
@@ -90,6 +94,22 @@ export function FormularioBeneficiarioComponente({
         setVistaPrevia(null);
     }
 
+    // Cambiar un nivel vacía los de abajo: un municipio de otra provincia no queda elegido.
+    const NIVELES = ['domicilio_departamento_id', 'provincia_id', 'municipio_id', 'localidad_id'] as const;
+
+    function elegirLugar(nivel: (typeof NIVELES)[number], id: number | null) {
+        if (form.data[nivel] === id) return;
+
+        const debajo = NIVELES.slice(NIVELES.indexOf(nivel) + 1);
+        form.setData((datos) => ({ ...datos, [nivel]: id, ...Object.fromEntries(debajo.map((n) => [n, null])) }));
+    }
+
+    const provincias = territorio.provincias.filter((p) => p.padre === form.data.domicilio_departamento_id);
+    const municipios = territorio.municipios.filter((m) => m.padre === form.data.provincia_id);
+    const localidades = territorio.localidades.filter((l) => l.padre === form.data.municipio_id);
+    // Fuera del Beni no hay provincias cargadas: basta el departamento.
+    const conProvincias = provincias.length > 0;
+
     function enviar(e: FormEvent) {
         e.preventDefault();
 
@@ -126,8 +146,11 @@ export function FormularioBeneficiarioComponente({
                                     id="ci"
                                     inputMode="numeric"
                                     autoFocus={!editando}
+                                    pattern="[0-9]*"
+                                    maxLength={30}
                                     value={form.data.ci}
-                                    onChange={(e) => form.setData('ci', e.target.value)}
+                                    // Lo que no es dígito ni se escribe (también al pegar); el servidor lo valida igual.
+                                    onChange={(e) => form.setData('ci', e.target.value.replace(/\D/g, ''))}
                                     aria-invalid={Boolean(form.errors.ci)}
                                 />
                             </Campo>
@@ -196,7 +219,7 @@ export function FormularioBeneficiarioComponente({
                                 <Input
                                     id="primerNombre"
                                     value={form.data.primerNombre}
-                                    onChange={(e) => form.setData('primerNombre', e.target.value)}
+                                    onChange={(e) => form.setData('primerNombre', e.target.value.toUpperCase())}
                                     aria-invalid={Boolean(form.errors.primerNombre)}
                                 />
                             </Campo>
@@ -210,7 +233,7 @@ export function FormularioBeneficiarioComponente({
                                 <Input
                                     id="segundoNombre"
                                     value={form.data.segundoNombre}
-                                    onChange={(e) => form.setData('segundoNombre', e.target.value)}
+                                    onChange={(e) => form.setData('segundoNombre', e.target.value.toUpperCase())}
                                 />
                             </Campo>
 
@@ -223,7 +246,7 @@ export function FormularioBeneficiarioComponente({
                                 <Input
                                     id="apellidoPaterno"
                                     value={form.data.apellidoPaterno}
-                                    onChange={(e) => form.setData('apellidoPaterno', e.target.value)}
+                                    onChange={(e) => form.setData('apellidoPaterno', e.target.value.toUpperCase())}
                                     aria-invalid={Boolean(form.errors.apellidoPaterno)}
                                 />
                             </Campo>
@@ -236,7 +259,7 @@ export function FormularioBeneficiarioComponente({
                                 <Input
                                     id="apellidoMaterno"
                                     value={form.data.apellidoMaterno}
-                                    onChange={(e) => form.setData('apellidoMaterno', e.target.value)}
+                                    onChange={(e) => form.setData('apellidoMaterno', e.target.value.toUpperCase())}
                                 />
                             </Campo>
 
@@ -253,7 +276,7 @@ export function FormularioBeneficiarioComponente({
                                 <Input
                                     id="apellidoCasado"
                                     value={form.data.apellidoCasado}
-                                    onChange={(e) => form.setData('apellidoCasado', e.target.value)}
+                                    onChange={(e) => form.setData('apellidoCasado', e.target.value.toUpperCase())}
                                 />
                             </Campo>
                         </div>
@@ -314,12 +337,13 @@ export function FormularioBeneficiarioComponente({
                         descripcion="Todo opcional, pero el teléfono sirve para avisar cuando el carnet está listo."
                     >
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Campo etiqueta="Teléfono" htmlFor="telefono" error={form.errors.telefono}>
+                            <Campo etiqueta="Teléfono" htmlFor="telefono" obligatorio error={form.errors.telefono}>
                                 <Input
                                     id="telefono"
                                     inputMode="tel"
                                     value={form.data.telefono}
                                     onChange={(e) => form.setData('telefono', e.target.value)}
+                                    aria-invalid={Boolean(form.errors.telefono)}
                                 />
                             </Campo>
 
@@ -332,42 +356,87 @@ export function FormularioBeneficiarioComponente({
                                 />
                             </Campo>
 
-                            <Campo etiqueta="Ciudad" htmlFor="ciudad" error={form.errors.ciudad}>
-                                <Input
-                                    id="ciudad"
-                                    value={form.data.ciudad}
-                                    onChange={(e) => form.setData('ciudad', e.target.value)}
+                        </div>
+                    </Seccion>
+
+                    <Seccion
+                        numero={5}
+                        icono={House}
+                        titulo="Domicilio"
+                        descripcion="Dónde vive. La localidad y la provincia se imprimen en el carnet."
+                    >
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Campo
+                                etiqueta="Departamento"
+                                htmlFor="domicilio_departamento_id"
+                                obligatorio
+                                error={form.errors.domicilio_departamento_id}
+                            >
+                                <SelectorConBusqueda
+                                    id="domicilio_departamento_id"
+                                    opciones={territorio.departamentos}
+                                    valor={form.data.domicilio_departamento_id}
+                                    onCambiar={(id) => elegirLugar('domicilio_departamento_id', id)}
+                                    placeholder="Elija el departamento"
+                                    invalido={Boolean(form.errors.domicilio_departamento_id)}
                                 />
                             </Campo>
 
                             <Campo
                                 etiqueta="Provincia"
-                                htmlFor="provincia"
-                                error={form.errors.provincia}
-                                // Lista abierta a propósito: el beneficiario puede
-                                // vivir fuera del Beni y las ocho provincias son
-                                // solo las de acá. Por eso es un datalist —sugiere
-                                // pero no obliga— y no un <select>.
-                                ayuda="Puede escribir otra si vive fuera del Beni"
+                                htmlFor="provincia_id"
+                                obligatorio={conProvincias}
+                                error={form.errors.provincia_id}
+                                ayuda={conProvincias || !form.data.domicilio_departamento_id ? undefined : 'Sin provincias cargadas: anote el lugar en la dirección.'}
                             >
-                                <Input
-                                    id="provincia"
-                                    list="provincias-beni"
-                                    value={form.data.provincia}
-                                    onChange={(e) => form.setData('provincia', e.target.value)}
+                                <SelectorConBusqueda
+                                    id="provincia_id"
+                                    opciones={provincias}
+                                    valor={form.data.provincia_id}
+                                    onCambiar={(id) => elegirLugar('provincia_id', id)}
+                                    placeholder={conProvincias ? 'Elija la provincia' : '—'}
+                                    invalido={Boolean(form.errors.provincia_id)}
                                 />
                             </Campo>
 
-                            <datalist id="provincias-beni">
-                                {provincias.map((p) => (
-                                    <option key={p} value={p} />
-                                ))}
-                            </datalist>
+                            <Campo
+                                etiqueta="Municipio"
+                                htmlFor="municipio_id"
+                                obligatorio={conProvincias}
+                                error={form.errors.municipio_id}
+                            >
+                                <SelectorConBusqueda
+                                    id="municipio_id"
+                                    opciones={municipios}
+                                    valor={form.data.municipio_id}
+                                    onCambiar={(id) => elegirLugar('municipio_id', id)}
+                                    placeholder={form.data.provincia_id ? 'Elija el municipio' : 'Primero la provincia'}
+                                    invalido={Boolean(form.errors.municipio_id)}
+                                />
+                            </Campo>
+
+                            <Campo
+                                etiqueta="Localidad"
+                                htmlFor="localidad_id"
+                                obligatorio={conProvincias}
+                                error={form.errors.localidad_id}
+                                ayuda="La ciudad o la comunidad donde vive."
+                            >
+                                <SelectorConBusqueda
+                                    id="localidad_id"
+                                    opciones={localidades}
+                                    valor={form.data.localidad_id}
+                                    onCambiar={(id) => elegirLugar('localidad_id', id)}
+                                    placeholder={form.data.municipio_id ? 'Elija la localidad' : 'Primero el municipio'}
+                                    invalido={Boolean(form.errors.localidad_id)}
+                                />
+                            </Campo>
 
                             <Campo
                                 etiqueta="Dirección"
                                 htmlFor="direccion"
                                 error={form.errors.direccion}
+                                ayuda="Barrio, calle y número."
                                 className="sm:col-span-2"
                             >
                                 <Textarea

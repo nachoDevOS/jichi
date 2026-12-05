@@ -5,7 +5,11 @@ import {
     CalendarClock,
     KeyRound,
     Coins,
+    LandPlot,
+    Landmark,
     LayoutDashboard,
+    Map as Mapa,
+    MapPin,
     ReceiptText,
     Sailboat,
     ScrollText,
@@ -115,6 +119,36 @@ export const NAVEGACION: ItemNavegacion[] = [
         icono: Sailboat,
         permiso: "tipos_embarcacion.ver",
         grupo: "Parámetros",
+    },
+
+    // --- Territorio (04/12/2026): del Excel «codigos_beni». Departamentos, solo consulta.
+    {
+        titulo: "Departamentos",
+        ruta: "departamentos.index",
+        icono: Mapa,
+        permiso: "territorio.ver",
+        grupo: "Territorio",
+    },
+    {
+        titulo: "Provincias",
+        ruta: "provincias.index",
+        icono: LandPlot,
+        permiso: "territorio.ver",
+        grupo: "Territorio",
+    },
+    {
+        titulo: "Municipios",
+        ruta: "municipios.index",
+        icono: Landmark,
+        permiso: "territorio.ver",
+        grupo: "Territorio",
+    },
+    {
+        titulo: "Localidades",
+        ruta: "localidades.index",
+        icono: MapPin,
+        permiso: "territorio.ver",
+        grupo: "Territorio",
     },
 
     // --- Lo que sale de una resolución y casi no se toca.

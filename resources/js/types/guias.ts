@@ -1,5 +1,5 @@
 import type { EnlaceDirecto } from '@/components/panel/comunes/ficha';
-import type { AutorizacionVendible, BeneficiarioSugerido } from '@/types/beneficiarios';
+import type { AutorizacionVendible, BeneficiarioSugerido, TerritorioDomicilio } from '@/types/beneficiarios';
 import type { EstadoGuia, OrigenTramite } from '@/types';
 import type { VentaSireb } from '@/types/aprovechamientos';
 
@@ -56,17 +56,20 @@ export interface ProductoGuia {
     estado: boolean;
 }
 
-/** Los renglones del papel, compartidos por el formulario y la ficha. */
-export interface RenglonesGuia {
-    origen: string;
-    origen_departamento: string | null;
-    origen_provincia: string | null;
-    origen_distrito: string | null;
+/** Los niveles de Territorio de cada extremo del viaje (05/12/2026). */
+export type NivelLugar = 'departamento' | 'provincia' | 'municipio' | 'localidad';
+export type ExtremoGuia = 'origen' | 'destino';
 
+/** Los nombres que quedaron en el papel: null el nivel que no se eligió (fuera del Beni). */
+export type NombresLugar = { [K in `${ExtremoGuia}_${NivelLugar}`]: string | null };
+/** Los ids de Territorio; null en una guía de la app vieja, que mandaba todo escrito. */
+export type IdsLugar = { [K in `${ExtremoGuia}_${NivelLugar}_id`]: number | null };
+
+/** Los renglones del papel, compartidos por el formulario y la ficha. */
+export interface RenglonesGuia extends NombresLugar, IdsLugar {
+    /** El lugar escrito: puerto, mercado o comunidad. */
+    origen: string;
     destino: string;
-    destino_departamento: string | null;
-    destino_provincia: string | null;
-    destino_distrito: string | null;
 
     medio_transporte: string | null;
     medio_transporte_etiqueta: string | null;
@@ -211,19 +214,14 @@ export interface CatalogosGuia {
     /** «5 días desde la aprobación» o «hasta el 31 de diciembre»: lo configura la unidad. */
     vigencia: string;
     descuentoPiscicultura: number;
+    /** Departamento → provincia → municipio → localidad, para origen y destino. */
+    territorio: TerritorioDomicilio;
 }
 
 /** Lo que el formulario manda de vuelta. */
-export interface FormularioGuia {
+export interface FormularioGuia extends IdsLugar {
     origen: string;
-    origen_departamento: string;
-    origen_provincia: string;
-    origen_distrito: string;
-
     destino: string;
-    destino_departamento: string;
-    destino_provincia: string;
-    destino_distrito: string;
 
     medio_transporte: string;
     tipo_transporte: string;

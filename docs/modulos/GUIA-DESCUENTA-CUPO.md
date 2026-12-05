@@ -16,6 +16,24 @@ El comercializador que saca la guía declara **a quién le compró**: un pescado
 su Autorización de Pesca para Aprovechamiento Pesquero. Los kilos de la guía se
 descuentan del cupo de esa autorización.
 
+**Solo se le compra a un pescador que pagó al menos una faena** (04/12/2026, regla del
+responsable): cualquier faena suya que haya llegado a aprobarse, aunque hoy esté vencida
+o revocada; la pendiente no cuenta. Panel, portal web y app por igual, porque lo decide
+`AprovechamientoPesq::motivoSinGuia()`, que usan los tres:
+
+| Faenas del pescador | ¿Se le puede comprar? | Por qué |
+| --- | --- | --- |
+| Ninguna | ❌ No | Nunca sacó faena |
+| 1 pendiente (sin pagar) | ❌ No | No llegó a pagarla |
+| 1 aprobada, vigente | ✅ Sí | La pagó |
+| 1 aprobada, ya vencida | ✅ Sí | La pagó; que venciera no importa |
+| 1 revocada | ✅ Sí | Estuvo aprobada antes de revocarse |
+| 1 pendiente + 1 vencida | ✅ Sí | Alcanza con la vencida |
+
+En el panel, el buscador de «Pescado de» no ofrece la autorización y avisa con
+`motivo_sin_venta`; en el portal y la app, `vendible: false` con ese `motivo`; y
+`EmitirGuiaService` frena igual si alguien se saltea la pantalla.
+
 ### El ejemplo
 
 | Día | Qué pasa | `kilos_disponibles` de Juan |
@@ -100,7 +118,7 @@ transacción con la fila bloqueada** (`lockForUpdate()`):
 
 | Operación | Qué hace con el cupo |
 | --- | --- |
-| `emitir()` | Valida la autorización (aprobada y en fecha), la **bloquea**, recalcula los kilos del cuadro D y `descontar()`. Todo en la misma transacción que crea la guía |
+| `emitir()` | Valida la autorización (aprobada y en fecha, y el pescador con una faena pagada: `motivoSinGuia()`), la **bloquea**, recalcula los kilos del cuadro D y `descontar()`. Todo en la misma transacción que crea la guía |
 | `editar()` (pendiente) | Bloquea la autorización vieja y la nueva (en orden de id, para no trabarse entre dos ventanillas); `devolver()` los kilos viejos y `descontar()` los nuevos |
 | `eliminar()` (pendiente) | `devolver()` los kilos, en la misma transacción que la baja |
 | `revocar()` | **No toca** el cupo |
@@ -130,7 +148,7 @@ Sin cambios: al otorgar ya escribe `kilos_disponibles = volumen_total_kg`.
 ],
 ```
 
-Que esté **aprobada y en fecha** y que alcancen los kilos lo decide el servicio,
+Que esté **aprobada y en fecha**, que el pescador haya pagado una faena y que alcancen los kilos lo decide el servicio,
 dentro de la transacción. El Request solo filtra lo obvio.
 
 ---

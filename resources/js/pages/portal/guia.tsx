@@ -12,11 +12,12 @@ interface Renglon {
     cantidad_kg: string;
 }
 
-const RUTA = [
-    { clave: 'origen', etiqueta: 'Lugar' },
-    { clave: 'departamento', etiqueta: 'Departamento' },
-    { clave: 'provincia', etiqueta: 'Provincia' },
-    { clave: 'distrito', etiqueta: 'Distrito o cuenca' },
+// Los niveles de Territorio de cada extremo (05/12/2026), y la lista de donde sale cada uno.
+const NIVELES = [
+    { nivel: 'departamento', etiqueta: 'Departamento', lista: 'departamentos' },
+    { nivel: 'provincia', etiqueta: 'Provincia', lista: 'provincias' },
+    { nivel: 'municipio', etiqueta: 'Municipio', lista: 'municipios' },
+    { nivel: 'localidad', etiqueta: 'Localidad', lista: 'localidades' },
 ] as const;
 
 /**
@@ -25,23 +26,26 @@ const RUTA = [
  * del pescador al registrar; queda pendiente con su código de pago.
  */
 export default function Guia(props: PedidoGuia) {
-    const { puede, motivo, carnet, productos, condiciones, medios, tipos_transporte: tipos, vigencia } = props;
+    const { puede, motivo, carnet, productos, condiciones, medios, tipos_transporte: tipos, vigencia, territorio } = props;
     const form = useForm({
+        // Los ids van como texto del <select>: el servidor los pasa a entero.
         origen: '',
-        origen_departamento: 'Beni',
-        origen_provincia: '',
-        origen_distrito: '',
+        origen_departamento_id: territorio.por_defecto ? String(territorio.por_defecto) : '',
+        origen_provincia_id: '',
+        origen_municipio_id: '',
+        origen_localidad_id: '',
         destino: '',
-        destino_departamento: '',
-        destino_provincia: '',
-        destino_distrito: '',
+        destino_departamento_id: '',
+        destino_provincia_id: '',
+        destino_municipio_id: '',
+        destino_localidad_id: '',
         medio_transporte: '',
         tipo_transporte: '',
         transporte_nombre: '',
         transporte_placa: '',
         transporte_capacidad_kg: '',
         autorizacion_codigo: '',
-        observaciones: '',
+        observaciones: 'Ninguna',
         detalles: [{ tarifa_sireb: '', condicion: 'fresco_entero', cantidad_kg: '' }] as Renglon[],
     });
     const errores = form.errors as Record<string, string | undefined>;
@@ -83,6 +87,14 @@ export default function Guia(props: PedidoGuia) {
             'detalles',
             form.data.detalles.map((d, n) => (n === i ? { ...d, [campo]: valor } : d)),
         );
+
+    // Cambiar un nivel vacía los de abajo: un municipio de otra provincia no queda elegido.
+    const elegirLugar = (lado: 'origen' | 'destino', i: number, valor: string) =>
+        form.setData((datos) => ({
+            ...datos,
+            [`${lado}_${NIVELES[i].nivel}_id`]: valor,
+            ...Object.fromEntries(NIVELES.slice(i + 1).map((n) => [`${lado}_${n.nivel}_id`, ''])),
+        }));
 
     const enviar = (e: FormEvent) => {
         e.preventDefault();
@@ -222,18 +234,34 @@ export default function Guia(props: PedidoGuia) {
                                 <legend className="mb-1 text-xs font-extrabold tracking-wide text-slate-500 uppercase">
                                     {lado === 'origen' ? 'Sale de' : 'Va a'}
                                 </legend>
-                                {RUTA.map((c) => {
-                                    const clave = (c.clave === 'origen' ? lado : `${lado}_${c.clave}`) as keyof typeof form.data;
+                                {NIVELES.map((n, i) => {
+                                    const clave = `${lado}_${n.nivel}_id` as keyof typeof form.data;
+                                    const padre = i === 0 ? null : Number(form.data[`${lado}_${NIVELES[i - 1].nivel}_id` as keyof typeof form.data]);
+                                    const opciones = territorio[n.lista]
+                                        .filter((o) => padre === null || o.padre === padre)
+                                        .map((o) => ({ value: String(o.value), label: o.label }));
+
+                                    // Fuera del Beni no hay provincias cargadas: basta el departamento.
+                                    if (i > 0 && opciones.length === 0) return null;
+
                                     return (
-                                        <CampoPortal
+                                        <Selector
                                             key={clave}
-                                            etiqueta={c.etiqueta}
-                                            value={form.data[clave] as string}
-                                            onChange={(e) => form.setData(clave, e.target.value)}
+                                            etiqueta={n.etiqueta}
+                                            valor={form.data[clave] as string}
+                                            opciones={opciones}
+                                            onCambio={(v) => elegirLugar(lado, i, v)}
                                             error={errores[clave]}
                                         />
                                     );
                                 })}
+                                <CampoPortal
+                                    etiqueta="Lugar"
+                                    ayuda="Puerto, mercado o comunidad."
+                                    value={form.data[lado]}
+                                    onChange={(e) => form.setData(lado, e.target.value)}
+                                    error={errores[lado]}
+                                />
                             </fieldset>
                         ))}
                     </Bloque>

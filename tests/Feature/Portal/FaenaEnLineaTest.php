@@ -47,7 +47,7 @@ class FaenaEnLineaTest extends TestCase
                 ->where('puede', true)
                 ->where('kilos', 750)
                 ->where('arancel.monto', 15)
-                ->where('propietario_sugerido', 'Ignacio Molina Guzman'));
+                ->where('propietario_sugerido', 'IGNACIO MOLINA GUZMAN'));
     }
 
     public function test_pedirla_la_registra_y_lleva_a_en_curso(): void

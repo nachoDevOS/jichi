@@ -1,4 +1,5 @@
 import type { OrigenTramite } from '@/types';
+import type { TerritorioDomicilio } from '@/types/beneficiarios';
 
 /**
  * Tipos del portal del beneficiario (/mi-cuenta). Los arma App\Support\ResumenPortal.
@@ -125,6 +126,8 @@ export interface PedidoGuia {
     medios: OpcionPortal[];
     tipos_transporte: OpcionPortal[];
     vigencia: string;
+    /** Departamento → provincia → municipio → localidad del origen y el destino (05/12/2026). */
+    territorio: TerritorioDomicilio;
 }
 
 /** El pescador que le vendió, buscado por el código de su autorización. */
@@ -181,8 +184,12 @@ export interface DatosPortal {
     telefono: string | null;
     email: string | null;
     direccion: string | null;
+    /** `ciudad` y `provincia` quedan por la app: localidad (o municipio) y provincia (o departamento). */
     ciudad: string | null;
     provincia: string | null;
+    departamento: string | null;
+    municipio: string | null;
+    localidad: string | null;
     /** Un MOMENTO: cuándo entró al padrón. */
     registrado: string | null;
 }

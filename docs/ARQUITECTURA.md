@@ -217,7 +217,8 @@ Infraestructura: `auditorias` (trait `Auditable`), `accesos`, `configuraciones`,
   papel entregado queda quemado. Tabulado en [MER.md](MER.md).
 - **Lo que descuenta el cupo es la GUÍA, no la faena** (13/10/2026). La guía
   declara de qué autorización sale el pescado (`guias_movimiento.aprovechamiento_id`,
-  aprobada y en fecha) y su total baja `kilos_disponibles` **al registrarse**, con
+  aprobada y en fecha, y el pescador con al menos una faena PAGADA —aunque vencida o
+  revocada—, 04/12/2026) y su total baja `kilos_disponibles` **al registrarse**, con
   la autorización bloqueada; si no alcanza, se frena. Eliminar una pendiente lo
   devuelve; revocar, no. La faena copia los disponibles de ese día y no descuenta.
   Ver [modulos/GUIA-DESCUENTA-CUPO.md](modulos/GUIA-DESCUENTA-CUPO.md).
@@ -296,7 +297,7 @@ la transacción, después los archivos.
 
 ### 4.5 Todo archivo pasa por `StorageController::file()`
 
-Es el **único** lugar que escribe en disco: tope de **3 MB**, nombre aleatorio
+Es el **único** lugar que escribe en disco: tope de **`JICHI_ARCHIVO_MAX_MB`** (3 MB por defecto), nombre aleatorio
 (el del usuario no se conserva nunca) y el disco que corresponde, local o s3. El
 comprobante del pago manual pasa otro tope (`maxKb:`, 5 MB por `.env`, el de SIREB).
 Nunca `->store()`, `->storeAs()` ni `Storage::put()` en otra clase. Para armar un
@@ -314,6 +315,7 @@ copia en vez de leerse por relación:
 | `recibos.monto_total`, `concepto`, `numero_boleta` (N° de transacción), `entidad_bancaria`, `fecha_pago` | Lo que dice el papel entregado, con el pago tal como lo validó SIREB |
 | `documentos_emitidos` (23/10/2026) | **El PDF entero** de cada documento y recibo, guardado al aprobarse: reimprimir entrega ese archivo. Ver [modulos/DOCUMENTOS-EMITIDOS.md](modulos/DOCUMENTOS-EMITIDOS.md) |
 | `guias_movimiento.asociacion_id` | El aval impreso en la guía |
+| `guias_movimiento.{origen,destino}_{departamento,provincia,municipio,localidad}` | *(05/12/2026)* Los nombres de Territorio de la ruta, copiados al registrar junto a sus ids: renombrar una localidad no cambia una guía entregada (`CadenaTerritorial::nombres()`) |
 | `aprovechamientos_pesq.escala`, `volumen_total_kg` | Lo que se otorgó, aunque la tarifa cambie en SIREB |
 | `aprovechamientos_pesq.monto`, `sireb_tarifa_id` | El precio que dio SIREB al otorgar, solo si la tarifa está activa (ver [modulos/SIREB.md](modulos/SIREB.md#validación-de-la-tarifa-al-emitir)) |
 | `carnets.monto`, `permisos_faena.monto`, `guia_detalles.precio_kg` (+ `sireb_tarifa_id`) | El precio de SIREB al emitir (30/09/2026), solo si la tarifa y el servicio están activos (02/10/2026) |

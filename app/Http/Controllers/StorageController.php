@@ -54,7 +54,7 @@ class StorageController extends Controller
 
     /**
      *  Guarda un PDF emitido por el sistema, PRIVADO: se sirve a través de Jichi,
-     *  que es donde se controla el permiso. Sin el tope de 3 MB: lo arma DomPDF, no un usuario.
+     *  que es donde se controla el permiso. Sin el tope de JICHI_ARCHIVO_MAX_MB: lo arma DomPDF, no un usuario.
      *
      * @return array{disco: string, ruta: string}
      */
@@ -70,7 +70,7 @@ class StorageController extends Controller
     }
 
     /**
-     *  El límite de peso (3 MB; el comprobante de pago, 5) — la última línea de defensa
+     *  El límite de peso (JICHI_ARCHIVO_MAX_MB; el comprobante, JICHI_COMPROBANTE_PAGO_MAX_KB) — la última línea de defensa
      *
      * @throws ValidationException
      */

@@ -1,5 +1,6 @@
 import { Check, ChevronDown, Search } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 
 export interface OpcionSelector {
@@ -11,6 +12,10 @@ export interface OpcionSelector {
 function normalizar(texto: string): string {
     return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
+
+/** Alto del buscador más los bordes: lo que ocupa el panel además de la lista. */
+const ALTO_BUSCADOR = 42;
+const ALTO_LISTA = 240;
 
 /**
  * Lista desplegable con buscador, como un select2: se escribe para filtrar y se
@@ -41,6 +46,9 @@ export function SelectorConBusqueda({
     const contenedor = useRef<HTMLDivElement>(null);
     const boton = useRef<HTMLButtonElement>(null);
     const lista = useRef<HTMLUListElement>(null);
+    const panel = useRef<HTMLDivElement>(null);
+    const buscador = useRef<HTMLInputElement>(null);
+    const [posicion, setPosicion] = useState<{ estilo: CSSProperties; altoLista: number } | null>(null);
 
     const elegida = opciones.find((o) => o.value === valor) ?? null;
     const visibles = useMemo(
@@ -53,12 +61,51 @@ export function SelectorConBusqueda({
         if (!abierto) return;
 
         const alClic = (e: MouseEvent) => {
-            if (!contenedor.current?.contains(e.target as Node)) setAbierto(false);
+            const t = e.target as Node;
+            if (!contenedor.current?.contains(t) && !panel.current?.contains(t)) setAbierto(false);
         };
 
         document.addEventListener('mousedown', alClic);
         return () => document.removeEventListener('mousedown', alClic);
     }, [abierto]);
+
+    // El panel flota sobre la página (portal, `fixed`): una tarjeta no lo recorta y abrirlo
+    // cerca del borde no arrastra la página. Si abajo no entra, se abre hacia arriba.
+    useLayoutEffect(() => {
+        if (!abierto) return;
+
+        const ubicar = () => {
+            const r = boton.current?.getBoundingClientRect();
+            if (!r) return;
+
+            const abajo = window.innerHeight - r.bottom - 8;
+            const arriba = r.top - 8;
+            const haciaArriba = abajo < ALTO_BUSCADOR + 160 && arriba > abajo;
+            const lugar = haciaArriba ? arriba : abajo;
+
+            setPosicion({
+                estilo: haciaArriba
+                    ? { position: 'fixed', left: r.left, width: r.width, bottom: window.innerHeight - r.top + 4 }
+                    : { position: 'fixed', left: r.left, width: r.width, top: r.bottom + 4 },
+                altoLista: Math.max(96, Math.min(ALTO_LISTA, lugar - ALTO_BUSCADOR)),
+            });
+        };
+
+        ubicar();
+        window.addEventListener('scroll', ubicar, true);
+        window.addEventListener('resize', ubicar);
+
+        return () => {
+            window.removeEventListener('scroll', ubicar, true);
+            window.removeEventListener('resize', ubicar);
+        };
+    }, [abierto]);
+
+    // Al buscador recién cuando el panel ya está ubicado: sin preventScroll, el foco arrastraba la página.
+    const ubicado = posicion !== null;
+    useEffect(() => {
+        if (abierto && ubicado) buscador.current?.focus({ preventScroll: true });
+    }, [abierto, ubicado]);
 
     useEffect(() => {
         lista.current?.children[resaltado]?.scrollIntoView({ block: 'nearest' });
@@ -124,52 +171,59 @@ export function SelectorConBusqueda({
                 <ChevronDown className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform', abierto && 'rotate-180')} />
             </button>
 
-            {abierto && (
-                <div className="absolute top-full right-0 left-0 z-30 mt-1 overflow-hidden rounded-md border border-border bg-card shadow-lg">
-                    <div className="relative border-b border-border">
-                        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                        <input
-                            autoFocus
-                            value={filtro}
-                            onChange={(e) => {
-                                setFiltro(e.target.value);
-                                setResaltado(0);
-                            }}
-                            onKeyDown={alTeclear}
-                            placeholder="Buscar…"
-                            aria-label="Buscar"
-                            className="h-8 w-full bg-transparent pr-2.5 pl-8 text-[13px] outline-none"
-                        />
-                    </div>
+            {abierto &&
+                posicion &&
+                createPortal(
+                    <div
+                        ref={panel}
+                        style={posicion.estilo}
+                        className="z-50 overflow-hidden rounded-md border border-border bg-card shadow-lg"
+                    >
+                        <div className="relative border-b border-border">
+                            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                            <input
+                                ref={buscador}
+                                value={filtro}
+                                onChange={(e) => {
+                                    setFiltro(e.target.value);
+                                    setResaltado(0);
+                                }}
+                                onKeyDown={alTeclear}
+                                placeholder="Buscar…"
+                                aria-label="Buscar"
+                                className="h-8 w-full bg-transparent pr-2.5 pl-8 text-[13px] outline-none"
+                            />
+                        </div>
 
-                    {visibles.length === 0 ? (
-                        <p className="px-3 py-2 text-[13px] text-muted-foreground">{sinResultados}</p>
-                    ) : (
-                        <ul ref={lista} role="listbox" className="max-h-60 overflow-y-auto py-1">
-                            {visibles.map((o, i) => (
-                                <li
-                                    key={o.value}
-                                    role="option"
-                                    aria-selected={o.value === valor}
-                                    // mousedown y no click: el clic afuera ya escucha mousedown.
-                                    onMouseDown={(e) => {
-                                        e.preventDefault();
-                                        elegir(o);
-                                    }}
-                                    onMouseEnter={() => setResaltado(i)}
-                                    className={cn(
-                                        'flex cursor-pointer items-center justify-between gap-2 px-3 py-1.5 text-[13px]',
-                                        i === resaltado && 'bg-secondary',
-                                        o.value === valor && 'font-medium text-primary',
-                                    )}
-                                >
-                                    <span className="truncate">{o.label}</span>
-                                    {o.value === valor && <Check className="size-3.5 shrink-0" />}
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </div>
+                        {visibles.length === 0 ? (
+                            <p className="px-3 py-2 text-[13px] text-muted-foreground">{sinResultados}</p>
+                        ) : (
+                            <ul ref={lista} role="listbox" style={{ maxHeight: posicion.altoLista }} className="overflow-y-auto py-1">
+                                {visibles.map((o, i) => (
+                                    <li
+                                        key={o.value}
+                                        role="option"
+                                        aria-selected={o.value === valor}
+                                        // mousedown y no click: el clic afuera ya escucha mousedown.
+                                        onMouseDown={(e) => {
+                                            e.preventDefault();
+                                            elegir(o);
+                                        }}
+                                        onMouseEnter={() => setResaltado(i)}
+                                        className={cn(
+                                            'flex cursor-pointer items-center justify-between gap-2 px-3 py-1.5 text-[13px]',
+                                            i === resaltado && 'bg-secondary',
+                                            o.value === valor && 'font-medium text-primary',
+                                        )}
+                                    >
+                                        <span className="truncate">{o.label}</span>
+                                        {o.value === valor && <Check className="size-3.5 shrink-0" />}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>,
+                document.body,
             )}
         </div>
     );

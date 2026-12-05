@@ -29,6 +29,8 @@ enum RolSistema: string
         'asociaciones' => ['Asociaciones', 'Parámetros', ['ver', 'crear', 'editar']],
         // Lo que ventanilla elige en la autorización. Eliminar solo el que nadie usó; el usado se desactiva.
         'tipos_embarcacion' => ['Tipos de embarcación', 'Parámetros', ['ver', 'crear', 'editar', 'eliminar']],
+        // Departamento (solo ver), provincia, municipio y localidad (04/12/2026).
+        'territorio' => ['Territorio', 'Territorio', ['ver', 'crear', 'editar', 'eliminar']],
         // Aranceles: lo que cobra cada trámite en SIREB. Se registra solo el trámite que no tiene fila.
         'catalogos' => ['Catálogos', 'Catálogos', ['ver', 'crear', 'editar']],
 

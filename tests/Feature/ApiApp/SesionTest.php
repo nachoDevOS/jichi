@@ -43,7 +43,7 @@ class SesionTest extends TestCase
     {
         $respuesta = $this->ingresar($this->claveTemporal)
             ->assertCreated()
-            ->assertJsonPath('cuenta.nombre', 'Ignacio Molina Guzman')
+            ->assertJsonPath('cuenta.nombre', 'IGNACIO MOLINA GUZMAN')
             ->assertJsonPath('cuenta.debe_cambiar_password', true);
 
         $this->assertIsString($respuesta->json('token'));

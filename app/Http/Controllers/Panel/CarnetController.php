@@ -281,8 +281,8 @@ class CarnetController extends Controller
                 // Para la vista previa del plástico y para la ficha.
                 'foto_url' => $carnet->beneficiario?->foto_url,
                 'documento_identidad' => $carnet->beneficiario?->documento_identidad,
-                'ciudad' => $carnet->beneficiario?->ciudad,
-                'provincia' => $carnet->beneficiario?->provincia,
+                'localidad' => $carnet->beneficiario?->domicilio()['lugar'],
+                'provincia' => $carnet->beneficiario?->domicilio()['region'],
                 'asociacion_nombre' => $carnet->asociacion?->nombre,
 
                 // La autorización que respalda el carnet: sus kilos salen fijos en cada faena.

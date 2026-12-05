@@ -1,16 +1,17 @@
 import { Head } from '@inertiajs/react';
 import { FormularioBeneficiarioComponente } from '@/components/panel/beneficiarios/formulario-beneficiario';
 import LayoutPanel from '@/layouts/layout-panel';
+import type { TerritorioDomicilio } from '@/types/beneficiarios';
 
 /**
  * Alta de un beneficiario.
  */
 export default function CrearBeneficiario({
     expedidos,
-    provincias,
+    territorio,
 }: {
     expedidos: { value: number; label: string }[];
-    provincias: string[];
+    territorio: TerritorioDomicilio;
 }) {
     return (
         <LayoutPanel
@@ -23,7 +24,7 @@ export default function CrearBeneficiario({
                 EL ANCHO ES EL MISMO EN TODOS LOS FORMULARIOS DEL PANEL: max-w-7xl.
             */}
             <div className="mx-auto max-w-7xl">
-                <FormularioBeneficiarioComponente expedidos={expedidos} provincias={provincias} />
+                <FormularioBeneficiarioComponente expedidos={expedidos} territorio={territorio} />
             </div>
         </LayoutPanel>
     );

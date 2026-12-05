@@ -159,9 +159,12 @@ Lo arma `PerfilResource`. Solo lectura: se corrigen en ventanilla.
       "nacionalidad": "Boliviana",
       "telefono": "67285914",
       "email": "correo@ejemplo.com",
-      "direccion": "trinidad",
+      "direccion": "Barrio Pompeya",
       "ciudad": "Trinidad",
       "provincia": "Cercado",
+      "departamento": "Beni",
+      "municipio": "Trinidad",
+      "localidad": "Trinidad",
       "registrado": "2026-10-26T08:58:00-04:00"
     },
     "actividades": [
@@ -172,6 +175,9 @@ Lo arma `PerfilResource`. Solo lectura: se corrigen en ventanilla.
 }
 ```
 
+- Domicilio (04/12/2026): sale de Territorio. `ciudad` se conserva por la app instalada y es la
+  localidad (o el municipio); `departamento`, `municipio` y `localidad` son nuevos. Fuera del Beni
+  solo viene `departamento`.
 - `actividades`: una por **carnet vigente** hoy (`Pescador` o `Comercializador`).
 - **No trae `foto_url`**, a propósito: la URL pública sale de `APP_URL` (en local,
   `127.0.0.1`, que el celular no alcanza) y dejaría la foto a la vista de cualquiera.
@@ -508,11 +514,21 @@ el mismo que la página web «Pedir guía de transporte»). **Reglas del panel**
     "condiciones": [ { "value": "fresco_entero", "label": "Fresco/refrigerado — entero" } ],
     "medios": [ { "value": "terrestre", "label": "Terrestre" } ],
     "tipos_transporte": [ { "value": "automotriz", "label": "Automotriz" } ],
-    "vigencia": "5 días desde la aprobación"
+    "vigencia": "5 días desde la aprobación",
+    "territorio": {
+      "departamentos": [ { "value": 8, "label": "Beni" } ],
+      "provincias": [ { "value": 1, "label": "Cercado", "padre": 8 } ],
+      "municipios": [ { "value": 10, "label": "Trinidad", "padre": 1 } ],
+      "localidades": [ { "value": 100, "label": "Puerto Almacén", "padre": 10 } ],
+      "por_defecto": 8
+    }
   }
 }
 ```
 
+- `territorio` *(05/12/2026)*: las listas del origen y el destino (`CadenaTerritorial::opciones()`).
+  `padre` es el id del nivel de arriba; un departamento sin provincias (fuera del Beni) se elige
+  solo, con el lugar. El origen arranca en `por_defecto` (el Beni).
 - `productos`: las tarifas **activas** del servicio de la guía en SIREB
   (`EmitirGuiaService::productos()`, el mismo catálogo del panel). El precio es de referencia:
   el que vale lo congela la emisión.
@@ -542,7 +558,9 @@ el titular (con o sin guiones, minúsculas) o la URL de verificación que «tipe
 
 - `pescador`: **abreviado** (`PedirGuiaService::nombreAbreviado()`): lo justo para reconocer a
   quién le compró, sin entregar el nombre completo a quien tenga un código. Sin `id`.
-- `vendible: false` trae `motivo` (`AprovechamientoPesq::motivoSinGuia()`: sin pagar, vencida, revocada).
+- `vendible: false` trae `motivo` (`AprovechamientoPesq::motivoSinGuia()`: sin pagar, vencida, revocada, o
+  `nunca pagó un permiso de faena` desde el 04/12/2026: el pescador tiene que haber pagado al menos una faena,
+  aunque vencida o revocada). La app lo muestra tal cual; `POST /guias` responde 422 con el mismo motivo.
 - `tiene_foto`: si el pescador tiene foto en su carnet (27/11/2026). La foto **no** viene acá:
   se pide aparte con `/autorizaciones/{codigo}/foto`.
 - **404** `{ "message": "No encontramos una Autorización de Pesca con ese código. …" }`.
@@ -565,8 +583,8 @@ del carnet del pescador (`Content-Type` real, `Cache-Control: private`), nunca u
 
 ```json
 {
-  "origen": "Puerto Almacén", "origen_departamento": "Beni", "origen_provincia": "Cercado", "origen_distrito": "Trinidad",
-  "destino": "Santa Cruz de la Sierra", "destino_departamento": "Santa Cruz", "destino_provincia": "Andrés Ibáñez", "destino_distrito": "Santa Cruz",
+  "origen": "Muelle 3", "origen_departamento_id": 8, "origen_provincia_id": 1, "origen_municipio_id": 10, "origen_localidad_id": 100,
+  "destino": "Mercado Abasto", "destino_departamento_id": 7, "destino_provincia_id": null, "destino_municipio_id": null, "destino_localidad_id": null,
   "medio_transporte": "terrestre", "tipo_transporte": "automotriz",
   "transporte_nombre": "Camioneta Toyota Hilux", "transporte_placa": "1234-ABC", "transporte_capacidad_kg": 1500,
   "autorizacion_codigo": "K7QM-2XPA-9TZR-3B4N",
@@ -579,11 +597,21 @@ del carnet del pescador (`Content-Type` real, `Cache-Control: private`), nunca u
   comercializador vigente de la cuenta, la autorización sale del código y la piscicultura es
   `false` (como el panel). Si vienen, se ignoran. Tampoco `origen_tramite`: queda `app`
   (26/11/2026). **`origen`** sí viaja y es otra cosa: el lugar de partida del viaje.
+- **La ruta** *(05/12/2026)*: `origen` / `destino` es el lugar escrito; los `_id` salen de
+  `territorio` y cada uno tiene que ser hijo del de arriba («El municipio de origen no es de la
+  provincia elegida.»). En el Beni van los cuatro; fuera, solo el departamento. Los nombres los
+  copia el sistema. **La app anterior** manda `origen_departamento`, `origen_provincia` y
+  `origen_distrito` escritos, sin `_id`: se acepta igual (`PedirGuiaRequest::$comoTexto`) y el
+  distrito queda como municipio. Se retira cuando la app nueva esté en todos los celulares.
+- **`observaciones`** es opcional: vacía o ausente, la guía se guarda con **«Ninguna»**
+  (04/12/2026, `EmitirGuiaService::SIN_OBSERVACIONES`). Conviene que la app muestre el campo ya
+  cargado con «Ninguna», como el panel y el portal web.
 - **201** `{ "guia": { …documento… } }`: `pendiente`, con su `codigo_pago`. **Los kilos ya se
   descontaron** de la autorización del pescador (Paso 5). Se aprueba sola al pagarse (Paso 6).
 - **El mismo pedido repetido** (misma clave, mismos datos): el mismo 201, sin otra guía ni otro
   descuento (`GuiaTest::test_repetida_con_la_misma_clave_descuenta_los_kilos_una_sola_vez`).
-- **422** por un campo: `errors.<campo>[0]` («Indique desde dónde sale la carga.»,
+- **422** por un campo: `errors.<campo>[0]` («Indique el lugar de origen: puerto, mercado o comunidad.»,
+  «Elija la provincia de origen.»,
   `detalles.0.cantidad_kg`, `autorizacion_codigo`…).
 - **422** por una regla: `errors.guia[0]` — código que no existe, autorización no vendible o
   «solo tiene N kg disponibles» (`EmitirGuiaService`). Nada se guarda ni se descuenta.

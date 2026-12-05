@@ -129,7 +129,8 @@ export interface CarnetFicha extends CarnetFila {
     archivo_asociacion_url: string | null;
 
     documento_identidad: string | null;
-    ciudad: string | null;
+    /** La localidad (o el municipio) y la provincia (o el departamento) del domicilio. */
+    localidad: string | null;
     provincia: string | null;
     /** El nombre completo de la asociación; en la tira del carnet va la sigla. */
     asociacion_nombre: string | null;

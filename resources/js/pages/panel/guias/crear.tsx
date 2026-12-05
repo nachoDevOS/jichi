@@ -19,7 +19,7 @@ import { useState, type FormEvent } from 'react';
 import { Aviso, BandaFormulario, DatosDelCarnet, kg } from '@/components/panel/comunes/ficha';
 import { BuscadorBeneficiario } from '@/components/panel/comunes/buscador-beneficiario';
 import { BloqueProcedencia } from '@/components/panel/guias/bloque-procedencia';
-import { CamposGuia, rutaCompleta } from '@/components/panel/guias/campos-guia';
+import { CamposGuia, MOSTRAR_PISCICULTURA, rutaCompleta } from '@/components/panel/guias/campos-guia';
 import { filaVacia, TablaDetalle } from '@/components/panel/guias/tabla-detalle';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,7 +34,7 @@ type Paso = { titulo: string; corto: string; ayuda: string; icono: LucideIcon; h
 /** A qué paso pertenece cada error del servidor: se salta ahí para que no quede escondido. */
 function pasoDelError(campo: string): number {
     if (campo === 'carnet_id') return 0;
-    if (campo === 'aprovechamiento_id') return 1;
+    if (campo === 'aprovechamiento_id' || campo === 'es_piscicultura') return 1;
     if (campo.startsWith('detalles')) return 2;
 
     return 3;
@@ -54,6 +54,7 @@ export default function CrearGuia({
     condiciones,
     vigencia,
     descuentoPiscicultura,
+    territorio,
 }: CatalogosGuia & {
     beneficiario: (BeneficiarioSugerido & { carnets_vigentes: CarnetVigenteSugerido[] }) | null;
     /** `?carnet=`: llega desde la ficha del carnet con el carnet ya elegido. */
@@ -71,21 +72,24 @@ export default function CrearGuia({
 
     const form = useForm<FormularioGuia & { carnet_id: number | null }>({
         carnet_id: inicial?.id ?? null,
+        // El origen arranca en el Beni, que es donde se pesca; el destino se elige.
         origen: '',
-        origen_departamento: '',
-        origen_provincia: '',
-        origen_distrito: '',
+        origen_departamento_id: territorio.por_defecto,
+        origen_provincia_id: null,
+        origen_municipio_id: null,
+        origen_localidad_id: null,
         destino: '',
-        destino_departamento: '',
-        destino_provincia: '',
-        destino_distrito: '',
+        destino_departamento_id: null,
+        destino_provincia_id: null,
+        destino_municipio_id: null,
+        destino_localidad_id: null,
         medio_transporte: '',
         tipo_transporte: '',
         transporte_nombre: '',
         transporte_placa: '',
         transporte_capacidad_kg: '',
         es_piscicultura: false,
-        observaciones: '',
+        observaciones: 'Ninguna',
         aprovechamiento_id: null,
         detalles: [filaVacia()],
     });
@@ -105,7 +109,7 @@ export default function CrearGuia({
     // De referencia: el servidor vuelve a medir con la autorización bloqueada.
     const quedan = autorizacion !== null ? Math.round((autorizacion.kilos_disponibles - kilos) * 100) / 100 : null;
     const excede = quedan !== null && quedan < 0;
-    const conRuta = rutaCompleta(form.data);
+    const conRuta = rutaCompleta(form.data, territorio);
 
     const pasos: Paso[] = [
         {
@@ -139,6 +143,15 @@ export default function CrearGuia({
     ];
     const completo = pasos.every((p) => p.hecho);
     const actual = pasos[paso];
+    // Se avanza en orden: hasta el primer paso incompleto. Volver atrás, siempre.
+    const alcanzable = completo ? pasos.length - 1 : pasos.findIndex((p) => !p.hecho);
+
+    function elegirOrigen(piscicultura: boolean) {
+        form.setData((datos) => ({ ...datos, es_piscicultura: piscicultura, aprovechamiento_id: null }));
+        setPescador(null);
+        setAutorizacion(null);
+        form.clearErrors('aprovechamiento_id', 'es_piscicultura');
+    }
 
     function elegirPersona(elegida: BeneficiarioSugerido | null) {
         setPersona(elegida);
@@ -170,7 +183,7 @@ export default function CrearGuia({
 
             <form onSubmit={enviar} className="mt-6 grid gap-6 lg:grid-cols-3">
                 <Card className="min-w-0 overflow-hidden lg:col-span-2">
-                    {/* Los pasos: uno a la vez para que la página no sea larga. Se puede saltar a cualquiera. */}
+                    {/* Los pasos: uno a la vez para que la página no sea larga. No se salta uno sin llenar. */}
                     <nav
                         aria-label="Pasos de la guía"
                         className="grid grid-cols-2 border-b border-border sm:grid-cols-4"
@@ -179,13 +192,16 @@ export default function CrearGuia({
                             <button
                                 key={p.titulo}
                                 type="button"
+                                disabled={i > alcanzable}
+                                title={i > alcanzable ? 'Complete antes los pasos anteriores' : undefined}
                                 onClick={() => setPaso(i)}
                                 aria-current={i === paso ? 'step' : undefined}
                                 className={cn(
                                     'flex items-center gap-2 border-b-2 px-3 py-3 text-left text-sm transition-colors',
                                     i === paso
                                         ? 'border-primary bg-primary/5 font-semibold text-foreground'
-                                        : 'border-transparent text-muted-foreground hover:bg-secondary/60 hover:text-foreground',
+                                        : 'border-transparent text-muted-foreground enabled:hover:bg-secondary/60 enabled:hover:text-foreground',
+                                    'disabled:cursor-not-allowed disabled:opacity-50',
                                 )}
                             >
                                 <span
@@ -239,6 +255,14 @@ export default function CrearGuia({
                             </div>
                         )}
 
+                        {paso === 1 && MOSTRAR_PISCICULTURA && (
+                            <OrigenDelPescado
+                                piscicultura={form.data.es_piscicultura}
+                                descuento={descuentoPiscicultura}
+                                onElegir={elegirOrigen}
+                            />
+                        )}
+
                         {paso === 1 &&
                             (form.data.es_piscicultura ? (
                                 <Aviso tono="info" icono={Info}>
@@ -285,6 +309,8 @@ export default function CrearGuia({
                                 medios={medios}
                                 tiposTransporte={tiposTransporte}
                                 descuentoPiscicultura={descuentoPiscicultura}
+                                conPiscicultura={false}
+                                territorio={territorio}
                                 onCambio={(campo, valor) => form.setData((datos) => ({ ...datos, [campo]: valor }))}
                             />
                         )}
@@ -468,6 +494,45 @@ function Renglon({ icono: Icono, etiqueta, valor }: { icono: LucideIcon; etiquet
             <span className={cn('truncate text-right', valor ? 'font-medium' : 'text-muted-foreground')}>
                 {valor ?? '—'}
             </span>
+        </div>
+    );
+}
+
+/** De dónde viene el pescado: de un pescador (descuenta de su autorización) o de piscicultura. */
+function OrigenDelPescado({
+    piscicultura,
+    descuento,
+    onElegir,
+}: {
+    piscicultura: boolean;
+    descuento: number;
+    onElegir: (piscicultura: boolean) => void;
+}) {
+    const opciones = [
+        { valor: false, titulo: 'De un pescador', detalle: 'Se descuenta de su autorización' },
+        { valor: true, titulo: 'De piscicultura', detalle: `Paga el ${Math.round((1 - descuento) * 100)}% del arancel` },
+    ];
+
+    return (
+        <div role="radiogroup" aria-label="¿De dónde viene el pescado?" className="grid gap-2 sm:grid-cols-2">
+            {opciones.map((o) => (
+                <button
+                    key={String(o.valor)}
+                    type="button"
+                    role="radio"
+                    aria-checked={piscicultura === o.valor}
+                    onClick={() => piscicultura !== o.valor && onElegir(o.valor)}
+                    className={cn(
+                        'rounded-md border px-3 py-2 text-left text-[13px] transition-colors',
+                        piscicultura === o.valor
+                            ? 'border-primary bg-primary/5 font-medium text-foreground'
+                            : 'border-border text-muted-foreground hover:bg-secondary/60',
+                    )}
+                >
+                    {o.titulo}
+                    <span className="block text-[11px] font-normal text-muted-foreground">{o.detalle}</span>
+                </button>
+            ))}
         </div>
     );
 }

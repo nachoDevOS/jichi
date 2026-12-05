@@ -150,6 +150,35 @@ con la fila bloqueada, igual que `OtorgarCupoService` al elegirlo.
 
 ---
 
+### Territorio: `provincias`, `municipios`, `localidades` *(04/12/2026)*
+
+```
+departamentos ──< provincias ──< municipios ──< localidades
+```
+
+| Tabla | Columnas propias | Único parcial (`WHERE deleted_at IS NULL`) |
+| --- | --- | --- |
+| `provincias` | `departamento_id` (FK RESTRICT), `codigo` string(4), `nombre` | `codigo` |
+| `municipios` | `provincia_id` (FK RESTRICT), `codigo` string(6), `nombre` | `codigo` |
+| `localidades` | `municipio_id` (FK RESTRICT), `codigo` string(8), `codigo_oep` string(7) null, `nombre` | `codigo`, `codigo_oep` |
+
+Las tres llevan además `registrado_por_id` (el administrador, si lo sembró el seeder), `eliminado_por_id`,
+`activo`, timestamps y softDeletes, como `tipos_embarcacion`.
+
+**Los códigos son TEXTO tal cual el Excel** «codigos_beni» (INE para provincias y municipios,
+OEP/TSE 2024 para localidades —son asientos electorales, no todas las comunidades—): `0801` como
+número sería `801`. Las cuencas del Excel se cargaron y se quitaron el mismo día, a pedido: ninguna
+pantalla las usaba (la cuenca de la guía es texto propio de la guía).
+
+**`departamentos` sumó `codigo_ine` y `capital`**, sembrados en su migración para los nueve. El
+`codigo` (BN, LP…) sigue siendo el de la cédula; las provincias cuelgan por `departamento_id`.
+
+**Las usa el domicilio del beneficiario** (ver `beneficiarios`). Eliminar una
+fila con algo vivo colgado no se deja: se desactiva (`TerritorioService`). Lo siembra
+`TerritorioSeeder` —también en producción— desde `database/seeders/datos/territorio-beni.php`.
+
+---
+
 ### La escala de aprovechamiento: ya no es una tabla *(12/10/2026)*
 
 `categorias_aprovechamiento` se quitó. La escala **es el tarifario de un
@@ -213,10 +242,20 @@ estando, para cuando hace falta el nombre completo.
 
 | Grupo | Columnas |
 | --- | --- |
-| Documento | `ci`, `complemento`, `departamento_id` (**FK a `departamentos`**) |
+| Documento | `ci` (solo dígitos, lo valida el formulario), `complemento`, `departamento_id` (**FK a `departamentos`**) |
 | Nombre | `primerNombre`, `segundoNombre`, `apellidoPaterno`, `apellidoMaterno`, `apellidoCasado` |
 | Personales | `fechaNacimiento`, `genero`, `nacionalidad` |
-| Contacto | `direccion`, `ciudad`, `provincia`, `telefono`, `email`, `foto` |
+| Domicilio | `domicilio_departamento_id`, `provincia_id`, `municipio_id`, `localidad_id` (**FK a Territorio**, nullable), `direccion` |
+| Contacto | `telefono`, `email`, `foto` |
+
+**El domicilio sale de Territorio (04/12/2026)**; antes eran `ciudad` y `provincia` de texto libre.
+`domicilio_departamento_id` es dónde VIVE y no se confunde con `departamento_id`, el «expedido» de
+la cédula. En ventanilla el departamento es obligatorio; provincia, municipio y localidad lo son
+solo donde Territorio tiene datos cargados (hoy, el Beni): fuera de ahí basta el departamento y el
+lugar va escrito en `direccion` (barrio, calle y número). Que cada nivel sea del de arriba lo
+controla `GuardarBeneficiarioRequest::after()`, no la base. Las relaciones van `withTrashed()`: dar
+de baja una localidad no borra el domicilio de nadie. El carnet imprime LOCALIDAD (o el municipio)
+y PROVINCIA (o el departamento): `Beneficiario::domicilio()`.
 
 **Es una tabla unificada y NO tiene columna de rol, a propósito.** Quien pesca y
 además comercializa es UNA persona con DOS credenciales, no dos fichas. El rol
@@ -229,6 +268,15 @@ lo trae separado. Partirlo después con código no se puede acertar siempre —�
 del Carmen Justiniano de Áñez» no tiene una regla que la resuelva—.
 `apellidoCasado` se guarda sin el «de»: con el «de» adentro, buscar «Justiniano»
 no encontraría a esa persona.
+
+**Las cinco partes se guardan en MAYÚSCULA** (04/12/2026), como en la cédula: lo hace
+el evento `saving` de `Beneficiario` (`PARTES_NOMBRE`), así que vale para el panel, el
+portal, la app y los seeders. No con mutadores: un método `primerNombre()` en el modelo
+se toma como relación cuando la columna no vino en el select. Un `update()` por query
+builder lo saltea. El «de» del apellido de casada sigue en minúscula.
+
+`telefono` es **obligatorio en ventanilla** (`GuardarBeneficiarioRequest`, 04/12/2026);
+la columna sigue `nullable` por las fichas viejas y el alta desde otros caminos.
 
 **No hay columna `nombreCompleto`**: se arma en el modelo, así no puede quedar
 desfasado de sus partes.
@@ -598,8 +646,9 @@ salida no ocurrió.
 | `nro` | unsigned, único **global** | Correlativo **continuo**: `000308` |
 | `monto` | decimal(10,2) | Total del cuadro D al emitir, con el descuento |
 | `sireb_idempotency_key`, `sireb_liquidacion_id`, `sireb_codigo_publico`, `sireb_estado`, `sireb_envio`, `sireb_historial` | | Su liquidación en SIREB, un ítem por renglón del cuadro D (tarifa por kilo × kilos); igual que en `aprovechamientos_pesq` (02/10/2026) |
-| `origen` / `destino` | string(160) | Bloque B del papel |
-| `origen_*` / `destino_*` | string(100), nullable | Departamento, provincia, distrito o cuenca |
+| `{origen,destino}_{departamento,provincia,municipio,localidad}_id` | FK RESTRICT, nullable | *(05/12/2026)* De Territorio, cada uno hijo del de arriba (`CadenaTerritorial::validar()`). Fuera del Beni solo el departamento. Null en una guía de la app anterior |
+| `origen` / `destino` | string(160) | El **lugar** escrito: puerto, mercado o comunidad. Última columna del bloque B |
+| `{origen,destino}_{departamento,provincia,municipio,localidad}` | string(100), nullable | Los **nombres copiados** al registrar, para el papel (lo entregado se congela). La app anterior manda acá el texto y su «distrito» va a `_municipio` |
 | `medio_transporte` | string(20), nullable | `MedioTransporte`: el casillero 10 |
 | `tipo_transporte` | string(25), nullable | `TipoTransporte`: los renglones a/b/c del bloque C |
 | `transporte_nombre` / `_placa` | string, nullable | El vehículo |
@@ -619,6 +668,14 @@ cuenca de ida y de vuelta, el medio y el vehículo, y el cuadro de productos
 especie por especie. Sin esas columnas el PDF salía con la mitad de los
 renglones en blanco y había que completarlo a mano, que es lo que el sistema
 viene a evitar.
+
+**LA RUTA SALE DE TERRITORIO, Y SE GUARDA DOS VECES** *(05/12/2026)*. Origen y destino
+llevan el id de cada nivel (departamento → provincia → municipio → localidad) y, al lado,
+su NOMBRE copiado. El id sirve para el formulario de corrección y para filtrar; el nombre,
+para el papel: renombrar una localidad en Territorio no puede cambiar una guía ya
+entregada. Fuera del Beni no hay provincias cargadas, así que basta el departamento y el
+lugar, y los demás niveles quedan null — igual que el domicilio del beneficiario. Las FK
+no llevan índice: nada filtra por ellas todavía. Reemplazó el «distrito o cuenca» escrito.
 
 **EL NÚMERO LO PONE EL SISTEMA, no el operador.** Era `codigo_guia`, tipeado a
 mano y único global. Ahora es `guias_movimiento.nro`, correlativo **continuo** de seis

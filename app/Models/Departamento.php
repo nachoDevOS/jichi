@@ -21,6 +21,12 @@ class Departamento extends Model
 
     //  Relaciones
 
+    /** Sus provincias, del catálogo de Territorio (04/12/2026). */
+    public function provincias(): HasMany
+    {
+        return $this->hasMany(Provincia::class);
+    }
+
     /** Las personas con cédula expedida acá. */
     public function beneficiarios(): HasMany
     {

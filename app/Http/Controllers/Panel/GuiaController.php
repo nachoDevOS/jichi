@@ -28,6 +28,7 @@ use App\Services\EmitirGuiaService;
 use App\Services\RenovarLiquidacionService;
 use App\Sireb\SirebException;
 use App\Sireb\TarifarioSireb;
+use App\Support\CadenaTerritorial;
 use App\Support\Paginacion;
 use App\Support\Sql;
 use App\Support\Vigencia;
@@ -232,7 +233,7 @@ class GuiaController extends Controller
             ],
 
             // Los que la guía ya usa siguen en la lista aunque SIREB ya no los mande.
-            ...$this->catalogosDelFormulario($guia->detalles->pluck('especie', 'sireb_tarifa_id')->all()),
+            ...$this->catalogosDelFormulario($guia->detalles->pluck('especie', 'sireb_tarifa_id')->all(), $guia),
         ]);
     }
 
@@ -416,7 +417,7 @@ class GuiaController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function catalogosDelFormulario(array $ademas = []): array
+    private function catalogosDelFormulario(array $ademas = [], ?GuiaMovimiento $guia = null): array
     {
         // Los productos son las tarifas del servicio de la guía en SIREB. null = SIREB no responde.
         $tarifas = $this->servicio->productos();
@@ -437,6 +438,10 @@ class GuiaController extends Controller
             'condiciones' => CondicionProducto::opciones(),
             'vigencia' => Vigencia::texto(TramiteConVigencia::Guia),
             'descuentoPiscicultura' => GuiaMovimiento::DESCUENTO_PISCICULTURA,
+            // Origen y destino, de Territorio; al corregir, con lo que ya tenía aunque esté inactivo.
+            'territorio' => CadenaTerritorial::opciones(collect(['provincia', 'municipio', 'localidad'])
+                ->mapWithKeys(fn (string $n): array => [$n => [$guia?->{"origen_{$n}_id"}, $guia?->{"destino_{$n}_id"}]])
+                ->all()),
         ];
     }
 
@@ -448,15 +453,14 @@ class GuiaController extends Controller
     private function renglonesDelPapel(GuiaMovimiento $guia): array
     {
         return [
-            'origen' => $guia->origen,
-            'origen_departamento' => $guia->origen_departamento,
-            'origen_provincia' => $guia->origen_provincia,
-            'origen_distrito' => $guia->origen_distrito,
-
-            'destino' => $guia->destino,
-            'destino_departamento' => $guia->destino_departamento,
-            'destino_provincia' => $guia->destino_provincia,
-            'destino_distrito' => $guia->destino_distrito,
+            // Los ids para el formulario de corrección; los nombres, como quedaron en el papel.
+            ...collect(['origen', 'destino'])->flatMap(fn (string $e): array => [
+                $e => $guia->{$e},
+                ...collect(['departamento', 'provincia', 'municipio', 'localidad'])->flatMap(fn (string $n): array => [
+                    "{$e}_{$n}" => $guia->{"{$e}_{$n}"},
+                    "{$e}_{$n}_id" => $guia->{"{$e}_{$n}_id"},
+                ])->all(),
+            ])->all(),
 
             'medio_transporte' => $guia->medio_transporte?->value,
             'medio_transporte_etiqueta' => $guia->medio_transporte?->etiqueta(),
@@ -531,7 +535,8 @@ class GuiaController extends Controller
             'documento_identidad' => $b->documento_identidad,
             'foto_url' => $b->foto_url,
             'autorizaciones_vendibles' => $b->aprovechamientos
-                ->filter(fn (AprovechamientoPesq $a): bool => $a->estaVigente())
+                ->each(fn (AprovechamientoPesq $a) => $a->setRelation('beneficiario', $b))
+                ->filter(fn (AprovechamientoPesq $a): bool => $a->motivoSinGuia() === null)
                 ->map(fn (AprovechamientoPesq $a): array => [
                     'id' => $a->id,
                     'numero' => $a->numeroLegible(),
@@ -543,6 +548,7 @@ class GuiaController extends Controller
                 ])
                 ->values()
                 ->all(),
+            'motivo_sin_venta' => $b->pagoAlgunaFaena() ? null : AprovechamientoPesq::SIN_FAENA_PAGADA,
         ];
     }
 

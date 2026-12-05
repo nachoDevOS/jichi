@@ -27,6 +27,15 @@ return new class extends Migration
             $table->foreignId('aprovechamiento_id')->nullable()->index()->constrained('aprovechamientos_pesq')->restrictOnDelete()
                 ->comment('Autorización del pescador que vende; null si es de criadero');
 
+            // Origen y destino, de Territorio (05/12/2026). Fuera del Beni solo hay departamento.
+            // Los NOMBRES se copian abajo: lo impreso no cambia si alguien corrige el catálogo.
+            foreach (['origen', 'destino'] as $extremo) {
+                $table->foreignId("{$extremo}_departamento_id")->nullable()->constrained('departamentos')->restrictOnDelete();
+                $table->foreignId("{$extremo}_provincia_id")->nullable()->constrained('provincias')->restrictOnDelete();
+                $table->foreignId("{$extremo}_municipio_id")->nullable()->constrained('municipios')->restrictOnDelete();
+                $table->foreignId("{$extremo}_localidad_id")->nullable()->constrained('localidades')->restrictOnDelete();
+            }
+
             // Correlativo global y continuo, lo genera el sistema. Único y no
             // parcial: la hoja del talonario se gastó.
             $table->unsignedInteger('nro')->unique()->comment('Del talonario: 000308');
@@ -41,15 +50,14 @@ return new class extends Migration
             $table->json('sireb_envio')->nullable()->comment('Lo enviado a SIREB y su respuesta o error');
             $table->json('sireb_historial')->nullable()->comment('Cada liquidación pedida a SIREB: tarifa, monto, fechas y cómo terminó');
 
-            // BLOQUE B — la ubicación, ida y vuelta.
-            $table->string('origen', 160);
-            $table->string('origen_departamento', 100)->nullable();
-            $table->string('origen_provincia', 100)->nullable();
-            $table->string('origen_distrito', 100)->nullable()->comment('Distrito o cuenca');
-            $table->string('destino', 160);
-            $table->string('destino_departamento', 100)->nullable();
-            $table->string('destino_provincia', 100)->nullable();
-            $table->string('destino_distrito', 100)->nullable();
+            // BLOQUE B — la ubicación, ida y vuelta: copia de los nombres y el lugar escrito.
+            foreach (['origen', 'destino'] as $extremo) {
+                $table->string($extremo, 160)->comment('Lugar: puerto, mercado, comunidad');
+                $table->string("{$extremo}_departamento", 100)->nullable();
+                $table->string("{$extremo}_provincia", 100)->nullable();
+                $table->string("{$extremo}_municipio", 100)->nullable()->comment('La app vieja manda acá su «distrito»');
+                $table->string("{$extremo}_localidad", 100)->nullable();
+            }
 
             // BLOQUE C — el medio y el vehículo. Nullable y texto libre: el
             // papel llega incompleto y no hay padrón de embarcaciones.

@@ -46,8 +46,8 @@ class BeneficiarioFactory extends Factory
             'nacionalidad' => 'Boliviana',
 
             'direccion' => fake()->streetAddress(),
-            'ciudad' => fake()->randomElement(['Trinidad', 'Riberalta', 'Guayaramerín', 'San Borja', 'Rurrenabaque']),
-            'provincia' => fake()->randomElement(config('jichi.provincias')),
+            // Solo el departamento: provincia y demás dependen de que Territorio esté sembrado.
+            'domicilio_departamento_id' => Departamento::query()->where('codigo', 'BN')->value('id'),
             'telefono' => fake()->numerify('7#######'),
             'email' => fake()->boolean(40) ? fake()->safeEmail() : null,
             'foto' => null,

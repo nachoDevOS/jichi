@@ -2,6 +2,7 @@
 
 namespace App\Support\ApiApp;
 
+use App\Models\Beneficiario;
 use App\Models\User;
 use App\Support\ExpedienteBeneficiario;
 
@@ -16,7 +17,7 @@ class PerfilPortal
     /** @return array{datos: array<string, mixed>, actividades: list<array<string, mixed>>, cuenta: array<string, mixed>} */
     public static function de(User $cuenta): array
     {
-        $b = $cuenta->beneficiario()->with('departamento')->first();
+        $b = $cuenta->beneficiario()->with(['departamento', ...Beneficiario::RELACIONES_DOMICILIO])->first();
 
         return [
             'datos' => [
@@ -35,8 +36,12 @@ class PerfilPortal
                 'telefono' => $b->telefono,
                 'email' => $b->email,
                 'direccion' => $b->direccion,
-                'ciudad' => $b->ciudad,
-                'provincia' => $b->provincia,
+                // `ciudad` y `provincia` siguen por la app instalada; salen de Territorio (04/12/2026).
+                'ciudad' => $b->domicilio()['lugar'],
+                'provincia' => $b->domicilio()['provincia'],
+                'departamento' => $b->domicilio()['departamento'],
+                'municipio' => $b->domicilio()['municipio'],
+                'localidad' => $b->domicilio()['localidad'],
                 'registrado' => $b->created_at?->toIso8601String(),
             ],
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\CatalogoTerritorial;
 use App\Http\Controllers\Panel\AprovechamientoController;
 use App\Http\Controllers\Panel\ArancelSirebController;
 use App\Http\Controllers\Panel\AsociacionController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\Panel\ReciboController;
 use App\Http\Controllers\Panel\RegistroSirebController;
 use App\Http\Controllers\Panel\ReporteController;
 use App\Http\Controllers\Panel\RolController;
+use App\Http\Controllers\Panel\TerritorioController;
 use App\Http\Controllers\Panel\TipoEmbarcacionController;
 use App\Http\Controllers\Panel\UsuarioController;
 use App\Http\Controllers\Panel\VigenciaController;
@@ -409,6 +411,40 @@ Route::middleware(['auth', 'funcionario'])->prefix('panel')->group(function () {
     Route::get('/recibos/{recibo}', [ReciboController::class, 'show'])
         ->middleware('permiso:recibos.ver')
         ->name('recibos.show');
+
+    /*
+    | Territorio — departamento, provincia, municipio y localidad (04/12/2026)
+    */
+
+    Route::prefix('territorio')->group(function () {
+        // Solo consulta: los departamentos los usa la cédula.
+        Route::get('/departamentos', [TerritorioController::class, 'departamentos'])
+            ->middleware('permiso:territorio.ver')
+            ->name('departamentos.index');
+
+        // Un controlador para los cuatro: el catálogo va como default de la ruta. `crear` antes de `{id}`.
+        foreach (CatalogoTerritorial::cases() as $catalogo) {
+            $c = $catalogo->value;
+
+            Route::get("/{$c}", [TerritorioController::class, 'index'])
+                ->defaults('catalogo', $c)->middleware('permiso:territorio.ver')->name("{$c}.index");
+
+            Route::get("/{$c}/crear", [TerritorioController::class, 'create'])
+                ->defaults('catalogo', $c)->middleware('permiso:territorio.crear')->name("{$c}.create");
+
+            Route::post("/{$c}", [TerritorioController::class, 'store'])
+                ->defaults('catalogo', $c)->middleware('permiso:territorio.crear')->name("{$c}.store");
+
+            Route::get("/{$c}/{id}/editar", [TerritorioController::class, 'edit'])
+                ->defaults('catalogo', $c)->whereNumber('id')->middleware('permiso:territorio.editar')->name("{$c}.edit");
+
+            Route::put("/{$c}/{id}", [TerritorioController::class, 'update'])
+                ->defaults('catalogo', $c)->whereNumber('id')->middleware('permiso:territorio.editar')->name("{$c}.update");
+
+            Route::delete("/{$c}/{id}", [TerritorioController::class, 'destroy'])
+                ->defaults('catalogo', $c)->whereNumber('id')->middleware('permiso:territorio.eliminar')->name("{$c}.destroy");
+        }
+    });
 
     /*
     | Catálogos — lo que sale de una resolución y casi no se toca

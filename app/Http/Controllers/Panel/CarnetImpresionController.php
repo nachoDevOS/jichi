@@ -151,7 +151,7 @@ class CarnetImpresionController extends Controller
     /** El cuerpo de «GOBERNACIÓN» en la banda. */
     private const CUERPO_BANDA = 10.5;
 
-    /** El ancho útil de la columna de los datos y de media columna (ciudad | provincia). */
+    /** El ancho útil de la columna de los datos y de media columna (localidad | provincia). */
     private const ANCHO_DATOS = 137.0;
 
     private const ANCHO_MEDIO = 64.0;
@@ -210,8 +210,9 @@ class CarnetImpresionController extends Controller
             'documento' => $this->texto($documento !== '' ? 'C.I.: '.$documento : null, 'C.I.: —', self::ANCHO_CEDULA, self::CUERPO_CEDULA),
 
             'asociacion' => $this->texto($carnet->asociacion?->nombre, 'Sin asociación declarada', self::ANCHO_DATOS, self::CUERPO_VALOR),
-            'ciudad' => $this->texto($beneficiario?->ciudad, 'Sin cargar', self::ANCHO_MEDIO, self::CUERPO_VALOR),
-            'provincia' => $this->texto($beneficiario?->provincia, 'Sin cargar', self::ANCHO_MEDIO, self::CUERPO_VALOR),
+            // La localidad (o el municipio) y la provincia (o el departamento, fuera del Beni).
+            'localidad' => $this->texto($beneficiario?->domicilio()['lugar'], 'Sin cargar', self::ANCHO_MEDIO, self::CUERPO_VALOR),
+            'provincia' => $this->texto($beneficiario?->domicilio()['region'], 'Sin cargar', self::ANCHO_MEDIO, self::CUERPO_VALOR),
             'direccion' => $this->texto($beneficiario?->direccion, 'Sin cargar en la ficha', self::ANCHO_DATOS, self::CUERPO_VALOR),
 
             /*

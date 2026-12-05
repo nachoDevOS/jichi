@@ -51,10 +51,10 @@ class EmitirCarnetRequest extends FormRequest
                 Rule::exists('aprovechamientos_pesq', 'id')->whereNull('deleted_at'),
             ],
 
-            // El tope de 3 MB lo aplica igual StorageController; acá está para que
+            // El tope (JICHI_ARCHIVO_MAX_MB) lo aplica igual StorageController; acá está para que
             // el mensaje diga qué pasó en vez de un error de subida.
-            'archivo_ci' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:3072'],
-            'archivo_asociacion' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:3072'],
+            'archivo_ci' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:'.config('jichi.archivos.max_kb')],
+            'archivo_asociacion' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:'.config('jichi.archivos.max_kb')],
         ];
     }
 
@@ -74,11 +74,17 @@ class EmitirCarnetRequest extends FormRequest
             'aprovechamiento_id.exists' => 'Ese aprovechamiento no existe o fue dado de baja.',
             'archivo_ci.required' => 'Adjunte la cédula del titular.',
             'archivo_ci.mimes' => 'La cédula tiene que ser una imagen (JPG, PNG, WEBP) o un PDF.',
-            'archivo_ci.max' => 'La cédula no puede pasar de 3 MB.',
+            'archivo_ci.max' => 'La cédula no puede pasar de '.$this->topeMb().' MB.',
             'archivo_asociacion.required' => 'Adjunte la carta o certificación de la asociación.',
             'archivo_asociacion.mimes' => 'El documento de la asociación tiene que ser una imagen '.
                 '(JPG, PNG, WEBP) o un PDF.',
-            'archivo_asociacion.max' => 'El documento de la asociación no puede pasar de 3 MB.',
+            'archivo_asociacion.max' => 'El documento de la asociación no puede pasar de '.$this->topeMb().' MB.',
         ];
+    }
+
+    /** El tope en MB (JICHI_ARCHIVO_MAX_MB), para el mensaje. */
+    private function topeMb(): string
+    {
+        return (string) round(config('jichi.archivos.max_kb') / 1024, 1);
     }
 }

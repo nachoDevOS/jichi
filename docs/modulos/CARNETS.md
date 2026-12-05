@@ -25,7 +25,7 @@ horneado, las tiras blancas, el texto perfilado y el encabezado en dos pisos
 | Banda izquierda (22 pt) | Verde `#0c6b32` con «GOBERNACIÓN» girado (PNG de `TextoVertical`, en negrita) y un filete dorado `#c9a84c` |
 | Encabezado | Escudo (`carnet-escudo-solo.png`) + logo «BENI» (`carnet-beni.png`) a la izquierda; «SERVICIO DEPARTAMENTAL AGROPECUARIO / SEDAG - BENI / Unidad de Pesca» a la derecha; regla verde |
 | Columna de la foto | Foto **redonda** con doble aro, el C.I. debajo y el QR |
-| Columna de los datos | «CÉDULA DE <ACTIVIDAD>», el nombre en mayúscula, asociación, ciudad · provincia, dirección |
+| Columna de los datos | «CÉDULA DE <ACTIVIDAD>», el nombre en mayúscula, asociación, localidad · provincia (del domicilio, de Territorio), dirección |
 | Franja de abajo | Registro, cupo (solo si `cupoImpreso()`) y válido hasta, sobre verde claro |
 
 **Dorso, verde:** escudo + logo en blanco (`carnet-beni-blanco.png`), «SEDAG -
@@ -444,7 +444,7 @@ sobre el verde**. Lo que se lee primero es el dato.
 > métricas reales de DomPDF. El 0,62 cortaba nombres en mayúsculas (miden 0,665).
 > Lo de abajo queda como historia; `ANCHO_POR_CARACTER` (0,67) es solo respaldo, y
 > el nombre en dos líneas va a 5,8 pt para que la segunda entre en los 18 pt de la caja.
-> Lo mismo con los datos (asociación, dirección, ciudad, provincia): en dos líneas van
+> Lo mismo con los datos (asociación, dirección, localidad, provincia): en dos líneas van
 > a 4,2 pt, porque con 4,6 el segundo renglón no entraba en sus 13 pt y perdía la parte
 > de abajo. La cuenta es siempre **líneas × 1,53 × cuerpo ≤ alto de la caja**.
 >

@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { FormularioBeneficiarioComponente } from '@/components/panel/beneficiarios/formulario-beneficiario';
 import LayoutPanel from '@/layouts/layout-panel';
-import type { BeneficiarioFicha } from '@/types/beneficiarios';
+import type { BeneficiarioFicha, TerritorioDomicilio } from '@/types/beneficiarios';
 
 /**
  * Edición de un beneficiario.
@@ -9,11 +9,11 @@ import type { BeneficiarioFicha } from '@/types/beneficiarios';
 export default function EditarBeneficiario({
     beneficiario,
     expedidos,
-    provincias,
+    territorio,
 }: {
     beneficiario: Partial<BeneficiarioFicha> & { id: number };
     expedidos: { value: number; label: string }[];
-    provincias: string[];
+    territorio: TerritorioDomicilio;
 }) {
     return (
         <LayoutPanel
@@ -28,7 +28,7 @@ export default function EditarBeneficiario({
                 <FormularioBeneficiarioComponente
                     beneficiario={beneficiario}
                     expedidos={expedidos}
-                    provincias={provincias}
+                    territorio={territorio}
                 />
             </div>
         </LayoutPanel>

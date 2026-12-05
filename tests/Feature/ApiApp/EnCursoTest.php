@@ -18,6 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Testing\TestResponse;
 use Tests\Concerns\ConClaveDeApp;
+use Tests\Concerns\PescadorDePrueba;
 use Tests\Concerns\SirebFalso;
 use Tests\TestCase;
 
@@ -27,7 +28,7 @@ use Tests\TestCase;
  */
 class EnCursoTest extends TestCase
 {
-    use ConClaveDeApp, RefreshDatabase, SirebFalso;
+    use ConClaveDeApp, PescadorDePrueba, RefreshDatabase, SirebFalso;
 
     private Beneficiario $ignacio;
 
@@ -150,6 +151,8 @@ class EnCursoTest extends TestCase
             'estado' => 'aprobado', 'fecha_solicitud' => now()->toDateString(), 'fecha_emision' => now()->toDateString(),
             'fecha_vencimiento' => now()->endOfYear()->toDateString(),
         ]);
+
+        $this->faenaPagadaDe($autorizacion);
 
         return app(EmitirGuiaService::class)->emitir(
             $carnet,

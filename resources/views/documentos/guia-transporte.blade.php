@@ -272,35 +272,28 @@
     <div class="seccion">B.- UBICACIÓN</div>
 
     <table class="cuadro" width="544">
+        {{-- De Territorio (05/12/2026): el orden del formulario y el lugar al final. Siete columnas
+             que suman 510 + 7 × 4 de relleno = 538, lo mismo que las nueve de antes. --}}
         <tr>
             <td width="12" class="ref">6</td>
-            {{-- «Lugar» va sobre la columna del VALOR y no sobre la del rótulo:
-                 es la que encabeza en el papel. --}}
-            <td width="84" class="rot"></td>
-            <td width="118" class="rot rot-c">Lugar</td>
-            <td width="12" class="ref">7</td>
-            <td width="90" class="rot rot-c">Departamento</td>
-            <td width="12" class="ref">8</td>
-            <td width="84" class="rot rot-c">Provincia</td>
-            <td width="12" class="ref">9</td>
-            <td width="78" class="rot rot-c">Distrito o Cuenca</td>
+            <td width="40" class="rot"></td>
+            <td width="72" class="rot rot-c">Departamento</td>
+            <td width="80" class="rot rot-c">Provincia</td>
+            <td width="92" class="rot rot-c">Municipio</td>
+            <td width="100" class="rot rot-c">Localidad</td>
+            <td width="114" class="rot rot-c">Lugar</td>
         </tr>
-        <tr>
-            <td class="ref">a</td>
-            <td class="rot">origen</td>
-            <td class="dato">{{ $origen['lugar'] }}</td>
-            <td class="dato" colspan="2">{{ $origen['departamento'] }}</td>
-            <td class="dato" colspan="2">{{ $origen['provincia'] }}</td>
-            <td class="dato" colspan="2">{{ $origen['distrito'] }}</td>
-        </tr>
-        <tr>
-            <td class="ref">b</td>
-            <td class="rot">Destino</td>
-            <td class="dato">{{ $destino['lugar'] }}</td>
-            <td class="dato" colspan="2">{{ $destino['departamento'] }}</td>
-            <td class="dato" colspan="2">{{ $destino['provincia'] }}</td>
-            <td class="dato" colspan="2">{{ $destino['distrito'] }}</td>
-        </tr>
+        @foreach (['a' => ['Origen', $origen], 'b' => ['Destino', $destino]] as $letra => [$rotulo, $extremo])
+            <tr>
+                <td class="ref">{{ $letra }}</td>
+                <td class="rot">{{ $rotulo }}</td>
+                <td class="dato">{{ $extremo['departamento'] }}</td>
+                <td class="dato">{{ $extremo['provincia'] }}</td>
+                <td class="dato">{{ $extremo['municipio'] }}</td>
+                <td class="dato">{{ $extremo['localidad'] }}</td>
+                <td class="dato">{{ $extremo['lugar'] }}</td>
+            </tr>
+        @endforeach
     </table>
 
     {{-- EL CASILLERO 10 — por dónde viaja. Va centrado y suelto, como en el

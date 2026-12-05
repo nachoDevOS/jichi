@@ -103,7 +103,9 @@ para no equivocarse:
   pescador le compró, y el total del cuadro D baja
   `aprovechamientos_pesq.kilos_disponibles` (un SALDO guardado) **al registrar**.
   Eliminar una guía pendiente lo devuelve; revocarla, no. La faena no descuenta y
-  sale con los disponibles de ese día. Ver
+  sale con los disponibles de ese día. **Y solo se le compra a un pescador que pagó
+  al menos una faena** (aunque vencida o revocada; la pendiente no cuenta, 04/12/2026):
+  `AprovechamientoPesq::motivoSinGuia()`, para panel, portal y app. Ver
   [docs/modulos/GUIA-DESCUENTA-CUPO.md](docs/modulos/GUIA-DESCUENTA-CUPO.md).
 
 - **Cada trámite guarda desde dónde se registró** (26/11/2026): `origen_tramite`
@@ -215,7 +217,7 @@ controlador ni en React.**
 
 11. **TODO archivo se sube con `StorageController::file()`.** Nunca `->store()`,
     `->storeAs()` ni `Storage::put()` en otra clase. Es el único lugar que aplica
-    las tres reglas que valen para todos los adjuntos: el tope de **3 MB**, el
+    las tres reglas que valen para todos los adjuntos: el tope de `JICHI_ARCHIVO_MAX_MB` (**3 MB** por defecto; ningún `max:` de archivo se escribe a mano), el
     nombre aleatorio —el del usuario no se conserva nunca— y en qué disco se
     escribe. La única excepción al tope es el comprobante del pago manual (04/12/2026):
     va a SIREB y pesa hasta 5 MB, pasando `maxKb:` de `jichi.archivos.comprobante_pago_max_kb`. Nada lo controla automáticamente: al revisar un cambio, buscar
@@ -342,13 +344,13 @@ El procedimiento detallado está en
 ## Verificar antes de dar algo por terminado
 
 ```sh
-php artisan test        # las pruebas (338; SIREB simulado: ninguna sale a la red)
+php artisan test        # las pruebas (371; SIREB simulado: ninguna sale a la red)
 npx tsc --noEmit        # tipos de TypeScript
 ./vendor/bin/pint       # formato del PHP
 npm run build           # que el frontend compile
 ```
 
-> **Las pruebas de hoy son 338** (04/12/2026). Empezaron el 13/10/2026 con 29, solo
+> **Las pruebas de hoy son 371** (05/12/2026: la ruta de la guía pasó a ids y `RutaObligatoriaTest` tiene 8 casos menos). Empezaron el 13/10/2026 con 29, solo
 > de la guía; el pago por QR, el webhook y el pago observado están en `tests/Feature/Pagos/`. Las
 > 92 del 12/10/2026 **nunca se commitearon y se perdieron**: la carpeta `tests/`
 > no existía. **`tests/` va en el commit, siempre.** Corren sobre SQLite en
@@ -804,6 +806,11 @@ Los tres tienen que pasar.
   filas entre páginas. **Y un `DESC` sobre una columna con NULL** —`fecha_emision` hasta la
   firma— pone los NULL PRIMERO en PostgreSQL y al final en SQLite: va
   `orderByRaw('col is null')` antes (ver `DashboardController::ultimosCarnets()`).
+- **El `.env` de desarrollo dice `APP_ENV=production`, y `db:seed` mira eso** (04/12/2026).
+  Aranceles, asociaciones y beneficiarios de prueba no se cargaban y parecía que faltaba el seeder.
+  Los carga `JICHI_DATOS_DE_PRUEBA=true` (`jichi.datos_de_prueba`); en Coolify no se define. Y
+  `DatabaseSeeder` corre sin eventos: lo que un `saving` del modelo haría (el nombre en mayúscula)
+  el seeder lo hace a mano.
 - **`->withQueryString()`** en todo paginador con filtros, o al cambiar de página
   se pierden.
 - **Las `VITE_REVERB_*` se graban en el JavaScript AL COMPILAR, no al arrancar** (03/12/2026).

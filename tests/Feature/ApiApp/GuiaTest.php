@@ -54,6 +54,7 @@ class GuiaTest extends TestCase
             'apellidoPaterno' => 'Pérez', 'apellidoMaterno' => 'Rivero', 'fechaNacimiento' => '1980-01-01',
         ]);
         $this->autJuan = $this->autorizacionDe($juan);
+        $this->faenaPagadaDe($this->autJuan);
         $this->autJuan->asignarCodigo();
     }
 
@@ -92,7 +93,7 @@ class GuiaTest extends TestCase
                 ->assertOk()
                 ->assertJsonPath('autorizacion.numero', $this->autJuan->numeroLegible())
                 // 01/12/2026: el nombre completo, ya no «Juan Carlos P. R.».
-                ->assertJsonPath('autorizacion.pescador', 'Juan Carlos Pérez Rivero')
+                ->assertJsonPath('autorizacion.pescador', 'JUAN CARLOS PÉREZ RIVERO')
                 ->assertJsonPath('autorizacion.kilos_disponibles', 1000)
                 ->assertJsonPath('autorizacion.vendible', true)
                 ->assertJsonMissingPath('autorizacion.id');
@@ -204,11 +205,11 @@ class GuiaTest extends TestCase
         $this->api('post', '/guias', [])
             ->assertUnprocessable()
             ->assertJsonValidationErrors([
-                'origen', 'origen_departamento', 'destino', 'destino_distrito',
+                'origen', 'origen_departamento_id', 'destino', 'destino_departamento_id',
                 'medio_transporte', 'tipo_transporte', 'transporte_placa', 'transporte_capacidad_kg',
                 'detalles', 'autorizacion_codigo',
             ])
-            ->assertJsonPath('errors.origen.0', 'Indique desde dónde sale la carga.')
+            ->assertJsonPath('errors.origen.0', 'Indique el lugar de origen: puerto, mercado o comunidad.')
             ->assertJsonMissingValidationErrors(['es_piscicultura', 'aprovechamiento_id', 'carnet_id']);
     }
 

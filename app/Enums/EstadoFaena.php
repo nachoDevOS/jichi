@@ -34,6 +34,17 @@ enum EstadoFaena: string
         };
     }
 
+    /**
+     * Los estados de una faena que se PAGÓ: la revocada también, porque solo se revoca una aprobada.
+     * Es lo que pide la guía para comprarle a un pescador (04/12/2026).
+     *
+     * @return list<string>
+     */
+    public static function pagados(): array
+    {
+        return [self::Aprobado->value, self::Revocado->value];
+    }
+
     /** ¿Autoriza a estar pescando hoy? Solo la aprobada. */
     public function habilita(): bool
     {

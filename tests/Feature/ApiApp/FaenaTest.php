@@ -59,7 +59,7 @@ class FaenaTest extends TestCase
             ->assertJsonPath('faena.kilos', 750)
             ->assertJsonPath('faena.arancel.monto', 15)
             ->assertJsonPath('faena.carnet.numero', $carnet->registro_legible)
-            ->assertJsonPath('faena.propietario_sugerido', 'Ignacio Molina Guzman')
+            ->assertJsonPath('faena.propietario_sugerido', 'IGNACIO MOLINA GUZMAN')
             ->assertJsonStructure(['faena' => ['vigencia']]);
     }
 

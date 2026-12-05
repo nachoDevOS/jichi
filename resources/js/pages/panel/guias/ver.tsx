@@ -249,13 +249,13 @@ export default function VerGuia({
                                 <Lugar
                                     titulo="Origen"
                                     lugar={guia.origen}
-                                    detalle={[guia.origen_provincia, guia.origen_departamento, guia.origen_distrito]}
+                                    detalle={[guia.origen_localidad, guia.origen_municipio, guia.origen_provincia, guia.origen_departamento]}
                                 />
                                 <ArrowRight className="mx-auto size-5 rotate-90 text-primary sm:rotate-0" />
                                 <Lugar
                                     titulo="Destino"
                                     lugar={guia.destino}
-                                    detalle={[guia.destino_provincia, guia.destino_departamento, guia.destino_distrito]}
+                                    detalle={[guia.destino_localidad, guia.destino_municipio, guia.destino_provincia, guia.destino_departamento]}
                                 />
                             </div>
 

@@ -263,7 +263,7 @@ function Cabecera({
 }) {
     const vigentes = carnets.filter((c) => c.vigente);
     const edad = edadEnAnios(beneficiario.fechaNacimiento);
-    const lugar = [beneficiario.ciudad, beneficiario.provincia].filter(Boolean).join(', ');
+    const lugar = [beneficiario.domicilio?.lugar, beneficiario.domicilio?.region].filter(Boolean).join(', ');
 
     return (
         <Card className="min-w-0 overflow-hidden">
@@ -353,8 +353,10 @@ function DatosPersonales({ beneficiario }: { beneficiario: BeneficiarioFicha }) 
                 <Dato etiqueta="Nacionalidad" valor={beneficiario.nacionalidad} />
                 <Dato etiqueta="Teléfono" valor={beneficiario.telefono} />
                 <Dato etiqueta="Correo" valor={beneficiario.email} />
-                <Dato etiqueta="Ciudad" valor={beneficiario.ciudad} />
-                <Dato etiqueta="Provincia" valor={beneficiario.provincia} />
+                <Dato etiqueta="Departamento" valor={beneficiario.domicilio?.departamento ?? null} />
+                <Dato etiqueta="Provincia" valor={beneficiario.domicilio?.provincia ?? null} />
+                <Dato etiqueta="Municipio" valor={beneficiario.domicilio?.municipio ?? null} />
+                <Dato etiqueta="Localidad" valor={beneficiario.domicilio?.localidad ?? null} />
                 <Dato etiqueta="Dirección" valor={beneficiario.direccion} />
                 <Dato
                     etiqueta="Registrado"

@@ -12,6 +12,10 @@ return [
     // Cambiarla antes de cualquier despliegue real.
     'password_semilla' => env('JICHI_SEED_PASSWORD', 'password'),
 
+    // db:seed carga aranceles (ids de test.sireb), asociaciones y cinco beneficiarios de prueba.
+    // Por defecto, solo fuera de producción.
+    'datos_de_prueba' => (bool) env('JICHI_DATOS_DE_PRUEBA', env('APP_ENV') !== 'production'),
+
     'por_pagina' => (int) env('JICHI_POR_PAGINA', 15),
 
     // La SEMILLA de la tabla `departamentos`, que es la fuente en ejecución.
@@ -46,7 +50,8 @@ return [
     | `max_kb` son KiB, como los cuenta la regla `max` de Laravel.
     */
     'archivos' => [
-        'max_kb' => (int) env('JICHI_ARCHIVO_MAX_KB', 3072),
+        // La variable va en MB (acepta decimales: 2.5); el código cuenta en KB, como la regla `max`.
+        'max_kb' => max(1, (int) round((float) env('JICHI_ARCHIVO_MAX_MB', 3) * 1024)),
 
         // El comprobante del pago manual va a SIREB, que acepta hasta 5 MB (HU-104): la
         // variable puede bajarlo, no pasarlo, o el rechazo saldría recién en SIREB.

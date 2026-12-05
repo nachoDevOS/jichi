@@ -25,6 +25,12 @@ return new class extends Migration
                 ->constrained('departamentos')
                 ->restrictOnDelete();
 
+            // El domicilio, de Territorio (04/12/2026). Fuera del Beni solo hay departamento.
+            $table->foreignId('domicilio_departamento_id')->nullable()->index()->constrained('departamentos')->restrictOnDelete();
+            $table->foreignId('provincia_id')->nullable()->index()->constrained('provincias')->restrictOnDelete();
+            $table->foreignId('municipio_id')->nullable()->index()->constrained('municipios')->restrictOnDelete();
+            $table->foreignId('localidad_id')->nullable()->index()->constrained('localidades')->restrictOnDelete();
+
             // En cinco partes porque así lo trae la cédula: partirlo después
             // con código no se acierta siempre. `nombreCompleto` lo arma el modelo.
             $table->string('primerNombre', 60);
@@ -37,9 +43,7 @@ return new class extends Migration
             $table->string('genero', 20)->nullable()->comment('masculino | femenino');
             $table->string('nacionalidad', 60)->default('Boliviana');
 
-            $table->text('direccion')->nullable();
-            $table->string('ciudad', 80)->nullable();
-            $table->string('provincia', 80)->nullable();
+            $table->text('direccion')->nullable()->comment('Barrio, calle y número; el lugar va en las FK');
             $table->string('telefono', 30)->nullable();
             $table->string('email')->nullable();
             $table->string('foto')->nullable()->comment('Ruta; la sube StorageController');

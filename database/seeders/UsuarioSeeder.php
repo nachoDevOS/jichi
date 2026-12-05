@@ -12,10 +12,19 @@ use Illuminate\Support\Facades\Hash;
  */
 class UsuarioSeeder extends Seeder
 {
+    /** La cuenta del sistema: a su nombre quedan los catálogos que siembran los seeders. */
+    public const EMAIL = 'admin@admin.com';
+
+    /** Su id, o null si todavía no se sembró. */
+    public static function idAdministrador(): ?int
+    {
+        return User::query()->where('email', self::EMAIL)->value('id');
+    }
+
     public function run(): void
     {
         $usuario = User::updateOrCreate(
-            ['email' => 'admin@admin.com'],
+            ['email' => self::EMAIL],
             [
                 'name' => 'Administrador Jichi',
                 'password' => Hash::make(config('jichi.password_semilla')),

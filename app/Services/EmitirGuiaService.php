@@ -13,6 +13,7 @@ use App\Models\GuiaDetalle;
 use App\Models\GuiaMovimiento;
 use App\Sireb\SinPrecioException;
 use App\Sireb\TarifarioSireb;
+use App\Support\CadenaTerritorial;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -24,11 +25,17 @@ class EmitirGuiaService
 {
     /** Los renglones del papel que el formulario manda tal cual. */
     private const RENGLONES = [
-        'origen', 'origen_departamento', 'origen_provincia', 'origen_distrito',
-        'destino', 'destino_departamento', 'destino_provincia', 'destino_distrito',
+        'origen', 'origen_departamento', 'origen_provincia', 'origen_municipio', 'origen_localidad',
+        'destino', 'destino_departamento', 'destino_provincia', 'destino_municipio', 'destino_localidad',
         'medio_transporte', 'tipo_transporte', 'transporte_nombre', 'transporte_placa',
         'observaciones',
     ];
+
+    /** Los niveles de Territorio de origen y destino, en orden. */
+    private const NIVELES_LUGAR = ['departamento', 'provincia', 'municipio', 'localidad'];
+
+    /** Lo que dicen las observaciones si nadie escribió nada. */
+    public const SIN_OBSERVACIONES = 'Ninguna';
 
     public function __construct(
         private readonly CorrelativoService $correlativos,
@@ -326,13 +333,35 @@ class EmitirGuiaService
      * Los renglones del talonario, normalizados: '' entra como null.
      *
      * @param  array<string, mixed>  $datos
-     * @return array<string, string|null>
+     * @return array<string, string|int|null>
      */
     private function renglonesDelPapel(array $datos): array
     {
-        return collect(self::RENGLONES)
+        $renglones = collect(self::RENGLONES)
             ->mapWithKeys(fn (string $c): array => [$c => trim((string) ($datos[$c] ?? '')) ?: null])
             ->all();
+
+        // Vacías dicen «Ninguna», como en el talonario; acá y no en el formulario
+        // para que valga igual para el panel, el portal y la app.
+        $renglones['observaciones'] ??= self::SIN_OBSERVACIONES;
+
+        // Con los ids de Territorio (05/12/2026) los nombres salen del catálogo y se congelan;
+        // sin ellos (la app vieja) queda el texto que mandó.
+        foreach (['origen', 'destino'] as $e) {
+            $ids = [];
+            foreach (self::NIVELES_LUGAR as $nivel) {
+                $ids[$nivel] = filled($datos["{$e}_{$nivel}_id"] ?? null) ? (int) $datos["{$e}_{$nivel}_id"] : null;
+                $renglones["{$e}_{$nivel}_id"] = $ids[$nivel];
+            }
+
+            if ($ids['departamento'] !== null) {
+                foreach (CadenaTerritorial::nombres(...array_values($ids)) as $nivel => $nombre) {
+                    $renglones["{$e}_{$nivel}"] = $nombre;
+                }
+            }
+        }
+
+        return $renglones;
     }
 
     /**

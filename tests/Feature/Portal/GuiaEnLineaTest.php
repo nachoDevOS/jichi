@@ -41,6 +41,7 @@ class GuiaEnLineaTest extends TestCase
         $this->carnetDe($this->cuenta->beneficiario, 'comercializador');
         $this->autJuan = $this->autorizacionDe(Beneficiario::factory()->create());
         $this->autJuan->asignarCodigo();
+        $this->faenaPagadaDe($this->autJuan);
     }
 
     public function test_el_formulario_trae_productos_y_opciones(): void
@@ -82,7 +83,7 @@ class GuiaEnLineaTest extends TestCase
     public function test_sin_los_datos_vuelve_con_los_errores_de_ventanilla(): void
     {
         $this->actingAs($this->cuenta)->post(route('portal.guias.store'), [])
-            ->assertSessionHasErrors(['origen' => 'Indique desde dónde sale la carga.', 'detalles', 'autorizacion_codigo']);
+            ->assertSessionHasErrors(['origen' => 'Indique el lugar de origen: puerto, mercado o comunidad.', 'origen_departamento_id', 'detalles', 'autorizacion_codigo']);
         $this->assertSame(0, GuiaMovimiento::query()->count());
     }
 

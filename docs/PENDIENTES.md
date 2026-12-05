@@ -6,6 +6,36 @@
 
 ---
 
+## 🔴 Ruta de la guía por Territorio: rearmar la base y publicar la app después — 05/12/2026
+
+`guias_movimiento` cambió (ocho FK a Territorio, `_municipio` y `_localidad` en vez de
+`_distrito`). En la base de trabajo las dos tablas de guías estaban vacías y ya se rearmaron
+idénticas a su migración; cualquier otra base va con `php artisan migrate:fresh --seed`.
+**La app BeniDigital nueva se publica DESPUÉS de desplegar el sistema**: sin `territorio` en
+`GET /guias/nueva` su paso «Ruta» no tiene departamentos. El sistema sigue aceptando la ruta
+escrita de la app anterior (`PedirGuiaRequest::$comoTexto`); retirarlo cuando la nueva esté en
+todos los celulares.
+
+## 🟡 Guía: pescadores con autorización pero sin faena pagada — 04/12/2026
+
+Desde hoy solo se le compra a un pescador que pagó al menos una faena (REGLAS-NEGOCIO.md). Quien
+tenga autorización vigente pero nunca sacó una faena queda sin poder vender hasta que pague una:
+ventanilla va a ver «nunca pagó un permiso de faena». Las guías ya registradas no se tocan. En la
+base de trabajo pasa con los beneficiarios de prueba (ninguno tiene faenas).
+
+## 🟠 Coolify: renombrar `JICHI_ARCHIVO_MAX_KB` a `JICHI_ARCHIVO_MAX_MB` — 04/12/2026
+
+El tope de archivos pasó a megas (`JICHI_ARCHIVO_MAX_MB=3`, acepta `2.5`). La variable vieja ya no
+se lee: si sigue en Coolify, se ignora y el tope queda en 3 MB. El responsable la renombra allá.
+
+## 🔴 Territorio: hay que rearmar la base — 04/12/2026
+
+Tablas nuevas `provincias`, `municipios`, `localidades` y dos columnas en `departamentos` (`cuencas` se quitó).
+Va `php artisan migrate:fresh --seed` (siembra el Excel con `TerritorioSeeder` y el permiso
+`territorio.*`). **Además `beneficiarios` cambió** (04/12/2026): el domicilio son cuatro FK a
+Territorio y ya no hay `ciudad` ni `provincia` de texto. `config('jichi.provincias')` queda solo
+para la página pública y la factoría.
+
 ## ✅ Tipos de embarcación: base rearmada — 04/12/2026
 
 `aprovechamientos_pesq` lleva `tipo_embarcacion_id` (FK a la tabla nueva `tipos_embarcacion`).

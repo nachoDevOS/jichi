@@ -37,7 +37,7 @@ services:
       # serversideup/php: al arrancar corre storage:link, migrate --force y los caches
       AUTORUN_ENABLED: "true"
       PHP_OPCACHE_ENABLE: "1"
-      # El carnet sube cédula, aval y foto (3 MB c/u); el comprobante del pago manual, 5 MB
+      # Por encima de JICHI_ARCHIVO_MAX_MB (3 MB) y del comprobante de pago (5 MB): si se suben, subir esto también
       PHP_UPLOAD_MAX_FILE_SIZE: 6M
       PHP_POST_MAX_SIZE: 16M
       HEALTHCHECK_PATH: /up

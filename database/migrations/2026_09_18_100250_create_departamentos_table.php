@@ -13,6 +13,13 @@ use Illuminate\Support\Facades\Schema;
 */
 return new class extends Migration
 {
+    /** Código SEGIP => [código INE, capital] (04/12/2026: Territorio cuelga las provincias del INE). */
+    private const INE = [
+        'CH' => ['01', 'Sucre'], 'LP' => ['02', 'La Paz'], 'CB' => ['03', 'Cochabamba'],
+        'OR' => ['04', 'Oruro'], 'PT' => ['05', 'Potosí'], 'TJ' => ['06', 'Tarija'],
+        'SC' => ['07', 'Santa Cruz de la Sierra'], 'BN' => ['08', 'Trinidad'], 'PD' => ['09', 'Cobija'],
+    ];
+
     public function up(): void
     {
         Schema::create('departamentos', function (Blueprint $table) {
@@ -21,6 +28,9 @@ return new class extends Migration
             // La llave de negocio: es lo que el SEGIP imprime en la cédula.
             $table->string('codigo', 5)->unique()->comment('BN, LP, SC…');
             $table->string('nombre', 60);
+            // El del INE, tal cual con el cero: «08». Lo usan provincias, municipios y localidades.
+            $table->string('codigo_ine', 2)->nullable()->unique()->comment('INE: 01…09');
+            $table->string('capital', 60)->nullable();
 
             // Sin timestamps ni softDeletes: no es una fila que alguien cargue.
         });
@@ -31,6 +41,8 @@ return new class extends Migration
             ->map(fn (string $nombre, string $codigo): array => [
                 'codigo' => $codigo,
                 'nombre' => $nombre,
+                'codigo_ine' => self::INE[$codigo][0] ?? null,
+                'capital' => self::INE[$codigo][1] ?? null,
             ])
             ->values()
             ->all();

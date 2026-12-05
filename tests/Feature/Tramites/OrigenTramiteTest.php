@@ -12,6 +12,7 @@ use App\Models\ArancelSireb;
 use App\Models\Asociacion;
 use App\Models\Beneficiario;
 use App\Models\Carnet;
+use App\Models\Departamento;
 use App\Models\GuiaMovimiento;
 use App\Models\PermisoFaena;
 use App\Models\TipoEmbarcacion;
@@ -99,6 +100,7 @@ class OrigenTramiteTest extends TestCase
     {
         $carnet = $this->carnetDe($this->cuenta->beneficiario, 'comercializador');
         $pescador = $this->autorizacionDe(Beneficiario::factory()->create());
+        $this->faenaPagadaDe($pescador);
 
         $this->actingAs($this->funcionario)
             ->post(route('guias.store'), [
@@ -251,6 +253,7 @@ class OrigenTramiteTest extends TestCase
     {
         $autorizacion = $this->autorizacionDe(Beneficiario::factory()->create());
         $autorizacion->asignarCodigo();
+        $this->faenaPagadaDe($autorizacion);
 
         return $autorizacion->codigo_legible;
     }
@@ -259,8 +262,9 @@ class OrigenTramiteTest extends TestCase
     private function guia(): array
     {
         return [
-            'origen' => 'Puerto Almacén', 'origen_departamento' => 'Beni', 'origen_provincia' => 'Cercado', 'origen_distrito' => 'Trinidad',
-            'destino' => 'Riberalta', 'destino_departamento' => 'Beni', 'destino_provincia' => 'Vaca Díez', 'destino_distrito' => 'Riberalta',
+            // Sin Territorio sembrado, el Beni no tiene provincias: basta el departamento.
+            'origen' => 'Puerto Almacén', 'origen_departamento_id' => Departamento::query()->where('codigo', 'BN')->value('id'),
+            'destino' => 'Riberalta', 'destino_departamento_id' => Departamento::query()->where('codigo', 'BN')->value('id'),
             'medio_transporte' => 'terrestre', 'tipo_transporte' => 'automotriz',
             'transporte_nombre' => 'Camión', 'transporte_placa' => '999-XYZ', 'transporte_capacidad_kg' => 3000,
             'detalles' => [['tarifa_sireb' => self::TARIFA_SURUBI, 'condicion' => 'congelado_entero', 'cantidad_kg' => 100]],

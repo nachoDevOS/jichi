@@ -47,6 +47,7 @@ class VentasTest extends TestCase
         $this->carnetPescador->asignarCodigo();
         $this->cupo = $this->carnetPescador->aprovechamiento;
         $this->cupo->asignarCodigo();
+        $this->faenaPagadaDe($this->cupo);
         $this->tokenPescador = $this->pescador->createToken('prueba')->plainTextToken;
 
         $comprador = $this->beneficiarioConCuenta('5544332', 'Juan');
@@ -114,6 +115,7 @@ class VentasTest extends TestCase
         ]);
         $ajena = $this->autorizacionDe($otro);
         $ajena->asignarCodigo();
+        $this->faenaPagadaDe($ajena);
 
         $this->pedir($this->tokenPescador, "/papeles/{$ajena->codigo_legible}/ventas")->assertNotFound();
         // Otro papel suyo (el carnet) tampoco: solo la autorización tiene ventas.

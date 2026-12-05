@@ -75,6 +75,7 @@ class AvisoAprobacionTest extends TestCase
         Event::fake([TramiteAprobado::class, TramiteAprobadoPortal::class]);
         $cupo = Carnet::query()->where('beneficiario_id', $this->pescador->beneficiario_id)->sole()->aprovechamiento;
         $cupo->asignarCodigo();
+        $this->faenaPagadaDe($cupo);
         $comprador = $this->beneficiarioConCuenta('5544332', 'Juan');
         $carnetComprador = $this->carnetDe($comprador->beneficiario, 'comercializador');
 

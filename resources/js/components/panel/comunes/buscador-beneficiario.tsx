@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Retrato } from '@/components/comunes/retrato';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { caracteresDeCodigo, formatearCodigo, LARGO_CODIGO } from '@/lib/codigo';
+import { cn } from '@/lib/utils';
 import type { BeneficiarioSugerido } from '@/types/beneficiarios';
 
 /**
@@ -16,12 +18,17 @@ export function BuscadorBeneficiario({
     ayuda,
     /** Acepta además el código de verificación de una autorización (o la URL de su QR). */
     porCodigoDeAutorizacion = false,
+    /** SOLO el código de una autorización: no busca por nombre y, si lo encuentra, lo elige solo. */
+    soloCodigoDeAutorizacion = false,
+    placeholder = 'Buscar por cédula o nombre…',
 }: {
     seleccionado: BeneficiarioSugerido | null;
     onSeleccionar: (beneficiario: BeneficiarioSugerido | null) => void;
     error?: string;
     ayuda?: string;
     porCodigoDeAutorizacion?: boolean;
+    soloCodigoDeAutorizacion?: boolean;
+    placeholder?: string;
 }) {
     const [termino, setTermino] = useState('');
     const [resultados, setResultados] = useState<BeneficiarioSugerido[]>([]);
@@ -35,7 +42,10 @@ export function BuscadorBeneficiario({
         // Con menos de tres caracteres el servidor devuelve vacío igual (ver
         // BeneficiarioController::buscar), así que ni siquiera se sale a pedir:
         // sería un viaje garantizado a la nada.
-        if (termino.trim().length < 3) {
+        // Por código se pide recién con los 16 caracteres: uno incompleto no encuentra nada.
+        const corto = soloCodigoDeAutorizacion ? caracteresDeCodigo(termino) < LARGO_CODIGO : termino.trim().length < 3;
+
+        if (corto) {
             setResultados([]);
             setBuscado(false);
 
@@ -47,12 +57,26 @@ export function BuscadorBeneficiario({
             peticion.current = new AbortController();
             setBuscando(true);
 
-            fetch(route('beneficiarios.buscar', { q: termino, ...(porCodigoDeAutorizacion ? { autorizacion: 1 } : {}) }), {
+            const filtro = soloCodigoDeAutorizacion
+                ? { solo_codigo: 1 }
+                : porCodigoDeAutorizacion
+                  ? { autorizacion: 1 }
+                  : {};
+
+            fetch(route('beneficiarios.buscar', { q: termino, ...filtro }), {
                 headers: { Accept: 'application/json' },
                 signal: peticion.current.signal,
             })
                 .then((r) => r.json())
                 .then((datos: BeneficiarioSugerido[]) => {
+                    // Un código es de una sola autorización: no hay nada que elegir.
+                    if (soloCodigoDeAutorizacion && datos.length === 1) {
+                        setTermino('');
+                        onSeleccionar(datos[0]);
+
+                        return;
+                    }
+
                     setResultados(datos);
                     setBuscado(true);
                 })
@@ -65,7 +89,7 @@ export function BuscadorBeneficiario({
         // Se limpia el reloj en cada tecleo: es lo que hace que solo la última
         // pausa dispare la búsqueda.
         return () => clearTimeout(reloj);
-    }, [termino, porCodigoDeAutorizacion]);
+    }, [termino, porCodigoDeAutorizacion, soloCodigoDeAutorizacion]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // --- Con la persona ya elegida, la caja se reemplaza por su ficha.
     if (seleccionado) {
@@ -105,10 +129,13 @@ export function BuscadorBeneficiario({
 
                 <Input
                     value={termino}
-                    onChange={(e) => setTermino(e.target.value)}
-                    placeholder="Buscar por cédula o nombre…"
+                    onChange={(e) =>
+                        setTermino(soloCodigoDeAutorizacion ? formatearCodigo(e.target.value) : e.target.value)
+                    }
+                    placeholder={placeholder}
                     aria-invalid={Boolean(error)}
-                    className="pl-9"
+                    // font-mono: no se confunden 0 con O; los guiones van solos cada cuatro, como en el papel.
+                    className={cn('pl-9', soloCodigoDeAutorizacion && 'font-mono tracking-wider uppercase')}
                     // No es `type="search"`: el aspa que agregan algunos
                     // navegadores borra el texto sin avisarle a React, y la lista
                     // se queda con los resultados del término anterior.
@@ -119,9 +146,17 @@ export function BuscadorBeneficiario({
             {ayuda && <p className="text-xs text-muted-foreground">{ayuda}</p>}
             {error && <p className="text-sm text-destructive">{error}</p>}
 
-            {termino.trim().length > 0 && termino.trim().length < 3 && (
-                <p className="text-xs text-muted-foreground">Escriba al menos tres caracteres.</p>
-            )}
+            {soloCodigoDeAutorizacion
+                ? termino !== '' &&
+                  caracteresDeCodigo(termino) < LARGO_CODIGO && (
+                      <p className="text-xs text-muted-foreground">
+                          El código tiene {LARGO_CODIGO} caracteres: faltan {LARGO_CODIGO - caracteresDeCodigo(termino)}.
+                      </p>
+                  )
+                : termino.trim().length > 0 &&
+                  termino.trim().length < 3 && (
+                      <p className="text-xs text-muted-foreground">Escriba al menos tres caracteres.</p>
+                  )}
 
             {buscando && <p className="text-xs text-muted-foreground">Buscando…</p>}
 
@@ -133,8 +168,9 @@ export function BuscadorBeneficiario({
             {buscado && !buscando && resultados.length === 0 && (
                 <div className="flex items-center gap-2 rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">
                     <UserRoundX className="size-4 shrink-0" />
-                    Nadie coincide con «{termino}». Si es la primera vez que viene, hay que
-                    registrarlo en el padrón antes.
+                    {soloCodigoDeAutorizacion
+                        ? `Ninguna autorización tiene el código «${termino}». Revise que esté completo.`
+                        : `Nadie coincide con «${termino}». Si es la primera vez que viene, hay que registrarlo en el padrón antes.`}
                 </div>
             )}
 

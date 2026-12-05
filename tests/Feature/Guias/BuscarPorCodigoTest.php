@@ -11,6 +11,7 @@ use App\Models\Carnet;
 use App\Models\TipoEmbarcacion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Tests\Concerns\PescadorDePrueba;
 use Tests\TestCase;
 
 /**
@@ -19,7 +20,7 @@ use Tests\TestCase;
  */
 class BuscarPorCodigoTest extends TestCase
 {
-    use RefreshDatabase;
+    use PescadorDePrueba, RefreshDatabase;
 
     private Beneficiario $juan;
 
@@ -31,6 +32,7 @@ class BuscarPorCodigoTest extends TestCase
 
         $this->juan = Beneficiario::factory()->create();
         $this->vigente = $this->autorizacion($this->juan, now()->endOfYear()->toDateString(), 1);
+        $this->faenaPagadaDe($this->vigente);
     }
 
     public function test_encuentra_al_pescador_y_su_autorizacion_en_todas_las_formas_del_codigo(): void
@@ -91,6 +93,15 @@ class BuscarPorCodigoTest extends TestCase
 
         $this->assertContains($this->juan->id, array_column($r, 'id'));
         $this->assertNull(collect($r)->firstWhere('id', $this->juan->id)['autorizacion_buscada_id']);
+    }
+
+    public function test_la_pestana_por_codigo_no_cae_a_buscar_por_nombre(): void
+    {
+        $r = app(BeneficiarioController::class)->buscar(Request::create('/panel/beneficiarios/buscar', 'GET', ['q' => $this->vigente->codigo_legible, 'solo_codigo' => 1]));
+        $this->assertSame($this->vigente->id, $r[0]['autorizacion_buscada_id']);
+
+        $porNombre = Request::create('/panel/beneficiarios/buscar', 'GET', ['q' => $this->juan->apellidoPaterno, 'solo_codigo' => 1]);
+        $this->assertSame([], app(BeneficiarioController::class)->buscar($porNombre));
     }
 
     /** @return array<int, array<string, mixed>> */

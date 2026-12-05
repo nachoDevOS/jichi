@@ -51,7 +51,7 @@ Queda en **http://localhost:8090**, con `admin@admin.com` y la contraseña de
 - **Adjuntos en disco local, en el volumen `adjuntos`** (`storage/app`). Para
   usar S3/Spaces se pasan `FILESYSTEM_DISK=s3` y las `AWS_*`.
 - **Límites de subida:** `upload_max_filesize=6M` (04/12/2026; antes 4M),
-  `post_max_size=16M`. El carnet sube cédula, aval y foto de 3 MB en un solo POST, y
+  `post_max_size=16M`. El carnet sube cédula, aval y foto de hasta `JICHI_ARCHIVO_MAX_MB` (3 MB) en un solo POST — si se sube esa variable, subir también estos dos —, y
   el pago manual un comprobante de hasta 5 MB (`JICHI_COMPROBANTE_PAGO_MAX_KB`). Un
   archivo más grande que `upload_max_filesize` llega vacío y el operador ve «no se
   pudo subir»: este límite siempre por encima de las dos variables de peso.

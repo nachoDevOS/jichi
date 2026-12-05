@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Enums\EstadoAprovechamiento;
 use App\Models\AprovechamientoPesq;
+use App\Models\Beneficiario;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -13,7 +14,7 @@ use Tests\TestCase;
  */
 class AutorizacionVendibleTest extends TestCase
 {
-    /** @return array<string, array{0: EstadoAprovechamiento, 1: string, 2: ?string}> */
+    /** @return array<string, array{0: EstadoAprovechamiento, 1: string, 2: ?string, 3?: bool}> */
     public static function casos(): array
     {
         return [
@@ -22,15 +23,22 @@ class AutorizacionVendibleTest extends TestCase
             'aprobada pero vencida' => [EstadoAprovechamiento::Aprobado, '-1 day', 'su autorización venció'],
             'pendiente de pago' => [EstadoAprovechamiento::Pendiente, '+10 days', 'su autorización todavía no se pagó'],
             'revocada en fecha' => [EstadoAprovechamiento::Revocado, '+10 days', 'su autorización fue revocada'],
+            // 04/12/2026: sin una faena pagada no se le compra, aunque la autorización valga.
+            'en fecha, sin faena pagada' => [EstadoAprovechamiento::Aprobado, '+10 days', AprovechamientoPesq::SIN_FAENA_PAGADA, false],
+            'vencida y sin faena: manda la autorización' => [EstadoAprovechamiento::Aprobado, '-1 day', 'su autorización venció', false],
         ];
     }
 
     #[DataProvider('casos')]
-    public function test_motivo_sin_guia(EstadoAprovechamiento $estado, string $vence, ?string $esperado): void
+    public function test_motivo_sin_guia(EstadoAprovechamiento $estado, string $vence, ?string $esperado, bool $pagoFaena = true): void
     {
         $a = new AprovechamientoPesq;
         $a->estado = $estado;
         $a->fecha_vencimiento = date('Y-m-d', strtotime($vence));
+        // Sin consultas: el titular trae ya resuelto si pagó una faena, como en el listado.
+        $titular = new Beneficiario;
+        $titular->setRawAttributes(['pago_alguna_faena' => $pagoFaena]);
+        $a->setRelation('beneficiario', $titular);
 
         $this->assertSame($esperado, $a->motivoSinGuia());
     }

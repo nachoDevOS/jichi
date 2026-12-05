@@ -1,23 +1,17 @@
+import { SelectorConBusqueda } from '@/components/panel/comunes/selector-con-busqueda';
 import { Campo } from '@/components/ui/campo';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import type { CampoGuia, CatalogosGuia, FormularioGuia } from '@/types/guias';
+import type { OpcionDomicilio } from '@/types/beneficiarios';
+import type { CampoGuia, CatalogosGuia, ExtremoGuia, FormularioGuia, NivelLugar } from '@/types/guias';
 
 // Oculta el 28/09/2026: el Art. 22 VIII del reglamento limita el 50% a ciertos
 // productores, por 3 años y con registro previo, y eso todavía no se controla.
-const MOSTRAR_PISCICULTURA = false;
+export const MOSTRAR_PISCICULTURA = false;
 
-/** Los renglones de los bloques B y C: obligatorios, igual que en EmitirGuiaRequest::reglasDelPapel(). */
-export const CAMPOS_RUTA: CampoGuia[] = [
-    'origen',
-    'origen_departamento',
-    'origen_provincia',
-    'origen_distrito',
-    'destino',
-    'destino_departamento',
-    'destino_provincia',
-    'destino_distrito',
+/** Los renglones del bloque C: obligatorios, igual que en EmitirGuiaRequest::reglasDelPapel(). */
+export const CAMPOS_TRANSPORTE: CampoGuia[] = [
     'medio_transporte',
     'tipo_transporte',
     'transporte_nombre',
@@ -25,9 +19,37 @@ export const CAMPOS_RUTA: CampoGuia[] = [
     'transporte_capacidad_kg',
 ];
 
-/** Si la ruta y el transporte están completos; la capacidad, además, mayor que cero. */
-export function rutaCompleta(datos: FormularioGuia): boolean {
-    return CAMPOS_RUTA.every((c) => String(datos[c] ?? '').trim() !== '') && Number(datos.transporte_capacidad_kg) > 0;
+const NIVELES: NivelLugar[] = ['departamento', 'provincia', 'municipio', 'localidad'];
+
+/** Lo que se puede elegir en cada nivel de un extremo: las hijas del nivel de arriba. */
+function opcionesDe(territorio: CatalogosGuia['territorio'], datos: FormularioGuia, e: ExtremoGuia): Record<NivelLugar, OpcionDomicilio[]> {
+    return {
+        departamento: territorio.departamentos,
+        provincia: territorio.provincias.filter((p) => p.padre === datos[`${e}_departamento_id`]),
+        municipio: territorio.municipios.filter((m) => m.padre === datos[`${e}_provincia_id`]),
+        localidad: territorio.localidades.filter((l) => l.padre === datos[`${e}_municipio_id`]),
+    };
+}
+
+/**
+ * Si la ruta y el transporte están completos; la capacidad, además, mayor que cero. Un nivel
+ * debajo del departamento se pide solo si tiene de dónde elegir, como CadenaTerritorial::validar().
+ */
+export function rutaCompleta(datos: FormularioGuia, territorio: CatalogosGuia['territorio']): boolean {
+    const extremos = (['origen', 'destino'] as const).every((e) => {
+        const opciones = opcionesDe(territorio, datos, e);
+
+        return (
+            datos[e].trim() !== '' &&
+            NIVELES.every((n) => datos[`${e}_${n}_id`] !== null || (n !== 'departamento' && opciones[n].length === 0))
+        );
+    });
+
+    return (
+        extremos &&
+        CAMPOS_TRANSPORTE.every((c) => String(datos[c] ?? '').trim() !== '') &&
+        Number(datos.transporte_capacidad_kg) > 0
+    );
 }
 
 /**
@@ -43,14 +65,19 @@ export function CamposGuia({
     medios,
     tiposTransporte,
     descuentoPiscicultura,
+    conPiscicultura = true,
+    territorio,
     onCambio,
 }: {
     datos: FormularioGuia;
     errores: Partial<Record<string, string>>;
+    territorio: CatalogosGuia['territorio'];
     medios: CatalogosGuia['medios'];
     tiposTransporte: CatalogosGuia['tiposTransporte'];
     descuentoPiscicultura: number;
-    onCambio: (campo: CampoGuia, valor: string | boolean) => void;
+    /** Registrar la pregunta en el paso «Pescado de» (04/12/2026); corregir, acá. */
+    conPiscicultura?: boolean;
+    onCambio: (campo: CampoGuia, valor: string | boolean | number | null) => void;
 }) {
     return (
         <div className="space-y-5">
@@ -59,19 +86,21 @@ export function CamposGuia({
                 <Ubicacion
                     titulo="Origen"
                     prefijo="origen"
+                    territorio={territorio}
                     datos={datos}
                     errores={errores}
                     onCambio={onCambio}
-                    ejemplo="Puerto Almacén"
+                    ejemplo="Muelle del puerto"
                 />
 
                 <Ubicacion
                     titulo="Destino"
                     prefijo="destino"
+                    territorio={territorio}
                     datos={datos}
                     errores={errores}
                     onCambio={onCambio}
-                    ejemplo="Santa Cruz de la Sierra"
+                    ejemplo="Mercado Abasto"
                 />
             </section>
 
@@ -158,7 +187,7 @@ export function CamposGuia({
             </section>
 
             {/* ─────────────────────────────── Lo que mueve el arancel */}
-            {MOSTRAR_PISCICULTURA && (
+            {MOSTRAR_PISCICULTURA && conPiscicultura && (
                 <Campo
                     etiqueta="Origen del producto"
                     error={errores.es_piscicultura}
@@ -196,78 +225,79 @@ export function CamposGuia({
 }
 
 /**
- * Un renglón del bloque B: lugar + departamento + provincia + distrito.
- *
- * Los cuatro son obligatorios desde el 23/10/2026.
+ * Un renglón del bloque B (05/12/2026): departamento → provincia → municipio → localidad de
+ * Territorio, y el lugar escrito. Fuera del Beni no hay provincias cargadas: basta el departamento.
  */
 function Ubicacion({
     titulo,
     prefijo,
+    territorio,
     datos,
     errores,
     onCambio,
     ejemplo,
 }: {
     titulo: string;
-    prefijo: 'origen' | 'destino';
+    prefijo: ExtremoGuia;
+    territorio: CatalogosGuia['territorio'];
     datos: FormularioGuia;
     errores: Partial<Record<string, string>>;
-    onCambio: (campo: CampoGuia, valor: string | boolean) => void;
+    onCambio: (campo: CampoGuia, valor: string | boolean | number | null) => void;
     ejemplo: string;
 }) {
-    const campo = (sufijo: '' | '_departamento' | '_provincia' | '_distrito') => `${prefijo}${sufijo}` as CampoGuia;
+    const id = (n: NivelLugar) => `${prefijo}_${n}_id` as const;
+    const opciones = opcionesDe(territorio, datos, prefijo);
+    const conProvincias = opciones.provincia.length > 0;
+
+    // Cambiar un nivel vacía los de abajo: un municipio de otra provincia no queda elegido.
+    function elegir(nivel: NivelLugar, valor: number) {
+        if (datos[id(nivel)] === valor) return;
+
+        onCambio(id(nivel), valor);
+        NIVELES.slice(NIVELES.indexOf(nivel) + 1).forEach((n) => onCambio(id(n), null));
+    }
+
+    const nivel = (n: NivelLugar, etiqueta: string, placeholder: string, ayuda?: string) => (
+        <Campo
+            etiqueta={etiqueta}
+            htmlFor={id(n)}
+            error={errores[id(n)]}
+            obligatorio={n === 'departamento' || opciones[n].length > 0}
+            ayuda={ayuda}
+        >
+            <SelectorConBusqueda
+                id={id(n)}
+                opciones={opciones[n]}
+                valor={datos[id(n)]}
+                onCambiar={(v) => elegir(n, v)}
+                placeholder={placeholder}
+                invalido={Boolean(errores[id(n)])}
+            />
+        </Campo>
+    );
 
     return (
         <div className="space-y-2 rounded-lg border border-border bg-secondary/30 p-3">
             <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{titulo}</p>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Campo etiqueta="Lugar" htmlFor={campo('')} error={errores[campo('')]} obligatorio>
+                {nivel(
+                    'departamento',
+                    'Departamento',
+                    'Elija el departamento',
+                    conProvincias || datos[id('departamento')] === null ? undefined : 'Fuera del Beni basta el lugar.',
+                )}
+                {nivel('provincia', 'Provincia', conProvincias ? 'Elija la provincia' : '—')}
+                {nivel('municipio', 'Municipio', datos[id('provincia')] ? 'Elija el municipio' : conProvincias ? 'Primero la provincia' : '—')}
+                {nivel('localidad', 'Localidad', datos[id('municipio')] ? 'Elija la localidad' : conProvincias ? 'Primero el municipio' : '—')}
+
+                <Campo etiqueta="Lugar" htmlFor={prefijo} error={errores[prefijo]} obligatorio className="sm:col-span-2 lg:col-span-4">
                     <Input
-                        id={campo('')}
-                        value={datos[campo('')] as string}
-                        onChange={(e) => onCambio(campo(''), e.target.value)}
-                        aria-invalid={Boolean(errores[campo('')])}
+                        id={prefijo}
+                        value={datos[prefijo]}
+                        onChange={(e) => onCambio(prefijo, e.target.value)}
+                        aria-invalid={Boolean(errores[prefijo])}
                         placeholder={ejemplo}
-                    />
-                </Campo>
-
-                <Campo
-                    etiqueta="Departamento"
-                    htmlFor={campo('_departamento')}
-                    error={errores[campo('_departamento')]}
-                    obligatorio
-                >
-                    <Input
-                        id={campo('_departamento')}
-                        value={datos[campo('_departamento')] as string}
-                        onChange={(e) => onCambio(campo('_departamento'), e.target.value)}
-                    />
-                </Campo>
-
-                <Campo
-                    etiqueta="Provincia"
-                    htmlFor={campo('_provincia')}
-                    error={errores[campo('_provincia')]}
-                    obligatorio
-                >
-                    <Input
-                        id={campo('_provincia')}
-                        value={datos[campo('_provincia')] as string}
-                        onChange={(e) => onCambio(campo('_provincia'), e.target.value)}
-                    />
-                </Campo>
-
-                <Campo
-                    etiqueta="Distrito o cuenca"
-                    htmlFor={campo('_distrito')}
-                    error={errores[campo('_distrito')]}
-                    obligatorio
-                >
-                    <Input
-                        id={campo('_distrito')}
-                        value={datos[campo('_distrito')] as string}
-                        onChange={(e) => onCambio(campo('_distrito'), e.target.value)}
                     />
                 </Campo>
             </div>

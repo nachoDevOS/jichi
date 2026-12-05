@@ -64,12 +64,44 @@ export interface BeneficiarioFicha {
     genero: string | null;
     nacionalidad: string | null;
     direccion: string | null;
-    ciudad: string | null;
-    provincia: string | null;
+    /** Los ids del domicilio: solo en la edición. */
+    domicilio_departamento_id?: number | null;
+    provincia_id?: number | null;
+    municipio_id?: number | null;
+    localidad_id?: number | null;
+    /** Los nombres del domicilio: solo en la ficha. */
+    domicilio?: DomicilioBeneficiario;
     telefono: string | null;
     email: string | null;
     foto_url: string | null;
     registrado: string | null;
+}
+
+/** El domicilio, de Territorio. `lugar` = localidad o municipio; `region` = provincia o departamento. */
+export interface DomicilioBeneficiario {
+    departamento: string | null;
+    provincia: string | null;
+    municipio: string | null;
+    localidad: string | null;
+    lugar: string | null;
+    region: string | null;
+}
+
+/** Una opción del selector en cascada: `padre` es el id del nivel de arriba. */
+export interface OpcionDomicilio {
+    value: number;
+    label: string;
+    padre?: number;
+}
+
+/** Las cuatro listas del domicilio, para el formulario. */
+export interface TerritorioDomicilio {
+    departamentos: OpcionDomicilio[];
+    provincias: OpcionDomicilio[];
+    municipios: OpcionDomicilio[];
+    localidades: OpcionDomicilio[];
+    /** El Beni: con el que arranca el alta. */
+    por_defecto: number | null;
 }
 
 /** Lo que el formulario de alta y edición manda de vuelta. */
@@ -86,9 +118,11 @@ export interface FormularioBeneficiario {
     fechaNacimiento: string;
     genero: string;
     nacionalidad: string;
+    domicilio_departamento_id: number | null;
+    provincia_id: number | null;
+    municipio_id: number | null;
+    localidad_id: number | null;
     direccion: string;
-    ciudad: string;
-    provincia: string;
     telefono: string;
     email: string;
     /** El archivo elegido. Null mientras no se toque el campo. */
@@ -286,7 +320,7 @@ export interface BeneficiarioSugerido {
      * Sale de la FICHA del beneficiario y no del formulario de emisión: son
      * datos del padrón. Si están mal, se corrigen editando a la persona.
      */
-    ciudad: string | null;
+    localidad: string | null;
     provincia: string | null;
     direccion: string | null;
 
@@ -307,6 +341,8 @@ export interface BeneficiarioSugerido {
     autorizaciones_vendibles?: AutorizacionVendible[];
     /** Si se la buscó por el código de su autorización: cuál. */
     autorizacion_buscada_id?: number | null;
+    /** Si no se le puede comprar por él (nunca pagó una faena) y no por la autorización. */
+    motivo_sin_venta?: string | null;
 }
 
 /** Una autorización de la que un comercializador le puede comprar pescado al pescador. */

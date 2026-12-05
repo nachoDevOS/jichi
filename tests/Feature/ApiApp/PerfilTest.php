@@ -37,7 +37,7 @@ class PerfilTest extends TestCase
             'apellidoMaterno' => 'Guzman',
             'fechaNacimiento' => '1997-03-08',
             'telefono' => '67285914',
-            'ciudad' => 'Trinidad',
+            'direccion' => 'Barrio Pompeya',
         ]);
         $servicio = app(CuentaPortalService::class);
         $servicio->darAcceso($this->ignacio);
@@ -50,7 +50,7 @@ class PerfilTest extends TestCase
     {
         $this->withToken($this->token)->getJson('/api/v1/portal/perfil')
             ->assertOk()
-            ->assertJsonPath('perfil.datos.nombre', 'Ignacio Molina Guzman')
+            ->assertJsonPath('perfil.datos.nombre', 'IGNACIO MOLINA GUZMAN')
             ->assertJsonPath('perfil.datos.telefono', '67285914')
             ->assertJsonPath('perfil.datos.fecha_nacimiento', '1997-03-08')
             ->assertJsonPath('perfil.datos.tiene_foto', false)
@@ -76,7 +76,7 @@ class PerfilTest extends TestCase
 
         $this->withToken($otra->createToken('prueba')->plainTextToken)->getJson('/api/v1/portal/perfil')
             ->assertOk()
-            ->assertJsonPath('perfil.datos.nombres', 'Otra')
+            ->assertJsonPath('perfil.datos.nombres', 'OTRA')
             ->assertJsonMissing(['telefono' => '67285914']);
     }
 
@@ -125,7 +125,7 @@ class PerfilTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $p) => $p
                 ->component('portal/perfil')
-                ->where('datos.nombre', 'Ignacio Molina Guzman')
+                ->where('datos.nombre', 'IGNACIO MOLINA GUZMAN')
                 ->has('datos.foto_url')
                 ->has('actividades')
                 ->has('cuenta.ultimo_acceso'));

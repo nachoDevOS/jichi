@@ -49,10 +49,10 @@ class EditarCarnetRequest extends FormRequest
             // Pasada sí, para poner al día lo emitido en papel.
             'fecha_solicitud' => ['required', 'date', 'before_or_equal:today'],
 
-            // El tope de 3 MB lo aplica igual StorageController; acá está para que
+            // El tope (JICHI_ARCHIVO_MAX_MB) lo aplica igual StorageController; acá está para que
             // el mensaje diga qué pasó en vez de un error de subida.
-            'archivo_ci' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:3072'],
-            'archivo_asociacion' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:3072'],
+            'archivo_ci' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:'.config('jichi.archivos.max_kb')],
+            'archivo_asociacion' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:'.config('jichi.archivos.max_kb')],
         ];
     }
 
@@ -69,10 +69,10 @@ class EditarCarnetRequest extends FormRequest
             'fecha_solicitud.required' => 'Indique la fecha de la solicitud.',
             'fecha_solicitud.before_or_equal' => 'La fecha de la solicitud no puede ser futura.',
             'archivo_ci.mimes' => 'La cédula tiene que ser una imagen (JPG, PNG, WEBP) o un PDF.',
-            'archivo_ci.max' => 'La cédula no puede pasar de 3 MB.',
+            'archivo_ci.max' => 'La cédula no puede pasar de '.$this->topeMb().' MB.',
             'archivo_asociacion.mimes' => 'El documento de la asociación tiene que ser una imagen '.
                 '(JPG, PNG, WEBP) o un PDF.',
-            'archivo_asociacion.max' => 'El documento de la asociación no puede pasar de 3 MB.',
+            'archivo_asociacion.max' => 'El documento de la asociación no puede pasar de '.$this->topeMb().' MB.',
         ];
     }
 
@@ -83,5 +83,11 @@ class EditarCarnetRequest extends FormRequest
         $this->merge([
             'fecha_solicitud' => $this->input('fecha_solicitud') ?: now()->toDateString(),
         ]);
+    }
+
+    /** El tope en MB (JICHI_ARCHIVO_MAX_MB), para el mensaje. */
+    private function topeMb(): string
+    {
+        return (string) round(config('jichi.archivos.max_kb') / 1024, 1);
     }
 }
