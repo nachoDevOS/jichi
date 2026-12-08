@@ -152,7 +152,7 @@ class UsuarioController extends Controller
             ],
             'roles' => Rol::query()->orderBy('id')->get()
                 ->map(fn (Rol $r): array => ['value' => $r->name, 'label' => $r->etiqueta()]),
-            'ibareActivo' => (bool) config('jichi.ibare.activo'),
+            'ibareActivo' => (bool) config('pescador.ibare.activo'),
         ]);
     }
 

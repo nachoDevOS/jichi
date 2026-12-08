@@ -1,4 +1,4 @@
-# Reglas de negocio y funcionales — Sistema Jichi
+# Reglas de negocio y funcionales — Sistema El Pescador
 
 > **Definidas por el responsable del proyecto el 20/09/2026.** Es la
 > especificación: cuando el código y este documento no coincidan, **manda este
@@ -28,7 +28,7 @@
 - Está regulado por la **escala del reglamento**, que vive en Recaudaciones
   (SIREB): *(12/10/2026)* **cada tarifa del servicio «Autorización de Pesca» es
   un tramo**, con su precio. El servicio se elige en Catálogos › Aranceles;
-  Jichi no guarda la escala. Sin respuesta de SIREB no se otorga.
+  El Pescador no guarda la escala. Sin respuesta de SIREB no se otorga.
 - Cuando un pescador solicita un cupo se genera un registro en
   **`aprovechamientos_pesq`** que **copia** de la escala elegida su etiqueta
   (`escala`), su `rango_hasta` (`volumen_total_kg`) y el precio. **Los kilos
@@ -317,16 +317,16 @@ dentro de una transacción deshecha con `rollBack()`.
 ## Paso 6 — El cobro: se paga en SIREB — 02/10/2026
 
 *(Decidido el 02/10/2026; reemplaza a la tabla `pagos`, la Caja, el control de
-boletas en Jichi y la firma de supervisión.)*
+boletas en El Pescador y la firma de supervisión.)*
 
 - **Los cuatro documentos se pagan en Recaudaciones (SIREB).** Al registrarse,
   cada uno registra su **liquidación** en SIREB (la deuda, con su código público)
   y queda `pendiente`. El titular paga y el encargado de SIREB **valida** el
-  pago. **Jichi no valida pagos**: como mucho los carga (ver abajo).
-- **Pagado en SIREB = aprobado en Jichi.** Cuando SIREB da la liquidación por
+  pago. **El Pescador no valida pagos**: como mucho los carga (ver abajo).
+- **Pagado en SIREB = aprobado en El Pescador.** Cuando SIREB da la liquidación por
   `pagada`, el documento pasa solo a `aprobado` —decide el estado de la
   liquidación, no el detalle del pago (08/10/2026)—: no hay
-  `en_revision` ni firma. Jichi pregunta con el botón **«Verificar pago»** de la
+  `en_revision` ni firma. El Pescador pregunta con el botón **«Verificar pago»** de la
   ficha y cada 10 minutos de forma automática (SIREB no avisa).
 - **Las reglas propias siguen valiendo al aprobar:** un carnet o una faena de una
   autorización revocada no se aprueban aunque estén pagados; la faena se vuelve a
@@ -338,9 +338,9 @@ boletas en Jichi y la firma de supervisión.)*
 - **Corregir o eliminar un pendiente anula su liquidación en SIREB.** Corregir
   registra otra si cambia lo que se cobra; la autorización no la cambia nunca,
   porque solo se corrige la embarcación, y entonces no toca SIREB.
-- *(03/10/2026)* **El pago se puede CARGAR desde Jichi** («Cargar pago», N° de
+- *(03/10/2026)* **El pago se puede CARGAR desde El Pescador** («Cargar pago», N° de
   transacción y banco), solo si la liquidación está pendiente —ni vencida, ni
-  pagada, ni anulada— y sin ningún pago cargado. Jichi lo consulta en SIREB
+  pagada, ni anulada— y sin ningún pago cargado. El Pescador lo consulta en SIREB
   antes de cargar. Validarlo sigue siendo de Recaudaciones.
 - *(03/10/2026)* **Dos plazos distintos.** El plazo **de pago** lo da SIREB
   (`plazo_pago_dias` del servicio: 5 días desde que se registra la liquidación).
@@ -359,7 +359,7 @@ boletas en Jichi y la firma de supervisión.)*
   comercializador), autorización, faena y guía según Administración › Vigencias (de inicio 31/12,
   30 días y 5 días).
 - *(03/10/2026)* **Antes de anular la liquidación —al eliminar, o al corregir
-  cambiando lo que se cobra— Jichi la consulta en SIREB** (`GET /liquidaciones/{id}`).
+  cambiando lo que se cobra— El Pescador la consulta en SIREB** (`GET /liquidaciones/{id}`).
   **Solo se elimina un trámite pendiente cuya liquidación no tiene ningún pago
   cargado.**
 
@@ -572,12 +572,12 @@ desde el 19/11/2026:
 | Nada vale antes de pagarse en SIREB | `ConfirmarPagoService` (aprueba solo con la liquidación `pagada`) + los `Revisar*Service::aprobar()`; imprimir exige `yaFueAprobado()` |
 | Cada documento registra su cobro en SIREB y no lo duplica | `LiquidarSirebService` (clave guardada antes de llamar) + el trait `LiquidableSireb` |
 | Liquidación vencida → el trámite sigue pendiente (08/10/2026) | `ConfirmarPagoService::verificar()` solo avisa; ya no hay `marcarNoPagado()` |
-| Pago observado por Tesorería → sigue aprobado, solo el panel avisa (02/12/2026) | `PagoObservadoService::revisar()` (marca en `sireb_envio.observacion`) + webhook + `jichi:revisar-pagos-observados`; `AvisoPagoObservado` en la tarjeta |
+| Pago observado por Tesorería → sigue aprobado, solo el panel avisa (02/12/2026) | `PagoObservadoService::revisar()` (marca en `sireb_envio.observacion`) + webhook + `pescador:revisar-pagos-observados`; `AvisoPagoObservado` en la tarjeta |
 | Cargar el pago solo si la liquidación está pendiente y sin pago | `CargarPagoService::cargar()` (consulta antes) + SIREB (`422 PAGO_YA_EXISTE` / `LIQUIDACION_NO_PAGABLE`) |
 | No se elimina con un pago cargado; con el pago validado, se aprueba | `LiquidarSirebService::anular()` (`pagoEnRevision()` / `liquidacionPagada()`) + `ConfirmarPagoService::alNoPoderEliminar()` en los cuatro `destroy()` |
 | La autorización solo corrige la embarcación | `OtorgarCupoService::editar()` + `EditarCupoRequest` |
 | Los números impresos no son el id | Columna `nro` + `CorrelativoService::siguienteContinuo()` (el registro del carnet, por gestión) |
-| Los dos adjuntos del carnet, hasta `JICHI_ARCHIVO_MAX_MB` (3 MB) | `EmitirCarnetRequest` + `StorageController` |
+| Los dos adjuntos del carnet, hasta `PESCADOR_ARCHIVO_MAX_MB` (3 MB) | `EmitirCarnetRequest` + `StorageController` |
 | Comercializador NUNCA lleva cupo | `EmitirCarnetService` + `EmitirCarnetRequest` (`prohibitedIf`) |
 | La faena solo cuelga del carnet | `permisos_faena.carnet_id` es la única FK; el cupo llega por `hasManyThrough` |
 | La faena sale con los `kilos_disponibles` de ese día y no descuenta | `EmitirFaenaService::emitir()` |

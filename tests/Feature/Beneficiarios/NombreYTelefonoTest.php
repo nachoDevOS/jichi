@@ -69,7 +69,7 @@ class NombreYTelefonoTest extends TestCase
     {
         Permission::findOrCreate('beneficiarios.crear', 'web');
         Permission::findOrCreate('beneficiarios.ver', 'web');
-        $usuario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $usuario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $usuario->givePermissionTo(['beneficiarios.crear', 'beneficiarios.ver']);
 
         return $usuario;

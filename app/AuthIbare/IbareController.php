@@ -51,7 +51,7 @@ class IbareController extends Controller
         $this->registrarAcceso($request, 'login', $usuario->id, $usuario->email);
 
         return redirect()->intended(route($usuario->rutaInicio()))
-            ->with('exito', 'Bienvenido a Jichi, '.$usuario->name.'.');
+            ->with('exito', 'Bienvenido a El Pescador, '.$usuario->name.'.');
     }
 
     private function registrarAcceso(Request $request, string $evento, ?int $userId, ?string $email): void

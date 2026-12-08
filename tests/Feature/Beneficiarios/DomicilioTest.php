@@ -36,7 +36,7 @@ class DomicilioTest extends TestCase
         foreach (['beneficiarios.crear', 'beneficiarios.ver', 'beneficiarios.editar'] as $permiso) {
             Permission::findOrCreate($permiso, 'web');
         }
-        $this->ventanilla = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $this->ventanilla = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $this->ventanilla->givePermissionTo(['beneficiarios.crear', 'beneficiarios.ver', 'beneficiarios.editar']);
     }
 

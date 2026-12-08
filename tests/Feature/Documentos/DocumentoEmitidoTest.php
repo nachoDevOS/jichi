@@ -112,7 +112,7 @@ class DocumentoEmitidoTest extends TestCase
         });
         $autorizacion = $this->autorizacion();
 
-        $this->assertNull(DocumentoEmitidoService::resumen($autorizacion), 'sin PDF todavía: el botón usa la ruta de Jichi');
+        $this->assertNull(DocumentoEmitidoService::resumen($autorizacion), 'sin PDF todavía: el botón usa la ruta de El Pescador');
 
         $guardado = $this->documentos->guardar($autorizacion);
         $resumen = DocumentoEmitidoService::resumen($autorizacion);

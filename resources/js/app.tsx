@@ -12,7 +12,7 @@ import { configurarTiempoReal } from '@/lib/tiempo-real';
  *  Punto de entrada de todo el frontend
  */
 
-const nombreApp = import.meta.env.VITE_APP_NAME || 'Jichi';
+const nombreApp = import.meta.env.VITE_APP_NAME || 'El Pescador';
 
 /*
  * import.meta.glob es de Vite: registra de golpe TODOS los archivos .tsx que
@@ -21,7 +21,7 @@ const nombreApp = import.meta.env.VITE_APP_NAME || 'Jichi';
 const paginas = import.meta.glob<{ default: ComponentType<any> }>('./pages/**/*.tsx');
 
 createInertiaApp({
-    // Título de la pestaña: "Beneficiarios — Jichi".
+    // Título de la pestaña: "Beneficiarios — El Pescador".
     title: (titulo) => (titulo ? `${titulo} — ${nombreApp}` : nombreApp),
 
     // Traduce el nombre que mandó PHP al archivo que le corresponde.

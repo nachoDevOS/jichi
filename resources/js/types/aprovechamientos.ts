@@ -108,7 +108,7 @@ export interface VentaSireb {
  * SIREB volvió a darlo por pagado y queda solo de historial.
  */
 export interface ObservacionPago {
-    /** Instante en que Jichi lo detectó. */
+    /** Instante en que El Pescador lo detectó. */
     desde: string;
     /** Cómo está la liquidación en SIREB mientras tanto. */
     estado_liquidacion: 'pendiente' | 'vencida' | 'anulada';

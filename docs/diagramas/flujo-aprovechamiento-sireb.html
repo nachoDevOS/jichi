@@ -15,7 +15,7 @@
     --apagado: #8a97a8;
     --linea: #263241;
     --panel: #22c5dc;
-    --jichi: #34d399;
+    --pescador: #34d399;
     --sireb: #a78bfa;
     --recaud: #fb7185;
     --ok: #4ade80;
@@ -65,7 +65,7 @@ svg { display: block; min-width: 1100px; width: 100%; height: auto; }
 <body>
 <main>
     <h1>Autorización de Pesca: registro, pago en SIREB y aprobación</h1>
-    <p class="bajada">El circuito desde el 02/10/2026: Jichi registra y aprueba; el pago se carga y se valida en Recaudaciones (SIREB). Carnet, faena y guía siguen el mismo camino.</p>
+    <p class="bajada">El circuito desde el 02/10/2026: El Pescador registra y aprueba; el pago se carga y se valida en Recaudaciones (SIREB). Carnet, faena y guía siguen el mismo camino.</p>
 
     <div class="lienzo">
     <svg viewBox="0 0 1440 830" role="img" aria-label="Diagrama de carriles del registro, el pago en SIREB y la aprobación de la autorización">
@@ -88,9 +88,9 @@ svg { display: block; min-width: 1100px; width: 100%; height: auto; }
 
         <!-- Carriles -->
         <rect class="carril" x="80" y="62" width="1340" height="138" rx="10"/>
-        <text class="titulo-carril" x="96" y="82">01 / Ventanilla · panel de Jichi</text>
+        <text class="titulo-carril" x="96" y="82">01 / Ventanilla · panel de El Pescador</text>
         <rect class="carril" x="80" y="210" width="1340" height="160" rx="10"/>
-        <text class="titulo-carril" x="652" y="230">02 / Jichi · servidor</text>
+        <text class="titulo-carril" x="652" y="230">02 / El Pescador · servidor</text>
         <rect class="carril" x="80" y="380" width="1340" height="130" rx="10"/>
         <text class="titulo-carril" x="652" y="400">03 / SIREB · API</text>
         <rect class="carril" x="80" y="520" width="1340" height="130" rx="10"/>
@@ -249,8 +249,8 @@ svg { display: block; min-width: 1100px; width: 100%; height: auto; }
     </div>
 
     <div class="leyenda">
-        <span><i style="border-color:#22c5dc"></i>Panel de Jichi (ventanilla)</span>
-        <span><i style="border-color:#34d399"></i>Servidor de Jichi</span>
+        <span><i style="border-color:#22c5dc"></i>Panel de El Pescador (ventanilla)</span>
+        <span><i style="border-color:#34d399"></i>Servidor de El Pescador</span>
         <span><i style="border-color:#a78bfa"></i>Llamada a la API de SIREB</span>
         <span><i style="border-color:#fb7185"></i>Recaudaciones (SIREB)</span>
         <span><i style="border-color:#fbbf24"></i>Queda esperando</span>
@@ -259,8 +259,8 @@ svg { display: block; min-width: 1100px; width: 100%; height: auto; }
 
     <div class="notas">
         <div class="nota"><b>La clave se guarda antes de llamar.</b> La <code>Idempotency-Key</code> (un uuid) queda en la autorización dentro de la transacción; el POST va después del commit. Ante red, timeout o 5xx se reintenta con la <b>misma</b> clave, y SIREB devuelve la liquidación original: no hay dos deudas.</div>
-        <div class="nota"><b>SIREB no avisa: Jichi pregunta</b> por el <b>id</b> de la liquidación (<code>sireb_liquidacion_id</code>), no por el código público. Lo hace el botón «Verificar pago» y <code>jichi:verificar-pagos</code> cada 10 minutos (necesita el cron de Laravel).</div>
-        <div class="nota"><b>Aprobar mantiene las reglas de Jichi</b> (<code>RevisarCupoService::aprobar()</code>): fecha de emisión y vencimiento de la gestión. El recibo copia el monto y la boleta que validó SIREB: número, banco y fecha.</div>
+        <div class="nota"><b>SIREB no avisa: El Pescador pregunta</b> por el <b>id</b> de la liquidación (<code>sireb_liquidacion_id</code>), no por el código público. Lo hace el botón «Verificar pago» y <code>pescador:verificar-pagos</code> cada 10 minutos (necesita el cron de Laravel).</div>
+        <div class="nota"><b>Aprobar mantiene las reglas de El Pescador</b> (<code>RevisarCupoService::aprobar()</code>): fecha de emisión y vencimiento de la gestión. El recibo copia el monto y la boleta que validó SIREB: número, banco y fecha.</div>
         <div class="nota"><b>Corregir o eliminar un pendiente</b> anula antes su liquidación en SIREB (<code>PATCH …/anular</code>); corregir registra otra con clave nueva. Si SIREB no anula —ya tiene un pago—, no se cambia nada.</div>
     </div>
 </main>

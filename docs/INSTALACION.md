@@ -1,4 +1,4 @@
-# Jichi — Instalación en desarrollo
+# El Pescador — Instalación en desarrollo
 
 Sistema de recaudación, certificación y credenciales del Gobierno Autónomo
 Departamental del Beni.
@@ -82,14 +82,14 @@ desde las pantallas, porque cada una necesita su precio y su liquidación en
 SIREB.
 
 > Para registrar trámites hace falta que SIREB responda: sin precio no se emite.
-> `php artisan jichi:sireb` prueba la conexión. Ver
+> `php artisan pescador:sireb` prueba la conexión. Ver
 > [modulos/SIREB.md](modulos/SIREB.md).
 
 ### Usuarios sembrados
 
 Contraseña común: **`password`**. Es el valor por defecto de
-`jichi.password_semilla`, y **no está en `.env`**: si hace falta otra, se agrega
-ahí la línea `JICHI_SEED_PASSWORD` y la toma. **Cambiar antes de cualquier
+`pescador.password_semilla`, y **no está en `.env`**: si hace falta otra, se agrega
+ahí la línea `PESCADOR_SEED_PASSWORD` y la toma. **Cambiar antes de cualquier
 despliegue.**
 
 | Rol | Correo |
@@ -130,7 +130,7 @@ En un servidor sin Coolify, la misma línea en el cron:
 * * * * * cd /ruta/a/jichi && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Corre `jichi:verificar-pagos` cada 10 minutos, con topes para no cargar el
+Corre `pescador:verificar-pagos` cada 10 minutos, con topes para no cargar el
 servidor: 150 consultas u 8 minutos por pasada, no repite lo que el portal
 consultó hace menos de 2 minutos, y si SIREB no responde corta la pasada y espera
 2 minutos. **No hace falta trabajador de cola:** lo que pide el portal corre

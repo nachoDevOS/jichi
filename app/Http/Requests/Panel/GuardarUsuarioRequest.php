@@ -30,7 +30,7 @@ class GuardarUsuarioRequest extends FormRequest
     /** Sin Ibare todos entran por correo; con Ibare, solo el administrador. */
     public function llevaClave(): bool
     {
-        return ! config('jichi.ibare.activo') || $this->input('rol') === RolSistema::Administrador->value;
+        return ! config('pescador.ibare.activo') || $this->input('rol') === RolSistema::Administrador->value;
     }
 
     /**
@@ -38,7 +38,7 @@ class GuardarUsuarioRequest extends FormRequest
      */
     public function rules(): array
     {
-        $ibare = (bool) config('jichi.ibare.activo');
+        $ibare = (bool) config('pescador.ibare.activo');
         $sinClave = ! $this->llevaClave();
         /** @var User|null $usuario */
         $usuario = $this->route('usuario');

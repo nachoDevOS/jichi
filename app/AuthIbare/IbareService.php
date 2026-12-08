@@ -16,7 +16,7 @@ use Throwable;
 
 /**
  * Login con Ibare: Authorization Code + PKCE. Ibare autentica y revisa el
- * contrato; Jichi solo resuelve QUÉ usuario suyo es. Ver docs/modulos/IBARE.md.
+ * contrato; El Pescador solo resuelve QUÉ usuario suyo es. Ver docs/modulos/IBARE.md.
  */
 class IbareService
 {
@@ -26,7 +26,7 @@ class IbareService
 
     public function activo(): bool
     {
-        return (bool) config('jichi.ibare.activo');
+        return (bool) config('pescador.ibare.activo');
     }
 
     /** Arma la URL de autorización y guarda en sesión el `state` y el verificador PKCE. */
@@ -39,7 +39,7 @@ class IbareService
 
         return $this->url('/oauth/authorize').'?'.http_build_query([
             'response_type' => 'code',
-            'client_id' => config('jichi.ibare.client_id'),
+            'client_id' => config('pescador.ibare.client_id'),
             'redirect_uri' => $this->redirectUri(),
             'state' => $state,
             'code_challenge' => $this->base64Url(hash('sha256', $verificador, true)),
@@ -48,7 +48,7 @@ class IbareService
     }
 
     /**
-     * Procesa la vuelta de Ibare y devuelve el usuario de Jichi que corresponde.
+     * Procesa la vuelta de Ibare y devuelve el usuario de El Pescador que corresponde.
      *
      * @throws IbareException
      */
@@ -77,7 +77,7 @@ class IbareService
         $usuario = User::where('mamore_id', $mamoreId)->where('activo', true)->first();
 
         if (! $usuario) {
-            Log::info("Ibare: el funcionario {$mamoreId} intentó entrar sin cuenta en Jichi.");
+            Log::info("Ibare: el funcionario {$mamoreId} intentó entrar sin cuenta en El Pescador.");
 
             throw IbareException::sinCuenta();
         }
@@ -89,11 +89,11 @@ class IbareService
     {
         try {
             $respuesta = Http::asForm()->acceptJson()
-                ->timeout(config('jichi.ibare.timeout'))
+                ->timeout(config('pescador.ibare.timeout'))
                 ->post($this->url('/oauth/token'), [
                     'grant_type' => 'authorization_code',
-                    'client_id' => config('jichi.ibare.client_id'),
-                    'client_secret' => config('jichi.ibare.client_secret'),
+                    'client_id' => config('pescador.ibare.client_id'),
+                    'client_secret' => config('pescador.ibare.client_secret'),
                     'redirect_uri' => $this->redirectUri(),
                     'code' => $codigo,
                     'code_verifier' => $verificador,
@@ -125,7 +125,7 @@ class IbareService
 
         $destinatarios = (array) ($datos->aud ?? []);
 
-        if (! in_array(config('jichi.ibare.client_id'), $destinatarios, true)
+        if (! in_array(config('pescador.ibare.client_id'), $destinatarios, true)
             || ($datos->tipo_sujeto ?? null) !== 'funcionario'
             || empty($datos->sub)) {
             throw IbareException::tokenInvalido();
@@ -156,7 +156,7 @@ class IbareService
     {
         return Cache::remember(self::CACHE_JWKS, now()->addHour(), function () {
             try {
-                $respuesta = Http::acceptJson()->timeout(config('jichi.ibare.timeout'))->get($this->url('/.well-known/jwks.json'));
+                $respuesta = Http::acceptJson()->timeout(config('pescador.ibare.timeout'))->get($this->url('/.well-known/jwks.json'));
             } catch (ConnectionException) {
                 throw IbareException::noResponde();
             }
@@ -177,7 +177,7 @@ class IbareService
 
     private function url(string $ruta): string
     {
-        return config('jichi.ibare.url').$ruta;
+        return config('pescador.ibare.url').$ruta;
     }
 
     private function base64Url(string $binario): string

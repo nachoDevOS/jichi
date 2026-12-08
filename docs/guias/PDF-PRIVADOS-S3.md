@@ -1,6 +1,6 @@
 # PDF privados en S3 con enlaces firmados — guía para llevar a otro sistema
 
-> Escrito el 23/10/2026 a partir de lo que se hizo en Jichi. Sirve para cualquier
+> Escrito el 23/10/2026 a partir de lo que se hizo en El Pescador. Sirve para cualquier
 > sistema **Laravel** que guarde documentos con datos personales en S3 o en
 > DigitalOcean Spaces. Los nombres de clases son de ejemplo: cambialos por los tuyos.
 

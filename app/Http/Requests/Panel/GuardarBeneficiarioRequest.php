@@ -80,12 +80,12 @@ class GuardarBeneficiarioRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
 
             // La foto se imprime en el carnet. El peso y los formatos salen de
-            // config/jichi.php, que es donde vive el límite único del sistema.
+            // config/pescador.php, que es donde vive el límite único del sistema.
             'foto' => [
                 'nullable',
                 'image',
-                'mimes:'.implode(',', config('jichi.archivos.extensiones_imagen')),
-                'max:'.config('jichi.archivos.max_kb'),
+                'mimes:'.implode(',', config('pescador.archivos.extensiones_imagen')),
+                'max:'.config('pescador.archivos.max_kb'),
             ],
             'quitar_foto' => ['boolean'],
         ];
@@ -138,7 +138,7 @@ class GuardarBeneficiarioRequest extends FormRequest
             '*.max' => 'El campo :attribute no puede tener más de :max caracteres.',
             'email.email' => 'El correo electrónico no tiene un formato válido.',
             'foto.image' => 'La foto debe ser una imagen.',
-            'foto.max' => 'La foto no puede pesar más de '.round(config('jichi.archivos.max_kb') / 1024, 1).' MB.',
+            'foto.max' => 'La foto no puede pesar más de '.round(config('pescador.archivos.max_kb') / 1024, 1).' MB.',
         ];
     }
 

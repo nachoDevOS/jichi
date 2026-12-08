@@ -59,8 +59,8 @@ class ClaveAppController extends Controller
         return Inertia::render('panel/seguridad/claves-app', [
             'claves' => $claves,
             'modo' => [
-                'obligatoria' => (bool) config('jichi.app.clave_obligatoria'),
-                'version_minima' => config('jichi.app.version_minima'),
+                'obligatoria' => (bool) config('pescador.app.clave_obligatoria'),
+                'version_minima' => config('pescador.app.version_minima'),
             ],
         ]);
     }

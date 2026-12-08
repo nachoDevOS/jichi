@@ -56,7 +56,7 @@ export interface UsuarioFila {
 export interface ClaveAppFila {
     id: number;
     nombre: string;
-    /** Solo la parte pública, `7|jichiapp_…`: la clave entera no se vuelve a mostrar. */
+    /** Solo la parte pública, `7|pescadorapp_…`: la clave entera no se vuelve a mostrar. */
     inicio: string | null;
     generada_por: string | null;
     creada: string | null;
@@ -67,7 +67,7 @@ export interface ClaveAppFila {
     puede_revocarse: boolean;
 }
 
-/** Cómo está configurada la puerta de la API (config/jichi.php › app). */
+/** Cómo está configurada la puerta de la API (config/pescador.php › app). */
 export interface ModoClaveApp {
     obligatoria: boolean;
     version_minima: string | null;

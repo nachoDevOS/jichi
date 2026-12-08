@@ -22,7 +22,7 @@ return new class extends Migration
             $table->unsignedBigInteger('emitible_id');
 
             $table->string('disco', 20)->comment('s3 en producción; local en desarrollo sin s3');
-            $table->string('ruta')->comment('Dentro del disco, privado: se sirve a través de Jichi');
+            $table->string('ruta')->comment('Dentro del disco, privado: se sirve a través de El Pescador');
             $table->char('sha256', 64)->comment('Huella del archivo: prueba que nadie lo tocó');
             $table->unsignedInteger('bytes');
             $table->string('motivo', 500)->nullable()->comment('Por qué se regeneró; null en la primera emisión');

@@ -7,7 +7,7 @@
 > [MER.md](MER.md), mandan ellos** y la nota está vieja: borrala o corregila.
 > Revisado el 03/10/2026: se sacaron las secciones de archivos que ya no
 > existen (Caja, `pagos`, `CobrarService`…) y las notas del circuito viejo
-> —depósitos en Jichi, enviar a revisión, firma, el estado `vencido`—, y se
+> —depósitos en El Pescador, enviar a revisión, firma, el estado `vencido`—, y se
 > reescribieron las de los estados y la corrección de la autorización. Puede
 > quedar alguna mención suelta del modelo anterior dentro de una nota que sigue
 > valiendo en lo demás. Lo sacado está en el historial de git.
@@ -38,7 +38,7 @@
    Importe de Alevines       la solicitud de alevines
    Autorización de Pesca     el aprovechamiento pesquero
    Guía única de Transporte  la guía que acompaña un cargamento
-   Cédulas                   ← LA CREDENCIAL. Esto es lo que emite Jichi
+   Cédulas                   ← LA CREDENCIAL. Esto es lo que emite El Pescador
    Otros
    Este sistema emite **carnets**, que en el mostrador se llaman «cédula de
    pescador». Cobre lo que cobre —emisión inicial o actualización, Pescador o
@@ -71,7 +71,7 @@
    PENDIENTE ──(SIREB: pagada)──▶ APROBADO ──▶ AGOTADO (se usaron los kilos)
    (borrador)  │                      └──[revocar]──▶ REVOCADO
                └──(SIREB: vencida, sin pago)──▶ NO_PAGADO
-   No hay revisión ni firma en Jichi (02/10/2026): pagado en SIREB es aprobado.
+   No hay revisión ni firma en El Pescador (02/10/2026): pagado en SIREB es aprobado.
    Un cupo PENDIENTE no emite faenas: lo que autoriza a pescar es la concesión
    pagada, no el papel a medio llenar.
    NO HAY `vencido` (03/10/2026). La vigencia —hasta el 31/12 de su gestión— la
@@ -602,7 +602,7 @@
 
 ### Las listas fijas que necesitan los dos formularios de beneficiario.
 
-   Salen de config/jichi.php y no de acá porque las mismas provincias las
+   Salen de config/pescador.php y no de acá porque las mismas provincias las
    pide más de una pantalla: escritas dos veces, tarde o temprano una se
    queda sin actualizar.
 
@@ -1532,7 +1532,7 @@
 
 ### ¿EL TOPE DE LA BOLSA MADRE SE HACE CUMPLIR?
 
-   Sale de `jichi.aprovechamiento.estricto`, que a su vez lee
+   Sale de `pescador.aprovechamiento.estricto`, que a su vez lee
    APROVECHAMIENTO_ESTRICTO del .env. Por defecto TRUE: un sistema que
    arranca sin control y hay que acordarse de encender no controla nada.
    Vive en el modelo y no repartido por los servicios y las pantallas porque
@@ -1854,7 +1854,7 @@
 
    UNO POR DOCUMENTO: `recibible` es polimórfica y el par es único. Lo emite
    ConfirmarPagoService al aprobar (02/10/2026; antes un recibo agrupaba varios
-   pagos cargados en Jichi).
+   pagos cargados en El Pescador).
    EL MONTO SE COPIA; EL TITULAR VA POR ID (20/09/2026, a pedido)
    `monto_total`, `concepto` y el pago de SIREB se congelan al emitir. El nombre y
    la cédula se leen del padrón al imprimir, para que un apellido mal tipeado se
@@ -2296,7 +2296,7 @@
 ### APROBAR Y REVOCAR UN APROVECHAMIENTO
 
    PENDIENTE ──(SIREB: pagada)──▶ APROBADO ──▶ recién acá emite faenas
-   No hay revisión ni firma en Jichi (02/10/2026): aprobar lo dispara
+   No hay revisión ni firma en El Pescador (02/10/2026): aprobar lo dispara
    ConfirmarPagoService cuando SIREB da la liquidación por pagada, y este
    servicio solo conserva las reglas propias —estado, fila bloqueada— y escribe
    las fechas de emisión. Revocar es la sanción, con motivo, y no se revierte:
@@ -2437,7 +2437,7 @@
 
 ### Lee el tamaño pedido y lo deja en un valor permitido.
 
-   El valor por defecto sale de `config('jichi.por_pagina')`, que es el del
+   El valor por defecto sale de `config('pescador.por_pagina')`, que es el del
    sistema entero. Si alguien lo cambiara ahí por un número que no está
    entre las opciones, el selector quedaría marcando una opción que no es
    la que se ve; por eso en ese caso se cae a la primera de la lista, que
@@ -2741,7 +2741,7 @@
    POR AHORA ES UNA SOLA, con el rol `administrador`, que tiene todos los
    permisos. Cuando la unidad defina quién firma qué se agregan los demás roles
    al enum RolSistema y acá sus cuentas.
-   La contraseña sale de config/jichi.php, NO de env() directamente. Motivo: en
+   La contraseña sale de config/pescador.php, NO de env() directamente. Motivo: en
    producción se corre `php artisan config:cache`, y desde ese momento env()
    devuelve null fuera de los archivos de config/. Si acá se usara env(), el
    usuario quedaría con la contraseña por defecto 'password' sin que nadie se
@@ -2942,7 +2942,7 @@
    Consecuencia práctica: cada archivo nuevo en pages/ queda disponible solo,
    sin registrarlo en ninguna lista.
 
-## `resources/js/components/comunes/logo-jichi.tsx`
+## `resources/js/components/comunes/logo-pescador.tsx`
 
 ### Escudo del Gobierno Autónomo Departamental del Beni.
 
@@ -2950,7 +2950,7 @@
    el mismo que va impreso en la cédula de pescador y en los talonarios.
    OJO CON EL FONDO. El archivo trae el texto «GOBIERNO AUTÓNOMO DEPARTAMENTAL
    DEL BENI» en verde oscuro debajo del escudo. Sobre la barra lateral azul ese
-   texto desaparece, por eso MarcaJichi lo apoya sobre un recuadro blanco. Si
+   texto desaparece, por eso MarcaPescador lo apoya sobre un recuadro blanco. Si
    alguna vez hace falta el escudo suelto —sin la leyenda— conviene recortar una
    segunda versión del PNG en vez de escalar esta, que a tamaño chico se vuelve
    una mancha verde.
@@ -3561,7 +3561,7 @@
    equivocado.
    VALIDA ANTES DE ACEPTAR
    Tipo y peso, con las mismas reglas que el servidor —salen de
-   `useArchivos()`, que las recibe de config/jichi.php—. Un archivo que no pasa
+   `useArchivos()`, que las recibe de config/pescador.php—. Un archivo que no pasa
    no se guarda en el formulario: se muestra el motivo y el campo queda vacío,
    para que no se pueda enviar algo que va a rebotar.
    Eso NO reemplaza la validación del servidor, que sigue siendo la que manda.
@@ -3586,7 +3586,7 @@
    La regla de verdad sigue estando en el servidor. Ver
    `RegistrarSolicitudRequest` y `GuardarBeneficiarioRequest`.
    EL NÚMERO NO ESTÁ ESCRITO ACÁ
-   Sale de `config/jichi.php` y llega por Inertia, igual que el símbolo de la
+   Sale de `config/pescador.php` y llega por Inertia, igual que el símbolo de la
    moneda. Escrito a mano en este archivo, el día que el límite cambie en el
    servidor esta pantalla seguiría diciendo el número viejo: el operador leería
    «hasta 4 MB» y el sistema le rechazaría un archivo de 3,5 MB sin que nadie
@@ -4569,7 +4569,7 @@
 
 ### Qué archivos acepta el sistema y hasta cuánto pesan.
 
-   Sale de `config/jichi.php`, no de un número escrito en React: es el mismo que
+   Sale de `config/pescador.php`, no de un número escrito en React: es el mismo que
    usan las reglas de validación del servidor. Se lee con el hook
    `useArchivos()`.
 
@@ -5198,7 +5198,7 @@
 
 ### Comandos de consola
 
-   El scheduler: `jichi:verificar-pagos` cada 10 minutos, sin solaparse. SIREB
+   El scheduler: `pescador:verificar-pagos` cada 10 minutos, sin solaparse. SIREB
    no avisa (no tiene webhooks), así que esto pregunta por cada documento
    pendiente con su liquidación registrada: aprueba lo pagado y marca «No
    pagado» lo vencido sin pago. En producción necesita el cron de Laravel
@@ -5207,7 +5207,7 @@
 
 ## `routes/web.php`
 
-### Mapa de rutas de Jichi
+### Mapa de rutas de El Pescador
 
    Laravel carga automáticamente SOLO este archivo (así está declarado en
    bootstrap/app.php). Desde acá se incluyen los demás, agrupados por área,

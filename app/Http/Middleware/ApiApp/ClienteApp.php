@@ -34,7 +34,7 @@ class ClienteApp
     {
         $porIp = 'api-app-ip:'.$request->ip();
 
-        if (RateLimiter::tooManyAttempts($porIp, (int) config('jichi.app.pedidos_por_ip'))) {
+        if (RateLimiter::tooManyAttempts($porIp, (int) config('pescador.app.pedidos_por_ip'))) {
             return $this->rechazo('Demasiados pedidos. Espere un minuto y vuelva a intentar.', 'demasiados_pedidos', 429)
                 ->header('Retry-After', (string) RateLimiter::availableIn($porIp));
         }
@@ -45,7 +45,7 @@ class ClienteApp
         if ($token === null) {
             $this->anotarRechazo($request);
 
-            if (config('jichi.app.clave_obligatoria')) {
+            if (config('pescador.app.clave_obligatoria')) {
                 return $this->rechazo('Esta aplicación no está autorizada. Actualícela desde la tienda.', 'app_no_autorizada', 401);
             }
         } else {
@@ -83,7 +83,7 @@ class ClienteApp
     /** Sin versión mínima configurada no se controla. Sin el encabezado, o mal escrito, es vieja. */
     private function versionVieja(Request $request): bool
     {
-        $minima = config('jichi.app.version_minima');
+        $minima = config('pescador.app.version_minima');
 
         if (! $minima) {
             return false;
@@ -108,7 +108,7 @@ class ClienteApp
             'ip' => $request->ip(),
             'ruta' => $request->path(),
             'motivo' => $request->headers->has(self::ENCABEZADO_CLAVE) ? 'clave_invalida' : 'sin_clave',
-            'obligatoria' => (bool) config('jichi.app.clave_obligatoria'),
+            'obligatoria' => (bool) config('pescador.app.clave_obligatoria'),
             'agente' => mb_substr((string) $request->userAgent(), 0, 120),
         ]), 60);
     }

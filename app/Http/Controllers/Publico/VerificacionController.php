@@ -49,7 +49,7 @@ class VerificacionController extends Controller
 
             'institucion' => [
                 'municipio' => Configuracion::obtener('municipio.nombre'),
-                'sistema' => Configuracion::obtener('sistema.nombre', 'Jichi'),
+                'sistema' => Configuracion::obtener('sistema.nombre', 'El Pescador'),
                 'pie_legal' => Configuracion::obtener('documentos.pie_legal'),
             ],
         ]);

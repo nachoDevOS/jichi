@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Mapa de rutas de Jichi
+| Mapa de rutas de El Pescador
 */
 
 require __DIR__.'/publico.php';

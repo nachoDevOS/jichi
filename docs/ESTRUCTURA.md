@@ -71,7 +71,7 @@ app/
 ├── AuthIbare/              El login con Ibare, módulo cerrado
 ├── Support/                Piezas sin estado: Sql, Archivos, CodigoQr… (lo de la app, en Support/ApiApp/)
 ├── Traits/                 Auditable, Codificable, LiquidableSireb, HistorialSireb
-└── Console/Commands/       jichi:verificar-pagos, jichi:sireb
+└── Console/Commands/       pescador:verificar-pagos, pescador:sireb
 ```
 
 ### Dónde va un archivo nuevo del backend
@@ -102,7 +102,7 @@ routes/
 ├── portal.php     /mi-cuenta/...       middleware beneficiario, ninguna ruta recibe un id
 ├── api.php        /api/...             otros sistemas; hoy el webhook de SIREB. Lo carga bootstrap/app.php
 ├── api-app.php    /api/v1/portal/...   la app BeniDigital: token de Sanctum + beneficiario.app. Lo incluye api.php
-└── console.php    el scheduler: jichi:verificar-pagos cada 10 minutos
+└── console.php    el scheduler: pescador:verificar-pagos cada 10 minutos
 ```
 
 Las rutas de Ibare las carga su provider (`app/AuthIbare/rutas.php`).
@@ -248,12 +248,12 @@ antes en una SQLite descartable. Ver la regla 12 de CLAUDE.md.
 
 ## Configuración (`config/`)
 
-- **`config/jichi.php`** — los ajustes del sistema: SIREB, Ibare,
+- **`config/pescador.php`** — los ajustes del sistema: SIREB, Ibare,
   la semilla de departamentos. Todo valor que venga
   del `.env` pasa por acá.
 
   > **Regla que no se rompe nunca:** `env()` solo dentro de `config/`. En el
-  > resto del código, `config('jichi.lo_que_sea')`. Con `config:cache` activo,
+  > resto del código, `config('pescador.lo_que_sea')`. Con `config:cache` activo,
   > `env()` devuelve `null` fuera de `config/` y el error es silencioso.
 
 - **`config/permission.php`** y **`config/dompdf.php`** — publicados por sus

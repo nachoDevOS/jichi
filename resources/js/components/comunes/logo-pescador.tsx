@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 /**
  * Escudo del Gobierno Autónomo Departamental del Beni.
  */
-export function LogoJichi({ className }: { className?: string }) {
+export function LogoPescador({ className }: { className?: string }) {
     return (
         <img
             src="/image/icon.png"
@@ -13,7 +13,7 @@ export function LogoJichi({ className }: { className?: string }) {
     );
 }
 
-export function MarcaJichi({
+export function MarcaPescador({
     sigla,
     className,
 }: {
@@ -25,11 +25,11 @@ export function MarcaJichi({
             {/* El recuadro blanco es lo que hace legible al escudo sobre el
                 azul de la barra lateral. */}
             <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-white p-1">
-                <LogoJichi className="size-full" />
+                <LogoPescador className="size-full" />
             </span>
 
             <div className="leading-tight">
-                <p className="text-base font-bold tracking-tight">Jichi</p>
+                <p className="text-base font-bold tracking-tight">El Pescador</p>
                 <p className="text-[11px] tracking-wide uppercase opacity-70">
                     {sigla ?? 'GAD-BENI'}
                 </p>

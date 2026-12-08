@@ -12,7 +12,7 @@ use Inertia\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- *  Registro SIREB — lo que Jichi le pidió a SIREB (y a Ibare por el token) y lo
+ *  Registro SIREB — lo que El Pescador le pidió a SIREB (y a Ibare por el token) y lo
  *  que contestó, día por día. Lee los archivos de log; no hay tabla.
  */
 class RegistroSirebController extends Controller

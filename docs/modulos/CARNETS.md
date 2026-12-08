@@ -536,7 +536,7 @@ atiende `/verificar?code=` y `/verificar/{codigo}`; `Codificable::codigoDeTermin
 cuando un lector de QR «tipea» la URL en un buscador).
 
 **El dominio sale de `APP_URL`, y de ningún otro lado.** Hubo una clave aparte
-—`jichi.url_verificacion`, más una `sistema.url_verificacion` en la tabla— y las
+—`pescador.url_verificacion`, más una `sistema.url_verificacion` en la tabla— y las
 dos se retiraron el 22/09/2026: tres lugares que dicen el mismo dominio se
 contradicen el día que alguien cambia uno solo. Hoy la URL la arma
 `route('verificar.show', $codigo)`. Ver

@@ -1,4 +1,4 @@
-# Jichi en Docker
+# El Pescador en Docker
 
 Imagen para correr el sistema en un contenedor —hoy en local con Docker
 Desktop, mañana en Coolify—. Para levantarlo paso a paso: [docker.md](../docker.md), en la raíz. Tres archivos en la raíz:
@@ -21,7 +21,7 @@ docker compose exec app php artisan db:seed --class=CatalogoSeeder --force    # 
 ```
 
 Queda en **http://localhost:8090**, con `admin@admin.com` y la contraseña de
-`JICHI_SEED_PASSWORD` (por defecto `password`). PostgreSQL sale en el puerto
+`PESCADOR_SEED_PASSWORD` (por defecto `password`). PostgreSQL sale en el puerto
 **5433** del equipo, usuario, clave y base `jichi`.
 
 | Variable (en el `.env` del proyecto) | Para |
@@ -29,7 +29,7 @@ Queda en **http://localhost:8090**, con `admin@admin.com` y la contraseña de
 | `APP_KEY` | Obligatoria: compose la toma del `.env` y la pasa al contenedor |
 | `DOCKER_APP_PORT` | Otro puerto si 8090 está ocupado (8080 ya lo estaba) |
 | `DOCKER_APP_DEBUG` | `false` para ver las páginas de error como en producción |
-| `JICHI_SEED_PASSWORD` | La clave del administrador sembrado |
+| `PESCADOR_SEED_PASSWORD` | La clave del administrador sembrado |
 
 `docker compose down` apaga; `down -v` borra además la base y los adjuntos.
 
@@ -51,8 +51,8 @@ Queda en **http://localhost:8090**, con `admin@admin.com` y la contraseña de
 - **Adjuntos en disco local, en el volumen `adjuntos`** (`storage/app`). Para
   usar S3/Spaces se pasan `FILESYSTEM_DISK=s3` y las `AWS_*`.
 - **Límites de subida:** `upload_max_filesize=6M` (04/12/2026; antes 4M),
-  `post_max_size=16M`. El carnet sube cédula, aval y foto de hasta `JICHI_ARCHIVO_MAX_MB` (3 MB) en un solo POST — si se sube esa variable, subir también estos dos —, y
-  el pago manual un comprobante de hasta 5 MB (`JICHI_COMPROBANTE_PAGO_MAX_KB`). Un
+  `post_max_size=16M`. El carnet sube cédula, aval y foto de hasta `PESCADOR_ARCHIVO_MAX_MB` (3 MB) en un solo POST — si se sube esa variable, subir también estos dos —, y
+  el pago manual un comprobante de hasta 5 MB (`PESCADOR_COMPROBANTE_PAGO_MAX_KB`). Un
   archivo más grande que `upload_max_filesize` llega vacío y el operador ve «no se
   pudo subir»: este límite siempre por encima de las dos variables de peso.
 - **`storage/fonts` se crea en la imagen:** ahí DomPDF escribe su caché de fuentes.
@@ -75,7 +75,7 @@ En Coolify, con el build pack **Dockerfile**, corre **un solo contenedor**
 - **El cron va como «Scheduled Task» de Coolify** (Aplicación › Scheduled Tasks ›
   Add): comando `php artisan schedule:run`, frecuencia `* * * * *`, contenedor el
   de la app. Coolify lo ejecuta dentro del contenedor cada minuto y Laravel decide
-  qué toca —hoy, `jichi:verificar-pagos` cada `SIREB_MINUTOS_VERIFICACION` minutos (10)—. **Sin esta tarea nada
+  qué toca —hoy, `pescador:verificar-pagos` cada `SIREB_MINUTOS_VERIFICACION` minutos (10)—. **Sin esta tarea nada
   se aprueba solo.**
 - **No hace falta trabajador de cola** (08/10/2026): lo único que usaba la cola era
   `VerificarPagoJob`, y ahora corre con `dispatchAfterResponse()`, en el mismo
@@ -122,8 +122,8 @@ Lo que costó una caída de producción:
   `IBARE_JWKS_URL`, `IBARE_AUTHORIZE_URL`, `IBARE_TOKEN_URL`, `IBARE_REDIRECT_URI` (Ibare sale
   de `IBARE_URL`, `IBARE_CLIENT_ID` e `IBARE_CLIENT_SECRET`).
 - **Conviene agregar** `PHP_OPCACHE_ENABLE=1`: el arranque avisa «OPcache: Disabled».
-- **La clave de la app** (04/12/2026): `JICHI_APP_CLAVE_OBLIGATORIA` **no se pone** (vale `true`);
-  `JICHI_APP_VERSION_MINIMA` solo cuando haya que obligar a actualizar. Después del deploy, generar
+- **La clave de la app** (04/12/2026): `PESCADOR_APP_CLAVE_OBLIGATORIA` **no se pone** (vale `true`);
+  `PESCADOR_APP_VERSION_MINIMA` solo cuando haya que obligar a actualizar. Después del deploy, generar
   la clave en el panel de ese servidor y compilar la app con ella: sin clave la app no entra
   ([api/seguridad.md](api/seguridad.md) § 5).
 - `AUTORUN_ENABLED` no está puesta: al arrancar NO corren `migrate`, `storage:link` ni los
@@ -140,7 +140,7 @@ Lo que costó una caída de producción:
 2. **Mirar Runtime Logs completos** («All», no 100 líneas). Si se cortan en «defining user
    bundles … deprecated», es la ruta de s6 (arriba).
 3. «no available server» (503) o «404 page not found» de Traefik: el contenedor no está
-   *healthy* y Traefik le quitó la ruta. No es un error de Jichi.
+   *healthy* y Traefik le quitó la ruta. No es un error de El Pescador.
 4. Para probar sin tocar producción: una segunda aplicación en Coolify con el mismo repositorio,
    dominio `sslip.io` y Exposed ports **8000**. Ojo: si usa la misma base, los datos son los
    mismos; borrarla al terminar.

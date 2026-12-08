@@ -1,16 +1,16 @@
-# Jichi en local con Docker: la app en http://localhost:8090 y su PostgreSQL.
+# El Pescador en local con Docker: la app en http://localhost:8090 y su PostgreSQL.
 # APP_KEY sale del .env del proyecto (compose lo lee para interpolar).
 # Uso y primer arranque: docker.md; decisiones: docs/DOCKER-TECNICO.md.
 
 services:
   app:
     build: .
-    image: jichi:local
+    image: pescador:local
     ports:
       # El contenedor escucha en el 8000 (Dockerfile); afuera, 8090 o DOCKER_APP_PORT
       - "${DOCKER_APP_PORT:-8090}:8000"
     environment:
-      APP_NAME: Jichi
+      APP_NAME: "El Pescador"
       # production: el seeder no vacía el dominio ni pide Faker (no está instalado)
       APP_ENV: production
       APP_DEBUG: "${DOCKER_APP_DEBUG:-true}"
@@ -32,12 +32,12 @@ services:
       QUEUE_CONNECTION: database
       FILESYSTEM_DISK: local
 
-      JICHI_SEED_PASSWORD: "${JICHI_SEED_PASSWORD:-password}"
+      PESCADOR_SEED_PASSWORD: "${PESCADOR_SEED_PASSWORD:-password}"
 
       # serversideup/php: al arrancar corre storage:link, migrate --force y los caches
       AUTORUN_ENABLED: "true"
       PHP_OPCACHE_ENABLE: "1"
-      # Por encima de JICHI_ARCHIVO_MAX_MB (3 MB) y del comprobante de pago (5 MB): si se suben, subir esto también
+      # Por encima de PESCADOR_ARCHIVO_MAX_MB (3 MB) y del comprobante de pago (5 MB): si se suben, subir esto también
       PHP_UPLOAD_MAX_FILE_SIZE: 6M
       PHP_POST_MAX_SIZE: 16M
       HEALTHCHECK_PATH: /up

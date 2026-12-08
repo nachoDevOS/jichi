@@ -57,7 +57,7 @@ export default function ClavesApp({ claves, modo }: { claves: ClaveAppFila[]; mo
                         <ShieldAlert className="mt-0.5 size-4 shrink-0" />
                         <span>
                             <strong>Modo aviso:</strong> la API todavía acepta pedidos sin clave y solo los anota en el log
-                            (<code>JICHI_APP_CLAVE_OBLIGATORIA=false</code>). Cuando la app con clave esté publicada, hay que
+                            (<code>PESCADOR_APP_CLAVE_OBLIGATORIA=false</code>). Cuando la app con clave esté publicada, hay que
                             pasarlo a <code>true</code>.
                         </span>
                     </p>

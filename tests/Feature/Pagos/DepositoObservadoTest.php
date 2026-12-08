@@ -40,7 +40,7 @@ class DepositoObservadoTest extends TestCase
         Storage::fake('public');
         Storage::fake('s3');
         $this->simularSireb();
-        config(['jichi.sireb.webhook_secreto' => self::SECRETO]);
+        config(['pescador.sireb.webhook_secreto' => self::SECRETO]);
 
         $this->pescador = $this->beneficiarioConCuenta();
         $this->pescadorListo($this->pescador->beneficiario);
@@ -199,7 +199,7 @@ class DepositoObservadoTest extends TestCase
     private function funcionario(): User
     {
         $this->seed(RolPermisoSeeder::class);
-        $usuario = User::query()->firstOrCreate(['email' => 'v@jichi.test'], ['name' => 'Ventanilla', 'password' => 'x', 'activo' => true]);
+        $usuario = User::query()->firstOrCreate(['email' => 'v@pescador.test'], ['name' => 'Ventanilla', 'password' => 'x', 'activo' => true]);
         $usuario->syncRoles([RolSistema::Administrador->value]);
 
         return $usuario;

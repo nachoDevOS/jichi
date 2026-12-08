@@ -63,7 +63,7 @@ export function useArchivos() {
         /** Para el atributo `accept` del <input type="file">. */
         acepta: archivos.mimes,
         aceptaImagen: archivos.mimes_imagen,
-        /** El comprobante del pago manual a SIREB: su peso, de config/jichi.php. */
+        /** El comprobante del pago manual a SIREB: su peso, de config/pescador.php. */
         comprobantePago: { maxKb: archivos.comprobante_pago_max_kb, maxMb: enMb(archivos.comprobante_pago_max_kb) },
         validar,
     };

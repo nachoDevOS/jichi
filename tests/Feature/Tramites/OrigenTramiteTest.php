@@ -56,7 +56,7 @@ class OrigenTramiteTest extends TestCase
         $this->cuenta = $this->beneficiarioConCuenta();
 
         $this->seed(RolPermisoSeeder::class);
-        $this->funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $this->funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $this->funcionario->assignRole(RolSistema::Administrador->value);
     }
 

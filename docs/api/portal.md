@@ -677,7 +677,7 @@ si la liquidación está `pagada`, **aprueba el trámite y emite el recibo**
 | `tramite` | El documento como queda después de la consulta (objeto `documento`) |
 
 - Con `pagado: false`, la app puede volver a preguntar en unos segundos. Si el titular cierra
-  la app, el trámite igual se aprueba (webhook de SIREB o `jichi:verificar-pagos`).
+  la app, el trámite igual se aprueba (webhook de SIREB o `pescador:verificar-pagos`).
 - **404** `{ "message": "No encontramos ese trámite entre los suyos." }`: lo ajeno y lo
   inexistente dan **el mismo** 404, para no confirmar que un código existe
   (`EstadoTramiteTest::test_lo_ajeno_y_lo_inexistente_dan_el_mismo_404`).

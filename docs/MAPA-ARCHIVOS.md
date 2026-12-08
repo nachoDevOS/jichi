@@ -20,7 +20,7 @@ Panel ─▶ Controller ─▶ Emitir*Service / OtorgarCupoService   (crea PENDI
                           └─ LiquidarSirebService ─▶ SirebService ─▶ SIREB (POST /liquidaciones)
 Ficha ─▶ «Cargar pago»    ─▶ CargarPagoService   ─▶ SIREB (POST /pago-manual)   — solo carga
 Ficha ─▶ «Verificar pago» ─▶ ConfirmarPagoService ─▶ SIREB (GET /liquidaciones/{id})
-jichi:verificar-pagos ─────┘   ├─ pagada    ─▶ Revisar*Service::aprobar() + Recibo  ─▶ APROBADO
+pescador:verificar-pagos ─────┘   ├─ pagada    ─▶ Revisar*Service::aprobar() + Recibo  ─▶ APROBADO
                                └─ vencida / anulada ─▶ sigue PENDIENTE: «Generar nueva liquidación»
 Eliminar ─▶ Servicio::eliminar() ─▶ LiquidarSirebService::anular() (consulta antes: con pago no borra)
 ```
@@ -65,14 +65,14 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | `RenovarLiquidacionService.php` | 180 | «Generar nueva liquidación» (08/10/2026) | Solo con la vencida sin pago. Pide el precio de HOY de **la misma tarifa** del trámite (la guía, renglón por renglón). Escribe con la fila bloqueada y envía después del commit. No cambia el estado |
 | `DepositoObservadoService.php` | 66 | SIREB rechazó un depósito ANTES de aprobarlo (webhook `pago_rechazado`, 03/12/2026) | `anotar()` escribe `sireb_envio.rechazo` (boleta, `pago_id`, desde) solo si el trámite sigue abierto y la liquidación es la suya, y después del commit avisa por Reverb al panel y al portal. El trámite sigue pendiente. Ver modulos/SIREB.md § Depósito observado |
 | `PagoObservadoService.php` | 111 | El pago que Tesorería observa DESPUÉS de confirmado (02/12/2026) | El trámite **sigue aprobado**: `revisar()` solo escribe la marca `sireb_envio.observacion` (observado, vencida/anulada mientras tanto, o regularizado con `regularizado_el`). Ignora lo abierto. No emite recibo ni cambia el estado. Ver modulos/SIREB.md § Pago observado |
-| `CargarPagoService.php` | 129 | Carga en SIREB el pago de un trámite | **Solo carga.** Antes consulta: sin pago y `pendiente`, o `vencida` con el depósito de hasta el vencimiento (`diaDeVencimiento()`); si no, no carga y corre `verificar()`. El comprobante es obligatorio (HU-104, 03/12/2026): va a SIREB en multipart y se guarda copia en `sireb_envio.comprobante` (uno solo), con el tope de `jichi.archivos.comprobante_pago_max_kb` (.env). Un mensaje por cada 422 de SIREB |
+| `CargarPagoService.php` | 129 | Carga en SIREB el pago de un trámite | **Solo carga.** Antes consulta: sin pago y `pendiente`, o `vencida` con el depósito de hasta el vencimiento (`diaDeVencimiento()`); si no, no carga y corre `verificar()`. El comprobante es obligatorio (HU-104, 03/12/2026): va a SIREB en multipart y se guarda copia en `sireb_envio.comprobante` (uno solo), con el tope de `pescador.archivos.comprobante_pago_max_kb` (.env). Un mensaje por cada 422 de SIREB |
 | `DefinirTarifasService.php` | 100 | Las tarifas definidas de un arancel: etiqueta y tarifa de SIREB | Solo tarifas del servicio que SIREB tiene hoy. Carnet: una fila por clave fija. Los de la unidad: por id, y lo que no viene se da de baja una por una (auditoría) |
 | `CorrelativoService.php` | 78 | Números correlativos con la fila bloqueada | `siguienteContinuo()` (año 0, no reinicia) para lo impreso: recibo, autorización, faena, guía. `siguienteNumero()` por gestión: el registro del carnet. `rellenar()` → seis dígitos |
 | `CobroQrService.php` | — | El cobro por QR (23/11/2026) | `qr()` pide el QR a SIREB y lo muestra tal cual (real o de prueba; `503` → depósito); `estado()` pregunta si ya se pagó, como mucho cada 15 s por trámite; `simularPago()` solo con un QR `simulado`. Ver modulos/PAGO-QR.md |
 | `DocumentoEmitidoService.php` | — | El PDF guardado de cada papel (23/10/2026) | `respuesta()`/`contenido()` entregan el guardado (o lo arman si falta); `emitirAlAprobar()` lo llama `ConfirmarPagoService` con `defer()`; `resumen()` da a la ficha el enlace firmado para abrir S3 directo. Ver modulos/DOCUMENTOS-EMITIDOS.md |
 | `CodigoService.php` | 88 | El código de verificación de 16 caracteres | `asignar()` es idempotente: un reenvío no gasta otro código |
 | `CuentaPortalService.php` | 97 | Cuentas del portal | Clave temporal, obligatoria de cambiar. Esas cuentas nunca llevan roles |
-| `ClaveAppService.php` | 50 | Las claves de la app (`X-App-Key`, 04/12/2026) | `generar()` crea el `ClienteApi` y su token de Sanctum (`cliente-app`, prefijo `jichiapp_`) y devuelve la clave en claro UNA vez; `revocar()` borra el token y da de baja con el motivo. Copia `createToken()` porque `ClienteApi` no usa `HasApiTokens` a propósito |
+| `ClaveAppService.php` | 50 | Las claves de la app (`X-App-Key`, 04/12/2026) | `generar()` crea el `ClienteApi` y su token de Sanctum (`cliente-app`, prefijo `pescadorapp_`) y devuelve la clave en claro UNA vez; `revocar()` borra el token y da de baja con el motivo. Copia `createToken()` porque `ClienteApi` no usa `HasApiTokens` a propósito |
 | `GestionarRolService.php` | 85 | Crear, editar y eliminar roles | El de `RolSistema` no se toca; con usuarios no se borra. `syncPermissions` no dispara eventos: el cambio se audita a mano (agregó/quitó) |
 
 ## `app/Sireb/` — cliente de Recaudaciones
@@ -82,7 +82,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | `SirebService.php` | 277 | Token de Ibare (client_credentials) en caché. `servicios()` en caché `SIREB_CACHE_MINUTOS` (2 min; «Actualizar desde SIREB» la borra); `tarifa()` sin caché. Liquidaciones: `registrarLiquidacion()`, `liquidacion()`, `registrarPagoManual()`, `anularLiquidacion()`, `liquidaciones()` (el listado paginado, para la revisión diaria de pagos observados); QR: `qrDePago()` (null con `503`, sin reintentos) y `simularPagoQr()` (solo test). Las escrituras reintentan ante red o 5xx, nunca ante 4xx. `registrar()` anota cada pedido y el token en `storage/logs/sireb-*.log`, secretos tapados |
 | `RegistroSireb.php` | 140 | Lee los `sireb-*.log` para la pantalla Registro SIREB. El día se valida con patrón: no sale de `storage/logs` |
 | `TarifarioSireb.php` | 210 | **Todo lo de tarifas en un archivo** (12/10/2026; absorbió `PrecioSireb` y `VistaSireb`): `servicioId()`, `tarifas()` del trámite y `tarifasDelServicio()` (aranceles de la unidad), `precio()` sin caché al emitir (solo la tarifa `activo`; de cada tarifa usa etiqueta, precio y si está activa), y `servicios()` / `historial()` para Aranceles |
-| `SirebException.php` | 75 | Códigos propios de Jichi `LIQUIDACION_PAGADA` y `PAGO_EN_REVISION` (`frenaPorPago()`). `paraVentanilla()` es lo que muestra el manejador de `bootstrap/app.php` |
+| `SirebException.php` | 75 | Códigos propios de El Pescador `LIQUIDACION_PAGADA` y `PAGO_EN_REVISION` (`frenaPorPago()`). `paraVentanilla()` es lo que muestra el manejador de `bootstrap/app.php` |
 | `SinPrecioException.php` | 15 | SIREB no dio un precio cobrable |
 
 ## `app/Models/`
@@ -143,7 +143,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | `../Middleware/ApiApp/SoloBeneficiarioApp.php` | 70 | Exige un `User` beneficiario con token `portal` (04/12/2026: nunca otro modelo con token). Además de las reglas del portal, renueva el `expires_at` del token a 90 días cuando le quedan menos de 83 (vencimiento deslizante, una escritura por semana) |
 | `Publico/VerificacionController.php` | 335 | La única pantalla sin sesión. `datosPublicos()` decide qué se muestra: nada de datos personales completos |
 | `Panel/ManualController.php` | 55 | Manual de usuario: JSON de los tutoriales filtrados por permiso y el video con sesión (206 por rangos). Ver modulos/MANUAL.md |
-| `StorageController.php` | 92 | **El único que escribe archivos**: `jichi.archivos.max_kb` (`JICHI_ARCHIVO_MAX_MB`, 3 MB; o el `maxKb:` que se pase: el comprobante de pago, 5), nombre aleatorio, disco |
+| `StorageController.php` | 92 | **El único que escribe archivos**: `pescador.archivos.max_kb` (`PESCADOR_ARCHIVO_MAX_MB`, 3 MB; o el `maxKb:` que se pase: el comprobante de pago, 5), nombre aleatorio, disco |
 
 ## `app/Http/Requests/` y `app/Exceptions/`
 
@@ -182,16 +182,16 @@ funcionario; el controlador lo pone en el campo o en el aviso.
 ## `app/AuthIbare/` — login con Ibare
 
 Módulo cerrado: provider, controlador, servicio, rutas y el comando
-`jichi:vincular-ibare`. Sacar el provider de `bootstrap/providers.php` lo
+`pescador:vincular-ibare`. Sacar el provider de `bootstrap/providers.php` lo
 desconecta entero. Ver [modulos/IBARE.md](modulos/IBARE.md).
 
 ## `app/Console/Commands/`
 
 | Archivo | No obvio |
 | --- | --- |
-| `VerificarPagosCommand.php` | `jichi:verificar-pagos`, cada `SIREB_MINUTOS_VERIFICACION` min (10 por defecto; `routes/console.php`). Revisa lo `pendiente` con liquidación `registrada`. **En producción necesita el cron de Laravel** |
-| `RevisarPagosObservadosCommand.php` | `jichi:revisar-pagos-observados`, todos los días a las 06:00 (02/12/2026). El respaldo del webhook: cruza el listado de SIREB (`pendiente`/`vencida`/`anulada`, últimos `SIREB_DIAS_OBSERVACION` días) con lo ya aprobado, y vuelve a mirar los marcados. Mismos topes que el de pagos: `--maximo=150`, 8 min, se corta con SIREB caído |
-| `ProbarSirebCommand.php` | `jichi:sireb`: prueba token y catálogo. Diagnóstico |
+| `VerificarPagosCommand.php` | `pescador:verificar-pagos`, cada `SIREB_MINUTOS_VERIFICACION` min (10 por defecto; `routes/console.php`). Revisa lo `pendiente` con liquidación `registrada`. **En producción necesita el cron de Laravel** |
+| `RevisarPagosObservadosCommand.php` | `pescador:revisar-pagos-observados`, todos los días a las 06:00 (02/12/2026). El respaldo del webhook: cruza el listado de SIREB (`pendiente`/`vencida`/`anulada`, últimos `SIREB_DIAS_OBSERVACION` días) con lo ya aprobado, y vuelve a mirar los marcados. Mismos topes que el de pagos: `--maximo=150`, 8 min, se corta con SIREB caído |
+| `ProbarSirebCommand.php` | `pescador:sireb`: prueba token y catálogo. Diagnóstico |
 
 ## `routes/`
 
@@ -202,7 +202,7 @@ desconecta entero. Ver [modulos/IBARE.md](modulos/IBARE.md).
 | `api-app.php` | `/api/v1/portal`, la app BeniDigital: todo pasa por `cliente.app` (clave de la app, 04/12/2026); después `auth:sanctum` + `beneficiario.app` (`Middleware/ApiApp/SoloBeneficiarioApp`) + `throttle:60,1,app`. **Cada throttle lleva prefijo**: sin él, todos los de una cuenta comparten contador. Los POST que cobran llevan `idempotente`. La incluye `api.php`. Contrato en docs/api/ |
 | `publico.php` | Portada y verificación por código |
 | `api.php` | Lo que llaman OTROS SISTEMAS, sin sesión ni CSRF (prefijo `/api`): hoy solo el webhook de SIREB, autenticado con su firma (23/11/2026). Al final incluye `api-app.php` |
-| `console.php` | El scheduler: `jichi:verificar-pagos` |
+| `console.php` | El scheduler: `pescador:verificar-pagos` |
 
 ## `resources/js/` — frontend
 
@@ -263,7 +263,7 @@ ni `object-fit`. Las trampas están en `CLAUDE.md`.
 ## Lo que NO hay que buscar porque no existe
 
 `rubros`, `tramites`, `faenas` (la tabla vieja), `guias`, tabla `pagos`, Caja,
-`en_revision`, firma de supervisión, depósitos cargados en Jichi, el estado
+`en_revision`, firma de supervisión, depósitos cargados en El Pescador, el estado
 `vencido`, `maatwebsite/excel`, `simple-qrcode`, `tipos_carnet`, `productos_hidrobiologicos`
 y `categorias_aprovechamiento`. Todo
 está en el historial de git.

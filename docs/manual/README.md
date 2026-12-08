@@ -23,7 +23,7 @@ copian a `ManualUsuario::TUTORIALES`.
 ### «Ser pescador» (autorización → carnet → faena)
 
 `grabar-ser-pescador.cjs` usa al beneficiario `CI_DEMO`, que tiene que estar en el
-padrón y **sin autorización en curso**. Cada trámite carga su boleta desde Jichi y
+padrón y **sin autorización en curso**. Cada trámite carga su boleta desde El Pescador y
 la grabación **se pausa** hasta que alguien valida el pago en Paititi (SIREB):
 `pago-validado.php` consulta la liquidación cada 8 s (solo lee). La espera se
 descuenta del video. La consola dice qué validar en cada momento (`### VALIDAR`).

@@ -10,7 +10,7 @@ import {
     type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { LogoJichi } from "@/components/comunes/logo-jichi";
+import { LogoPescador } from "@/components/comunes/logo-pescador";
 import { ToggleApariencia } from "@/components/comunes/toggle-apariencia";
 import { moduloActual, nombreDe } from "@/components/panel/layout/navegacion";
 import { BotonManual } from "@/components/panel/manual/boton-manual";
@@ -70,9 +70,9 @@ export function BarraSuperior({
                 {/* En celular la barra lateral está escondida, así que la marca
                     desaparecería de la pantalla: se repite acá. */}
                 <span className="flex items-center gap-2 lg:hidden">
-                    <LogoJichi className="size-7" />
+                    <LogoPescador className="size-7" />
                     <span className="text-base font-bold tracking-tight">
-                        Jichi
+                        El Pescador
                     </span>
                 </span>
 

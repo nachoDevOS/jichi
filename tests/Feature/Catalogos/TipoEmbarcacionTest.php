@@ -38,7 +38,7 @@ class TipoEmbarcacionTest extends TestCase
         $this->withoutVite();
 
         $this->seed(RolPermisoSeeder::class);
-        $this->funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $this->funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $this->funcionario->assignRole(RolSistema::Administrador->value);
     }
 
@@ -212,7 +212,7 @@ class TipoEmbarcacionTest extends TestCase
 
     public function test_sin_permiso_no_entra_al_catalogo(): void
     {
-        $sinRol = User::create(['name' => 'Otro', 'email' => 'o@jichi.test', 'password' => 'x', 'activo' => true]);
+        $sinRol = User::create(['name' => 'Otro', 'email' => 'o@pescador.test', 'password' => 'x', 'activo' => true]);
 
         $this->actingAs($sinRol)->get(route('tipos-embarcacion.index'))->assertForbidden();
         $this->actingAs($sinRol)->post(route('tipos-embarcacion.store'), ['nombre' => 'Canoa'])->assertForbidden();

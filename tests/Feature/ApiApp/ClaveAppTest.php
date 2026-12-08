@@ -129,7 +129,7 @@ class ClaveAppTest extends TestCase
 
     public function test_en_modo_aviso_pasa_sin_clave_y_queda_en_el_log(): void
     {
-        config(['jichi.app.clave_obligatoria' => false]);
+        config(['pescador.app.clave_obligatoria' => false]);
         Log::spy();
 
         $this->yo([])->assertOk();
@@ -139,7 +139,7 @@ class ClaveAppTest extends TestCase
 
     public function test_la_clave_no_se_escribe_en_el_log(): void
     {
-        config(['jichi.app.clave_obligatoria' => false]);
+        config(['pescador.app.clave_obligatoria' => false]);
         Log::spy();
         $mala = '1|'.str_repeat('Z', 50);
 
@@ -165,7 +165,7 @@ class ClaveAppTest extends TestCase
 
     public function test_version_vieja_o_sin_version_recibe_426(): void
     {
-        config(['jichi.app.version_minima' => '1.4.0']);
+        config(['pescador.app.version_minima' => '1.4.0']);
         $clave = [ClienteApp::ENCABEZADO_CLAVE => $this->clave()];
 
         $this->yo($clave)->assertStatus(426)->assertJsonPath('codigo', 'actualizar_app');
@@ -177,7 +177,7 @@ class ClaveAppTest extends TestCase
 
     public function test_tope_por_ip_antes_de_mirar_el_token(): void
     {
-        config(['jichi.app.pedidos_por_ip' => 3]);
+        config(['pescador.app.pedidos_por_ip' => 3]);
 
         // Sin token ni clave: igual cuentan, para que un ataque de 401 no pase gratis.
         foreach (range(1, 3) as $_) {
@@ -198,7 +198,7 @@ class ClaveAppTest extends TestCase
             ->post(route('claves-app.store'), ['nombre' => '  BeniDigital Android  '])
             ->assertRedirect(route('claves-app.index'))
             ->assertSessionHas('clave_app', fn (array $c) => $c['nombre'] === 'BeniDigital Android'
-                && preg_match('/\A\d+\|jichiapp_[A-Za-z0-9]{48}\z/', $c['clave']) === 1);
+                && preg_match('/\A\d+\|pescadorapp_[A-Za-z0-9]{48}\z/', $c['clave']) === 1);
 
         $plana = session('clave_app')['clave'];
         $token = PersonalAccessToken::query()->where('tokenable_type', ClienteApi::class)->firstOrFail();

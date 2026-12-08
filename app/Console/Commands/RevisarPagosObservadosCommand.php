@@ -17,12 +17,12 @@ use Illuminate\Support\Str;
 /**
  * El respaldo del webhook para los pagos que Tesorería observa DESPUÉS de confirmados:
  * busca en el listado de SIREB las liquidaciones no pagadas de los últimos días que en
- * Jichi ya están aprobadas, y vuelve a mirar las ya marcadas para ver si se regularizaron.
+ * El Pescador ya están aprobadas, y vuelve a mirar las ya marcadas para ver si se regularizaron.
  * Una vez por día, ver routes/console.php y docs/modulos/SIREB.md § Pago observado.
  */
 class RevisarPagosObservadosCommand extends Command
 {
-    protected $signature = 'jichi:revisar-pagos-observados
+    protected $signature = 'pescador:revisar-pagos-observados
         {--dias= : Días hacia atrás del listado de SIREB (por defecto, SIREB_DIAS_OBSERVACION)}
         {--maximo=150 : Tope de consultas a SIREB por pasada}';
 
@@ -43,12 +43,12 @@ class RevisarPagosObservadosCommand extends Command
     {
         $this->maximo = max(1, (int) $this->option('maximo'));
         $this->inicio = now();
-        $dias = max(1, (int) ($this->option('dias') ?? config('jichi.sireb.dias_observacion')));
+        $dias = max(1, (int) ($this->option('dias') ?? config('pescador.sireb.dias_observacion')));
         $desde = now()->subDays($dias)->toDateString();
         $revisados = [];
         $cambios = 0;
 
-        // 1) Lo que SIREB tiene sin pagar y Jichi ya aprobó: solo pasa si Tesorería observó el pago.
+        // 1) Lo que SIREB tiene sin pagar y El Pescador ya aprobó: solo pasa si Tesorería observó el pago.
         foreach (PagoObservadoService::ESTADOS_OBSERVADOS as $estado) {
             for ($pagina = 1, $paginas = 1; $pagina <= $paginas; $pagina++) {
                 if (! $this->quedaMargen()) {

@@ -14,11 +14,11 @@ Ver también: [README.md](README.md) § 4 (cómo funcionan los tokens) y [portal
 | --- | --- | --- | --- |
 | **Usar la API sin la app** (04/12/2026) | Todo pedido, el ingreso incluido, lleva `X-App-Key`: un token de Sanctum de un `ClienteApi` que se genera en el panel. Sin ella, `401 app_no_autorizada`. Ver § 5 | `ApiApp\ClienteApp`, `ClaveAppService` | `ClaveAppTest` |
 | **Inundar la API con pedidos sin token** (04/12/2026) | Tope por IP (300/min) **antes** de mirar la clave y el token: un ataque de `401` también cuenta | `ApiApp\ClienteApp` (prioridad antes de `auth:sanctum`) | `ClaveAppTest::test_tope_por_ip_antes_de_mirar_el_token` |
-| **App vieja con un error** (04/12/2026) | `JICHI_APP_VERSION_MINIMA`: la más vieja recibe `426 actualizar_app` | `ApiApp\ClienteApp` | `ClaveAppTest::test_version_vieja_o_sin_version_recibe_426` |
+| **App vieja con un error** (04/12/2026) | `PESCADOR_APP_VERSION_MINIMA`: la más vieja recibe `426 actualizar_app` | `ApiApp\ClienteApp` | `ClaveAppTest::test_version_vieja_o_sin_version_recibe_426` |
 | **Adivinar contraseñas** | 5 intentos fallidos por C.I. + IP (compartidos con la web) y `throttle:10,1` por IP. Cada intento queda en `accesos` | `Portal\IngresarRequest`, `routes/api-app.php` | `SesionTest`: al sexto intento bloquea |
 | **Saber quién tiene cuenta** | El mismo mensaje exista o no la C.I., esté o no desactivada | `IngresarRequest::ERROR` | `SesionTest`: clave errónea = C.I. inexistente |
 | **Ver lo de otra persona** | Ninguna ruta recibe un id: todo sale de la cuenta del token | Controladores `ApiApp/` | `EnCursoTest::test_solo_ve_lo_suyo` |
-| **Pedir a nombre de otro** | El carnet lo elige Jichi; `carnet_id`, `aprovechamiento_id` y `es_piscicultura` del pedido se ignoran | `PedirFaenaService`, `PedirGuiaService`, Requests del portal | `FaenaTest` y `GuiaTest`: «es siempre el suyo aunque manden otro» |
+| **Pedir a nombre de otro** | El carnet lo elige El Pescador; `carnet_id`, `aprovechamiento_id` y `es_piscicultura` del pedido se ignoran | `PedirFaenaService`, `PedirGuiaService`, Requests del portal | `FaenaTest` y `GuiaTest`: «es siempre el suyo aunque manden otro» |
 | **Saltarse reglas de negocio** | Mismas validaciones que ventanilla, en dos capas: el Request y el servicio de emisión | `PedirFaenaRequest`, `PedirGuiaRequest`, `EmitirFaenaService`, `EmitirGuiaService` | Las reglas del panel frenan igual (pendiente de pago, revocada, kilos) |
 | **Un funcionario usando la API** | El token solo se emite a cuentas de beneficiario y el middleware lo vuelve a controlar | `IngresarRequest::cuenta()`, `SoloBeneficiarioApp` | `SesionTest`: un funcionario no pasa aunque tenga token |
 | **Usar la app con la clave temporal** | Solo `/yo`, `/clave` y salir hasta cambiarla | `SoloBeneficiarioApp` | Pruebas de clave temporal en cada archivo |
@@ -47,13 +47,13 @@ Ver también: [README.md](README.md) § 4 (cómo funcionan los tokens) y [portal
 
 | # | Qué | Por qué | Cómo |
 | --- | --- | --- | --- |
-| 1 | **HTTPS** en Jichi y la app compilada con `JICHI_URL=https://…` | Sin HTTPS, cualquiera en la misma red puede leer contraseñas y tokens | Certificado en el servidor (Coolify/Traefik ya está delante). En la app de producción, `http` está bloqueado: solo el manifiesto de **debug** lo permite (`android/app/src/debug/AndroidManifest.xml`) |
+| 1 | **HTTPS** en El Pescador y la app compilada con `SEDAG_URL=https://…` | Sin HTTPS, cualquiera en la misma red puede leer contraseñas y tokens | Certificado en el servidor (Coolify/Traefik ya está delante). En la app de producción, `http` está bloqueado: solo el manifiesto de **debug** lo permite (`android/app/src/debug/AndroidManifest.xml`) |
 | 2 | **`APP_DEBUG=false`** | Con `true`, un error muestra código, consultas y datos internos a cualquiera | `.env` de producción. Ojo: el `docker-compose.yml` de desarrollo lo pone en `true` por defecto |
 | 3 | **`APP_ENV=production`** | Varios comportamientos de Laravel dependen de él | `.env` de producción |
-| 4 | **No usar `SERVER_HOST=0.0.0.0` fuera de desarrollo** | Deja el servidor de desarrollo visible a toda la red. Con debug y las claves de prueba (`JICHI_SEED_PASSWORD=password`) es peligroso en un WiFi público | Solo en la PC de desarrollo, en una red de confianza |
+| 4 | **No usar `SERVER_HOST=0.0.0.0` fuera de desarrollo** | Deja el servidor de desarrollo visible a toda la red. Con debug y las claves de prueba (`PESCADOR_SEED_PASSWORD=password`) es peligroso en un WiFi público | Solo en la PC de desarrollo, en una red de confianza |
 | 5 | **Actualizar `symfony/filesystem`** | `composer audit` marca un aviso (GHSA-6prc-h956-hxjq). Es anterior a la API | `composer update symfony/filesystem` y correr las pruebas |
 | 6 | **Que el reloj y la cola funcionen** | La verificación de pagos con SIREB depende del scheduler | Cron de Laravel en producción (ver `docs/PENDIENTES.md`) |
-| 7 | **Clave de la app** (04/12/2026) | Sin ella la app no entra a nada | Generarla en el panel de **ese** servidor (Seguridad › Claves de la app), compilar la app con ella y dejar `JICHI_APP_CLAVE_OBLIGATORIA` sin poner (vale `true`). Ver § 5.3 |
+| 7 | **Clave de la app** (04/12/2026) | Sin ella la app no entra a nada | Generarla en el panel de **ese** servidor (Seguridad › Claves de la app), compilar la app con ella y dejar `PESCADOR_APP_CLAVE_OBLIGATORIA` sin poner (vale `true`). Ver § 5.3 |
 
 ---
 
@@ -77,7 +77,7 @@ trámite solo del titular) quedaron hechos el 25/11/2026: ver § 1.
 - [ ] ¿La ruta **no** recibe ningún id? ¿Todo sale de `$request->user()`? Si recibe un código,
       ¿se busca con el titular y lo ajeno da el mismo 404 que lo inexistente?
 - [ ] Si registra algo que cobra, ¿lleva `idempotente`?
-- [ ] ¿Lo que decide Jichi (carnet, autorización, montos, kilos) **no** se toma del pedido?
+- [ ] ¿Lo que decide El Pescador (carnet, autorización, montos, kilos) **no** se toma del pedido?
 - [ ] ¿Usa `$request->validated()` y reglas heredadas del portal o del panel?
 - [ ] ¿El Resource saca las URLs que piden sesión de navegador y los datos que la app no necesita?
 - [ ] ¿Tiene `throttle` **con prefijo** si escribe, cobra, consulta SIREB o recibe una llave?
@@ -94,7 +94,7 @@ llamaba: con la URL, una C.I. y su clave, cualquiera podía usar la API con `cur
 Ahora cada pedido lleva dos credenciales:
 
 ```
-X-App-Key: 7|jichiapp_…        ← la APP (nueva): la genera el panel, va dentro de la app
+X-App-Key: 7|pescadorapp_…        ← la APP (nueva): la genera el panel, va dentro de la app
 Authorization: Bearer 15|…     ← la PERSONA (como antes): la da POST /sesion
 X-App-Version: 1.4.0           ← para exigir una versión mínima (opcional)
 ```
@@ -120,13 +120,13 @@ reventaría en PostgreSQL), que el token exista y el hash coincida (`findToken`,
 que sea de un `ClienteApi` sin baja, con la habilidad `cliente-app` y sin vencer. `last_used_at`
 se escribe como mucho una vez por hora.
 
-### 5.2 Las variables (`config/jichi.php` › `app`)
+### 5.2 Las variables (`config/pescador.php` › `app`)
 
 | Variable | De fábrica | Para |
 | --- | --- | --- |
-| `JICHI_APP_CLAVE_OBLIGATORIA` | `true` | `false` deja pasar sin clave y lo anota en el log (una línea por minuto por IP, nunca la clave). **Solo para una transición** con una app ya publicada sin clave |
-| `JICHI_APP_VERSION_MINIMA` | vacía (no se controla) | Con valor (`1.4.0`), una app más vieja o sin `X-App-Version` recibe `426 actualizar_app` |
-| `JICHI_APP_PEDIDOS_POR_IP` | `300` | Por IP y por minuto, antes de todo. Alto a propósito: los celulares de una misma empresa de telefonía salen por la misma IP |
+| `PESCADOR_APP_CLAVE_OBLIGATORIA` | `true` | `false` deja pasar sin clave y lo anota en el log (una línea por minuto por IP, nunca la clave). **Solo para una transición** con una app ya publicada sin clave |
+| `PESCADOR_APP_VERSION_MINIMA` | vacía (no se controla) | Con valor (`1.4.0`), una app más vieja o sin `X-App-Version` recibe `426 actualizar_app` |
+| `PESCADOR_APP_PEDIDOS_POR_IP` | `300` | Por IP y por minuto, antes de todo. Alto a propósito: los celulares de una misma empresa de telefonía salen por la misma IP |
 
 ### 5.3 Ponerla en marcha y rotarla
 
@@ -138,7 +138,7 @@ se escribe como mucho una vez por hora.
 3. **Rotar** (se filtró, o cada tanto): generar otra, publicar la app con la nueva y, cuando ya
    nadie use la vieja (columna «Último uso»), revocarla. Revocar antes deja sin servicio a todos los
    que no actualizaron.
-4. Para obligar a actualizar: subir `JICHI_APP_VERSION_MINIMA` en Coolify.
+4. Para obligar a actualizar: subir `PESCADOR_APP_VERSION_MINIMA` en Coolify.
 
 ### 5.4 Lo que NO cubre
 

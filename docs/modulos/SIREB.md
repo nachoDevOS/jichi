@@ -7,14 +7,14 @@
 
 SIREB (el Sistema de Recaudaciones del GAD) es la fuente de verdad del arancel.
 Su regla para los sistemas que se conectan es que **ninguno guarda sus propios
-precios**. Jichi guarda **qué servicio de SIREB corresponde a cada cosa** y le
+precios**. El Pescador guarda **qué servicio de SIREB corresponde a cada cosa** y le
 pide el monto al momento de emitir.
 
 ## Cómo se conecta
 
 ```
-Jichi ──client_credentials (sedag)──▶ Ibare ──token──▶ Jichi
-Jichi ──GET /api/v1/catalogo/servicios + token──▶ SIREB
+El Pescador ──client_credentials (sedag)──▶ Ibare ──token──▶ El Pescador
+El Pescador ──GET /api/v1/catalogo/servicios + token──▶ SIREB
       ◀── solo servicios del SEDAG (la dependencia sale del token) ──
 ```
 
@@ -37,7 +37,7 @@ Jichi ──GET /api/v1/catalogo/servicios + token──▶ SIREB
 ### Probar la conexión
 
 ```sh
-php artisan jichi:sireb
+php artisan pescador:sireb
 ```
 
 Pide un token nuevo a Ibare y baja el catálogo sin caché (es el `curl` de
@@ -74,12 +74,12 @@ El cobro por QR está en [PAGO-QR.md](PAGO-QR.md) (23/11/2026).
   ese servicio evita cobrar con la tarifa de otro.
 - **SIREB NO filtra por estado** (coordinado con Recaudaciones, 30/09/2026):
   manda los servicios activos y los dados de baja, cada uno con su `estado`.
-  Decidir si se cobra es de Jichi: **solo `estado === 'activo'` es cobrable**, y
+  Decidir si se cobra es de El Pescador: **solo `estado === 'activo'` es cobrable**, y
   cualquier otro valor —también uno que SIREB agregue después— no.
 - **El catálogo trae TODAS las tarifas** (`tarifas=todas`, 01/10/2026). Sin el
   parámetro SIREB manda solo las liquidables; con él llegan también las
   inactivas, cada una con `estado` (`activo` / `inactivo`). **De cada tarifa
-  Jichi usa solo tres cosas: la etiqueta, el precio y si está activa**
+  El Pescador usa solo tres cosas: la etiqueta, el precio y si está activa**
   (12/10/2026: se dejaron de mirar `liquidable`, el estado del servicio y
   `rango_hasta`). La inactiva se sigue viendo, pero no se elige ni se cobra.
 - El id se pasa a minúscula antes de pedirlo: SIREB los manda así.
@@ -90,7 +90,7 @@ El cobro por QR está en [PAGO-QR.md](PAGO-QR.md) (23/11/2026).
 
 **La escala ES el tarifario de un servicio de SIREB**: cada tarifa es un tramo.
 En SIREB es **un solo servicio** («Autorización de Pesca para Aprovechamiento
-Pesquero», código `p`, `modo_tarifa: categoria`) con una tarifa por tramo. Jichi
+Pesquero», código `p`, `modo_tarifa: categoria`) con una tarifa por tramo. El Pescador
 ya no tiene tabla de escala (`categorias_aprovechamiento` se quitó): guarda
 **solo el id del servicio**, en la fila `autorizacion` de `aranceles_sireb`, que
 se elige en Catálogos › Aranceles.
@@ -103,7 +103,7 @@ se elige en Catálogos › Aranceles.
 | `tarifas($concepto)` | Las tarifas de ese servicio, de la caché del catálogo (2 min): `id`, `etiqueta`, `monto`, `activa`. `null` si SIREB no responde, `[]` si no hay servicio o no tiene tarifas |
 | `precio($concepto, $tarifaId)` | El precio de ahora, sin caché, para congelarlo al emitir; exige la tarifa activa |
 
-De cada tarifa Jichi usa etiqueta, precio y si está activa; en la escala, además,
+De cada tarifa El Pescador usa etiqueta, precio y si está activa; en la escala, además,
 `rango_hasta`: son los kilos de la autorización (13/10/2026).
 
 La modalidad (escala general / especie especial) se quitó con la tabla: desde
@@ -211,7 +211,7 @@ select: el tramo es fijo.
 
 ## Validación de la tarifa al emitir
 
-*(02/10/2026)* Antes de guardar cualquiera de los cuatro documentos, Jichi
+*(02/10/2026)* Antes de guardar cualquiera de los cuatro documentos, El Pescador
 pregunta a SIREB por **esa** tarifa y decide si se puede cobrar. Todo pasa en
 `TarifarioSireb::precio()`; los servicios de emisión solo lo llaman y traducen el error
 a su excepción.
@@ -236,7 +236,7 @@ otro servicio. Respuesta (recortada):
 }}
 ```
 
-Jichi mira solo `estado`, `etiqueta` y `monto`. Va sin caché: lo que se congela
+El Pescador mira solo `estado`, `etiqueta` y `monto`. Va sin caché: lo que se congela
 en el documento es el precio de ese momento.
 
 ### El flujo
@@ -261,7 +261,7 @@ Funcionario aprieta «Registrar»
 
 Cada ✗ es una `SinPrecioException`. El servicio de emisión la envuelve en su
 propia excepción (en la autorización: `CupoInvalidoException::sireb()`), la transacción se deshace y
-**no queda nada escrito**. Ni en Jichi ni en SIREB: hoy Jichi solo **lee** de
+**no queda nada escrito**. Ni en El Pescador ni en SIREB: hoy El Pescador solo **lee** de
 SIREB.
 
 ### Qué exige cada documento
@@ -291,7 +291,7 @@ de baja), el trámite queda pendiente y la ficha lo avisa.
 
 *(02/10/2026)* **El pago se hace en SIREB.** Autorización, carnet, faena y guía
 registran su liquidación al crearse y se aprueban solos cuando SIREB la da por
-pagada. Jichi no valida pagos —puede cargarlos, ver abajo—; no hay tabla
+pagada. El Pescador no valida pagos —puede cargarlos, ver abajo—; no hay tabla
 `pagos`, Caja ni `en_revision`. Si la liquidación vence, el documento sigue
 pendiente y se genera otra (08/10/2026).
 
@@ -343,7 +343,7 @@ Idempotency-Key: 9f3c2a1e-7b4d-4e8a-b1c2-5d6e7f8a9b0c
   llegado aunque no volvió respuesta. Si SIREB contesta 422, con esa clave nunca
   la creó: se marca anulada sin llamar a anular.
 
-### Cargar el pago desde Jichi
+### Cargar el pago desde El Pescador
 
 *(03/10/2026)* La ficha de los cuatro documentos ofrece **«Cargar pago»**
 (`POST /panel/{documento}/{id}/cargar-pago`, permiso `{documento}.cargar-pago`).
@@ -359,13 +359,13 @@ aprueba `ConfirmarPagoService`, como siempre.
    `entidad_bancaria` (100), `fecha_deposito` (el día de la boleta, no futuro) y el
    **comprobante obligatorio** en `archivos[]`: **uno solo** (SIREB acepta hasta 5; acá se
    pidió uno, 04/12/2026), JPG, PNG o PDF —**sin WEBP**—. Su peso lo dice
-   `JICHI_COMPROBANTE_PAGO_MAX_KB` (5120 = 5 MB; `archivos.comprobante_pago_max_kb`): **se
+   `PESCADOR_COMPROBANTE_PAGO_MAX_KB` (5120 = 5 MB; `archivos.comprobante_pago_max_kb`): **se
    puede bajar, no pasar** los 5 MB de SIREB, o el rechazo saldría recién allá. Es la única
    subida con otro tope que los 3 MB del sistema, y el `upload_max_filesize` de PHP tiene
    que ser mayor. Sin comprobante SIREB responde
    `422 SOLICITUD_INVALIDA`. Los archivos van como texto, no como stream, para que un
    reintento los vuelva a mandar; al log de SIREB va solo nombre y tamaño.
-   **Copia en Jichi:** antes de llamar, cada archivo se sube con `StorageController::file()`
+   **Copia en El Pescador:** antes de llamar, cada archivo se sube con `StorageController::file()`
    a `pagos/`; la ruta queda en `sireb_envio.comprobante` y se borra si SIREB no lo
    toma. (El viejo `comprobante_url` nunca estuvo en el contrato: SIREB lo ignoraba.) Sin
    `Idempotency-Key`: reintentar es seguro porque un segundo pago da `422 PAGO_YA_EXISTE`.
@@ -390,7 +390,7 @@ guardada; la que manda es la del paso 1.
 corregir de los cuatro documentos— consulta `GET /liquidaciones/{id}` antes de
 pedir la anulación. Con `estado = pagada` o `pago.estado = confirmado` lanza
 `SirebException::liquidacionPagada()` (código `LIQUIDACION_PAGADA`, propio de
-Jichi); con cualquier otro pago cargado —en revisión—, `pagoEnRevision()`
+El Pescador); con cualquier otro pago cargado —en revisión—, `pagoEnRevision()`
 (`PAGO_EN_REVISION`). No toca nada; el manejador de `bootstrap/app.php` lo muestra en rojo con
 `paraVentanilla()`. Una `vencida` sin pago no frena: no se le pide la anulación a
 SIREB —responde 422: ya no cobra nada— y se elimina. Al **eliminar**, los cuatro `destroy()` capturan esos códigos (`frenaPorPago()`) y
@@ -404,7 +404,7 @@ responde, también frena.
 
 `ConfirmarPagoService::verificar()` pide `GET /liquidaciones/{id}`:
 
-| SIREB dice | Jichi |
+| SIREB dice | El Pescador |
 | --- | --- |
 | `pendiente`, sin pago | Sigue pendiente: «todavía no se registró ningún pago» (con el código) |
 | `pendiente`, pago `pendiente` | Sigue pendiente: «falta que lo validen en Recaudaciones» |
@@ -424,10 +424,10 @@ expone; el `Pago` trae solo `tipo_pago`, `monto_pagado`, `estado`, `fecha_pago`,
 además, `fecha_deposito` (el día de la boleta: es la que va al recibo) y, en un pago
 QR, `medio`, `transaccion_id` y `simulado` (ver [PAGO-QR.md](PAGO-QR.md)).
 
-Si una regla de Jichi lo frena al aprobar (autorización revocada, kilos), queda
+Si una regla de El Pescador lo frena al aprobar (autorización revocada, kilos), queda
 pendiente con ese motivo. Lo disparan el botón **«Verificar pago»** de la ficha
 (`POST /panel/{documento}/{id}/verificar-pago`, permiso `{documento}.verificar-pago`) y
-`jichi:verificar-pagos` cada 10 minutos (`routes/console.php`; necesita el cron
+`pescador:verificar-pagos` cada 10 minutos (`routes/console.php`; necesita el cron
 de Laravel). *(08/10/2026)* Y el **portal**: al abrir el inicio o «En curso», el
 titular dispara `VerificarPagoJob` por cada trámite abierto con liquidación viva —como
 mucho una vez cada 2 min por trámite (candado en caché)—, con `dispatchAfterResponse()`:
@@ -469,15 +469,15 @@ consulta no llega a SIREB.
 
 ### Los dos «rechazos» de un pago: no confundirlos (03/12/2026)
 
-SIREB tiene **dos eventos** para un pago que no cuadra, y en Jichi son casos distintos:
+SIREB tiene **dos eventos** para un pago que no cuadra, y en El Pescador son casos distintos:
 
 | | `pago_rechazado` | `pago_observado` |
 |---|---|---|
-| **Cuándo** | Cargaron el pago (depósito) y SIREB lo revisa **ANTES de aprobarlo**: no cuadra | SIREB **ya** lo dio por pagado y Jichi **ya** aprobó; **después** Tesorería lo observa porque no cuadra con el banco |
+| **Cuándo** | Cargaron el pago (depósito) y SIREB lo revisa **ANTES de aprobarlo**: no cuadra | SIREB **ya** lo dio por pagado y El Pescador **ya** aprobó; **después** Tesorería lo observa porque no cuadra con el banco |
 | **La liquidación en SIREB** | Sigue `pendiente` | Vuelve a `pendiente` |
-| **El trámite en Jichi** | Sigue **pendiente**: nunca se aprobó | Sigue **aprobado**: no le afecta (decisión del responsable) |
-| **Cómo se arregla** | SIREB lo corrige y lo vuelve a revisar; al aprobarlo llega `pago_confirmado` y Jichi aprueba como siempre | Tesorería lo corrige; llega otro `pago_confirmado` y Jichi lo marca «regularizado» |
-| **Qué hace Jichi hoy** | ✅ **«Depósito observado por Recaudaciones»** (03/12/2026): guarda la marca, avisa en vivo al panel (tarjeta ámbar) y al portal web (ventana al centro), y el portal y la app explican que lo revisan de nuevo (sección «Depósito observado», abajo) | ✅ El panel lo marca en la ficha y en el tablero, sin botones (sección siguiente) |
+| **El trámite en El Pescador** | Sigue **pendiente**: nunca se aprobó | Sigue **aprobado**: no le afecta (decisión del responsable) |
+| **Cómo se arregla** | SIREB lo corrige y lo vuelve a revisar; al aprobarlo llega `pago_confirmado` y El Pescador aprueba como siempre | Tesorería lo corrige; llega otro `pago_confirmado` y El Pescador lo marca «regularizado» |
+| **Qué hace El Pescador hoy** | ✅ **«Depósito observado por Recaudaciones»** (03/12/2026): guarda la marca, avisa en vivo al panel (tarjeta ámbar) y al portal web (ventana al centro), y el portal y la app explican que lo revisan de nuevo (sección «Depósito observado», abajo) | ✅ El panel lo marca en la ficha y en el tablero, sin botones (sección siguiente) |
 
 ### Pago observado por Tesorería (02/12/2026)
 
@@ -486,12 +486,12 @@ banco: la liquidación vuelve a `pendiente` y SIREB manda el aviso `pago_observa
 sobre todo con depósitos (boleta manual). Cuando Tesorería lo corrige y lo aprueba otra
 vez, llega otro `pago_confirmado`.
 
-**La decisión del responsable:** en Jichi el trámite **sigue aprobado** —autorización,
+**La decisión del responsable:** en El Pescador el trámite **sigue aprobado** —autorización,
 carnet, faena y guía— y **solo el panel lo avisa, sin ningún botón**. Ni el portal web ni
 la app lo muestran. No cambia el estado, ni la vigencia, ni el papel impreso, ni la
 verificación pública, y **no se emite otro recibo**: lo corrige Recaudaciones, en SIREB.
 
-| SIREB dice, de un trámite ya aprobado | Jichi (`PagoObservadoService::revisar()`) |
+| SIREB dice, de un trámite ya aprobado | El Pescador (`PagoObservadoService::revisar()`) |
 | --- | --- |
 | Liquidación `pendiente` | Marca **«Pago observado por Tesorería»**, con la boleta que se había visto y la fecha |
 | `vencida` o `anulada` mientras estaba observada | La misma marca, y el aviso agrega «acérquese a Recaudaciones» |
@@ -507,15 +507,15 @@ verificación pública, y **no se emite otro recibo**: lo corrige Recaudaciones,
   liquidación no pagada solo se explica por un pago observado.
 - **El contrato no trae el motivo** de la observación. El texto «no cuadra con el banco»
   es el de la descripción del evento.
-- **Cómo se entera Jichi:**
+- **Cómo se entera El Pescador:**
   - El **webhook**: para un trámite aprobado, `AvisoSirebController` lanza
     `VerificarPagoJob` con `pago_observado`, `pago_confirmado`, `liquidacion_vencida` y
     `liquidacion_anulada`; el job llama a `revisar()` en vez de `verificar()`.
-  - El **respaldo diario**, `jichi:revisar-pagos-observados` a las 06:00
+  - El **respaldo diario**, `pescador:revisar-pagos-observados` a las 06:00
     (`withoutOverlapping(30)`). Recorre el listado de SIREB de las liquidaciones
     `pendiente`, `vencida` y `anulada` de los últimos `SIREB_DIAS_OBSERVACION` días (90),
-    lo cruza con lo cerrado en Jichi, y vuelve a mirar uno por uno los ya marcados para
-    ver si se regularizaron. Tiene los mismos topes que `jichi:verificar-pagos`: 150
+    lo cruza con lo cerrado en El Pescador, y vuelve a mirar uno por uno los ya marcados para
+    ver si se regularizaron. Tiene los mismos topes que `pescador:verificar-pagos`: 150
     consultas (`--maximo`), 8 minutos, y se corta si SIREB no responde.
 - **Dónde se ve:** en la tarjeta «Pago en Recaudaciones» de las cuatro fichas (recuadro
   rojo, o verde si se regularizó), y en las alertas del tablero, con el total y enlaces a
@@ -528,7 +528,7 @@ Pruebas: `tests/Feature/Pagos/PagoObservadoTest.php` (12).
 ### Depósito observado: el `pago_rechazado` (03/12/2026)
 
 SIREB revisa un depósito cargado y **no lo aprueba**. El trámite **sigue pendiente** —nunca
-se aprobó— y lo corrige Recaudaciones; cuando lo valida, llega `pago_confirmado` y Jichi
+se aprobó— y lo corrige Recaudaciones; cuando lo valida, llega `pago_confirmado` y El Pescador
 aprueba como siempre.
 
 **Lo que se vio en test el 03/12/2026:** después del rechazo, `GET /liquidaciones/{id}`
@@ -537,7 +537,7 @@ contrato no lista: dice solo `pendiente` y `confirmado`—. Por eso «Cargar pag
 ofrece: hay un pago. **Y SIREB tampoco deja cargar otro**: con un pago observado responde
 `422 PAGO_YA_EXISTE` («un observado lo corrige SIREB»). Que el titular cargue otra boleta
 después de un rechazo **lo tiene que habilitar Paititi** (anular el pago al rechazarlo, o
-aceptar uno nuevo sobre el observado); en Jichi, el día que pase, «Cargar pago» vuelve solo.
+aceptar uno nuevo sobre el observado); en El Pescador, el día que pase, «Cargar pago» vuelve solo.
 El aviso del webhook llegó **sin el número de boleta**.
 
 - **La marca va en `sireb_envio.rechazo`** (JSON, sin migración): `desde`, `pago_id`,
@@ -564,7 +564,7 @@ El aviso del webhook llegó **sin el número de boleta**.
   - **Portal y app:** `ResumenPortal` suma `pago_rechazado: true`, cambia `siguiente_paso`
     y apaga `puede_pagar_qr`. **`pago` conserva sus cuatro valores** (la app ya publicada no
     conoce otro).
-- **No se ofrece volver a cargar la boleta** desde Jichi: lo corrige Recaudaciones, en SIREB.
+- **No se ofrece volver a cargar la boleta** desde El Pescador: lo corrige Recaudaciones, en SIREB.
 - **Probado en test.sireb el 03/12/2026:** el aviso llega con `liquidacion.pago.id` y sin el
   número de boleta, y el pago sigue en la consulta como `observado` (ver arriba).
 
@@ -663,10 +663,10 @@ también su expresión regular, o las filas pasan a salir como «Aviso».
 
 ## Lo que falta
 
-- Probar de punta a punta contra test.sireb: cargar el pago desde Jichi, validarlo
+- Probar de punta a punta contra test.sireb: cargar el pago desde El Pescador, validarlo
   allá, ver la aprobación; y dejar vencer una liquidación sin pago.
 - Confirmar con Recaudaciones qué pasa si la liquidación vence con un pago en
-  revisión: ¿sigue `pendiente` o pasa a `vencida`? Hoy Jichi la deja pendiente.
+  revisión: ¿sigue `pendiente` o pasa a `vencida`? Hoy El Pescador la deja pendiente.
 - Una liquidación anulada **desde SIREB** deja el documento pendiente sin
   salida automática: se corrige o se elimina a mano.
 - El plazo de pago (`fecha_vencimiento` de la liquidación) no se muestra en la
@@ -683,7 +683,7 @@ también su expresión regular, o las filas pasan a salir como «Aviso».
   se puede observar; cuántos días después de confirmado puede pasar (la revisión diaria
   mira 90); qué pasa con la liquidación si vence mientras el pago está observado; y si
   pueden mandar el motivo de la observación (hoy el contrato no lo trae).
-- *(23/11/2026)* Cosas nuevas del contrato que Jichi todavía no usa: mandar
+- *(23/11/2026)* Cosas nuevas del contrato que El Pescador todavía no usa: mandar
   `precio_unitario` al registrar (SIREB responde `422 PRECIO_DESACTUALIZADO` en vez
   de cobrar otro monto) y cargar el depósito de una liquidación **vencida** si se
-  pagó hasta el día del vencimiento (hoy Jichi solo carga sobre una `pendiente`).
+  pagó hasta el día del vencimiento (hoy El Pescador solo carga sobre una `pendiente`).

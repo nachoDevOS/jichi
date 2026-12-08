@@ -12,7 +12,7 @@ class SirebException extends RuntimeException
     /** El código de error de SIREB, si lo hubo. */
     public ?string $codigo = null;
 
-    /** No es de SIREB: lo pone Jichi al ver la liquidación ya pagada. */
+    /** No es de SIREB: lo pone El Pescador al ver la liquidación ya pagada. */
     public const PAGADA = 'LIQUIDACION_PAGADA';
 
     /** Ídem: hay un pago cargado que SIREB todavía no validó. */
@@ -26,7 +26,7 @@ class SirebException extends RuntimeException
     // 401/403: credencial vencida, rotada o el sistema `sedag` dado de baja en SIREB.
     public static function rechazado(int $estado): self
     {
-        return new self("Recaudaciones (SIREB) rechazó la consulta (HTTP {$estado}). Avise a la Unidad de Sistemas: la credencial de Jichi no está habilitada.");
+        return new self("Recaudaciones (SIREB) rechazó la consulta (HTTP {$estado}). Avise a la Unidad de Sistemas: la credencial de El Pescador no está habilitada.");
     }
 
     /** 404/422 de una liquidación; el código (`TARIFA_NO_VIGENTE`, `PAGO_ACTIVO`…) queda para quien llama. */

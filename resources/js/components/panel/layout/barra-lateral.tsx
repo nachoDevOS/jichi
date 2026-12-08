@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronsLeft, ChevronsRight, X } from 'lucide-react';
 import { Fragment, type CSSProperties } from 'react';
-import { LogoJichi, MarcaJichi } from '@/components/comunes/logo-jichi';
+import { LogoPescador, MarcaPescador } from '@/components/comunes/logo-pescador';
 import { moduloActual, NAVEGACION, type ItemNavegacion } from '@/components/panel/layout/navegacion';
 import { usePermisos } from '@/hooks/use-permisos';
 import { cn } from '@/lib/utils';
@@ -76,7 +76,7 @@ export function BarraLateral({
             <div className="flex h-12 shrink-0 items-center justify-between bg-black/15 px-4">
                 {/* Angosta queda solo el escudo; el nombre no entra en 64 px. */}
                 <span className={cn(angosto && 'lg:hidden')}>
-                    <MarcaJichi sigla={institucion?.sigla} />
+                    <MarcaPescador sigla={institucion?.sigla} />
                 </span>
 
                 <span
@@ -85,7 +85,7 @@ export function BarraLateral({
                         angosto && 'lg:flex',
                     )}
                 >
-                    <LogoJichi className="size-full" />
+                    <LogoPescador className="size-full" />
                 </span>
 
                 <button

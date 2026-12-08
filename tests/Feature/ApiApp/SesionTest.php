@@ -170,7 +170,7 @@ class SesionTest extends TestCase
 
     public function test_un_funcionario_no_pasa_aunque_tenga_token(): void
     {
-        $funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $token = $funcionario->createToken('prueba')->plainTextToken;
 
         $this->withToken($token)->getJson('/api/v1/portal/yo')

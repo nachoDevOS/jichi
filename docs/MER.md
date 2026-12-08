@@ -1,4 +1,4 @@
-# Modelo Entidad-Relación — Jichi
+# Modelo Entidad-Relación — El Pescador
 
 Sistema de credenciales y permisos de pesca del Gobierno Autónomo Departamental
 del Beni. **PostgreSQL 18** (corre igual en SQLite).
@@ -193,7 +193,7 @@ el formulario de otorgar lista sus tarifas.
   ventanilla no los escribe. Una tarifa sin `rango_hasta` no se puede elegir.
 - **La modalidad** (`escala_general` / `especie_especial`) se fue con la tabla: no
   cambiaba ningún comportamiento desde el 19/09/2026.
-- **Lo que se perdió**: editar el texto o los kilos de un tramo desde Jichi y su
+- **Lo que se perdió**: editar el texto o los kilos de un tramo desde El Pescador y su
   historial de tarifas por tramo. Ahora todo eso se cambia en SIREB.
 
 ---
@@ -221,7 +221,7 @@ el formulario de otorgar lista sus tarifas.
 **CATÁLOGO CERRADO: no tiene pantalla, ni alta, ni baja.** No se agrega un
 departamento. Por eso se siembra **dentro de su migración** y no en un seeder:
 la tabla tiene que existir llena aunque nadie corra `db:seed`, o no se puede
-cargar ni una ficha de beneficiario. La lista sale de `config('jichi.expedido')`,
+cargar ni una ficha de beneficiario. La lista sale de `config('pescador.expedido')`,
 que quedó solo como semilla.
 
 **Sin `timestamps` ni `softDeletes`**, al revés que el resto del dominio: no es
@@ -350,7 +350,7 @@ y los `scopeVigentes()`). Las reglas completas están en
 
 **Nace PENDIENTE y pasa a APROBADO cuando SIREB confirma el pago** (02/10/2026):
 lo hace `ConfirmarPagoService`, que llama a `RevisarCupoService::aprobar()`. No
-hay depósitos ni firma en Jichi.
+hay depósitos ni firma en El Pescador.
 
 **DOS FECHAS, Y NO UNA.** `fecha_solicitud` es el día que la persona presentó el
 pedido y la escribe el alta; `fecha_emision` es el día que se aprobó y la
@@ -497,7 +497,7 @@ caso del enum) y no se dan de baja, por eso el único es a secas y no parcial
 Catálogos › Aranceles («Registrar», `catalogos.crear`), con nombre y servicio y
 sin `concepto`: quedan listos para el trámite que los cobre. **Por qué solo el servicio:** el precio y
 qué tarifa corresponde los define Recaudaciones; guardar también la tarifa era
-volver a cargar en Jichi lo que ya está en SIREB. Cada documento congela la
+volver a cargar en El Pescador lo que ya está en SIREB. Cada documento congela la
 tarifa elegida en su `sireb_tarifa_id`.
 
 ---
@@ -695,7 +695,7 @@ ventanilla.
 
 **`monto` es el TOTAL DEL CUADRO D al emitir** —kilos × precio de cada producto,
 con el descuento de piscicultura ya aplicado— *(27/09/2026; antes era una tarifa
-fija de 50 Bs en `config('jichi.guias.tarifa_base')`, retirada)*. Corregir el
+fija de 50 Bs en `config('pescador.guias.tarifa_base')`, retirada)*. Corregir el
 borrador lo recalcula; cambiar el catálogo después no lo mueve. Por eso
 `GuiaMovimiento::montoACobrar()` lee la columna.
 
@@ -891,7 +891,7 @@ adivina cualquiera probando el siguiente.
 | Columna | Tipo | Nota |
 | --- | --- | --- |
 | `emitible_type`, `emitible_id` | polimórfica, sin FK | Autorización, carnet, faena, guía o recibo |
-| `disco`, `ruta` | string | s3 (o `local`); privado, se sirve a través de Jichi |
+| `disco`, `ruta` | string | s3 (o `local`); privado, se sirve a través de El Pescador |
 | `sha256` | char(64) | Huella: si el archivo no coincide, se vuelve a generar |
 | `bytes` | unsigned int | Tamaño |
 | `motivo` | string null | Por qué se volvió a generar (el archivo faltaba); null en la primera emisión |

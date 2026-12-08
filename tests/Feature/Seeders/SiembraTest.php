@@ -71,7 +71,7 @@ class SiembraTest extends TestCase
 
     public function test_sin_el_interruptor_no_siembra_datos_de_prueba(): void
     {
-        config(['jichi.datos_de_prueba' => false]);
+        config(['pescador.datos_de_prueba' => false]);
 
         $this->seed(DatabaseSeeder::class);
 

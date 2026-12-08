@@ -34,7 +34,7 @@ class InicioController extends Controller
             'especies' => fn () => Cache::remember('portada.especies', now()->addMinutes(10), fn (): array => SirebService::sinRespuestaReciente()
                 ? []
                 : collect(app(TarifarioSireb::class)->tarifas(ConceptoArancel::Guia) ?? [])->pluck('etiqueta')->filter()->sort()->values()->all()),
-            'provincias' => config('jichi.provincias', []),
+            'provincias' => config('pescador.provincias', []),
         ]);
     }
 
@@ -59,7 +59,7 @@ class InicioController extends Controller
             // oficina y el día que la unidad lo cambie, se agrega al seeder.
             'horario' => Configuracion::obtener('municipio.horario', 'Lunes a viernes, de 08:00 a 16:00'),
 
-            'sistema' => Configuracion::obtener('sistema.nombre', 'Jichi'),
+            'sistema' => Configuracion::obtener('sistema.nombre', 'El Pescador'),
             'descripcion' => Configuracion::obtener(
                 'sistema.descripcion',
                 'Carnets, autorizaciones de pesca, permisos de faena y guías de transporte del sector pesquero del Beni',

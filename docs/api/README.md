@@ -82,7 +82,7 @@ BeniDigital).
 - **Solo este sistema aprueba**, y solo cuando SIREB dice `pagada`
   (`ConfirmarPagoService::verificar()`). Lo que diga el celular no aprueba nada.
 - Si el titular cierra la app antes de preguntar, el trámite igual se aprueba: por el webhook
-  de SIREB (`/api/sireb/eventos`) o por `jichi:verificar-pagos` cada 10 minutos.
+  de SIREB (`/api/sireb/eventos`) o por `pescador:verificar-pagos` cada 10 minutos.
 - Por eso **no** hay `/pagar-qr` en esta API (el portal web sí lo tiene, con sesión).
 - Pagar el código de otro no es un riesgo: solo salda esa deuda. Lo que se cuida es que nadie
   **vea** trámites ajenos (`/tramites/{codigo}/estado` busca con el titular del token).
@@ -364,7 +364,7 @@ todos los de una cuenta compartirían el mismo contador.
 
 | Ruta | Límite | Por qué |
 | --- | --- | --- |
-| Todo `/api/v1/portal`, antes de la clave y el token | **300 por minuto por IP** (`JICHI_APP_PEDIDOS_POR_IP`, 04/12/2026) | Un ataque de pedidos sin token también cuenta |
+| Todo `/api/v1/portal`, antes de la clave y el token | **300 por minuto por IP** (`PESCADOR_APP_PEDIDOS_POR_IP`, 04/12/2026) | Un ataque de pedidos sin token también cuenta |
 | Todo lo que pide token | **60 por minuto por cuenta**, además del propio | Nadie usa la app así: frena un token robado o un error de la app |
 | `POST /sesion` | 10 por minuto por IP, y 5 intentos fallidos por C.I. + IP | La C.I. se adivina |
 | `PUT /clave` | 10 por minuto | |
@@ -379,7 +379,7 @@ todos los de una cuenta compartirían el mismo contador.
 | HTTP | Cuándo | Cuerpo | La app |
 | --- | --- | --- | --- |
 | `401` | `"codigo": "app_no_autorizada"`: falta la clave de la app o la revocaron (04/12/2026) | `{"message": "...", "codigo": "app_no_autorizada"}` | **No** borra la sesión: avisa que hay que actualizar la app |
-| `426` | La app es más vieja que `JICHI_APP_VERSION_MINIMA` (04/12/2026) | `{"message": "...", "codigo": "actualizar_app"}` | «Hay una versión nueva de la app…» |
+| `426` | La app es más vieja que `PESCADOR_APP_VERSION_MINIMA` (04/12/2026) | `{"message": "...", "codigo": "actualizar_app"}` | «Hay una versión nueva de la app…» |
 | `401` | Sin token, o token borrado (salió, reseteo, desactivación, cambio de clave) | `{"message": "..."}`; `"codigo": "acceso_deshabilitado"` si la cuenta está desactivada o dada de baja | Borra el token y vuelve al ingreso |
 | `403` | Clave temporal fuera de `/yo`, `/clave` y salir; o token que no es de beneficiario | `{"message": "...", "codigo": "clave_temporal" \| "no_beneficiario"}` | `clave_temporal` → pantalla de cambiar la clave |
 | `400` | `POST /faenas` o `/guias` sin `Idempotency-Key` (o con una de menos de 16 caracteres) | `{"message": "...", "codigo": "idempotency_key_requerida"}` | Error de la app: siempre la manda |
@@ -403,7 +403,7 @@ todos los de una cuenta compartirían el mismo contador.
 
    ```sh
    # Antes: generar una clave en el panel (Seguridad › Claves de la app) y mandarla siempre
-   #   -H "X-App-Key: 7|jichiapp_…"   (se omite abajo para acortar)
+   #   -H "X-App-Key: 7|pescadorapp_…"   (se omite abajo para acortar)
    # Entrar: devuelve el token
    curl -X POST http://127.0.0.1:8000/api/v1/portal/sesion \
      -H "Accept: application/json" -H "Content-Type: application/json" \
@@ -424,7 +424,7 @@ todos los de una cuenta compartirían el mismo contador.
 
 5. La app, desde `beni-digital`:
    - Emulador de Android: `flutter run` (usa `http://10.0.2.2:8000`).
-   - Celular en el mismo WiFi: `flutter run --dart-define=JICHI_URL=http://<IP-de-la-PC>:8000`.
+   - Celular en el mismo WiFi: `flutter run --dart-define=SEDAG_URL=http://<IP-de-la-PC>:8000`.
      Para comprobar que el celular llega al sistema, abrir esa dirección en su navegador.
    - Chrome o escritorio: `flutter run -d chrome` (usa `http://127.0.0.1:8000`).
 6. Pruebas automáticas: `php artisan test tests/Feature/ApiApp` (y `tests/Feature/Portal` para

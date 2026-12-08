@@ -31,7 +31,7 @@ class ReportePorServicioTest extends TestCase
         parent::setUp();
         $this->simularSireb();
         Carbon::setTestNow('2026-11-24 10:00:00');
-        $this->funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $this->funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
 
         $autorizacion = AprovechamientoPesq::query()->create([
             'origen_tramite' => OrigenTramite::Ventanilla,
@@ -115,7 +115,7 @@ class ReportePorServicioTest extends TestCase
 
     public function test_una_cuenta_del_portal_no_entra(): void
     {
-        $titular = User::create(['name' => 'T', 'email' => 't@jichi.test', 'password' => 'x', 'activo' => true,
+        $titular = User::create(['name' => 'T', 'email' => 't@pescador.test', 'password' => 'x', 'activo' => true,
             'beneficiario_id' => Beneficiario::query()->first()->id]);
 
         $this->actingAs($titular)->get(route('reportes.index'))->assertRedirect(route('portal.inicio'));

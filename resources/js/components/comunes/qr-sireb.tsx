@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 /** El QR tal como lo manda SIREB: el mismo contrato si es real o de prueba. Ver docs/modulos/PAGO-QR.md. */
 export interface QrSireb {
-    /** PNG en base64, sin el prefijo `data:`. Se muestra tal cual: Jichi no lo dibuja. */
+    /** PNG en base64, sin el prefijo `data:`. Se muestra tal cual: El Pescador no lo dibuja. */
     imagen: string;
     transaccion_id: string | null;
     monto: number;

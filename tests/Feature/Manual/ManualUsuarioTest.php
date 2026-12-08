@@ -86,7 +86,7 @@ class ManualUsuarioTest extends TestCase
     private function usuario(string $permiso): User
     {
         Permission::findOrCreate($permiso, 'web');
-        $usuario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $usuario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $usuario->givePermissionTo($permiso);
 
         return $usuario;

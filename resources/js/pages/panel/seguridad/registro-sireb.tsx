@@ -90,7 +90,7 @@ export default function RegistroSireb({
     return (
         <LayoutPanel
             titulo="Registro SIREB"
-            descripcion="Lo que Jichi le pidió a Recaudaciones y lo que respondió, día por día. Se guarda 90 días."
+            descripcion="Lo que El Pescador le pidió a Recaudaciones y lo que respondió, día por día. Se guarda 90 días."
             acciones={
                 filtros.dia &&
                 puede("sireb.exportar") && (
@@ -257,7 +257,7 @@ export default function RegistroSireb({
                                 }
                                 descripcion={
                                     dias.length === 0
-                                        ? "Aparece en cuanto Jichi le hable a SIREB por primera vez."
+                                        ? "Aparece en cuanto El Pescador le hable a SIREB por primera vez."
                                         : "Ningún pedido de ese día coincide con los filtros."
                                 }
                             />

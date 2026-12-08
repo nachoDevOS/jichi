@@ -46,7 +46,7 @@ PENDIENTE ──┤                         └── al aprobar sale el RECIBO
 ```
 
 *(02/10/2026: el pago se hace en SIREB; no hay `en_revision`, ni firma, ni
-depósitos en Jichi. 03/10/2026: «Cargar pago» desde la ficha. 08/10/2026: sin
+depósitos en El Pescador. 03/10/2026: «Cargar pago» desde la ficha. 08/10/2026: sin
 `no_pagado`: la liquidación vencida no cambia el estado. Ver [SIREB.md](SIREB.md).)*
 
 | | Editar | Eliminar | Cargar pago | Verificar pago | Imprimir |
@@ -64,7 +64,7 @@ los campos `puede_*` de la ficha.
 
 - **EDITAR Y ELIMINAR, solo en PENDIENTE**, y anulan antes la liquidación en
   SIREB (corregir registra otra si cambia lo que se cobra). **Antes de anular,
-  Jichi consulta la liquidación**: con un pago en revisión no se toca nada; con el
+  El Pescador consulta la liquidación**: con un pago en revisión no se toca nada; con el
   pago validado, al eliminar se aprueba en su lugar. Ver [PAGOS.md](PAGOS.md).
 - **El CARNET no se edita.** Cambiar de titular no es corregir una salida, es
   emitir otra: el formulario muestra a la persona fija.

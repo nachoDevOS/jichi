@@ -135,7 +135,7 @@ class EmitirFaenaService
         }
 
         // Primero SIREB: si no anula la liquidación, no se elimina.
-        $this->liquidaciones->anular($faena, 'Eliminado en Jichi: '.$motivo);
+        $this->liquidaciones->anular($faena, 'Eliminado en El Pescador: '.$motivo);
 
         DB::transaction(function () use ($faena, $motivo): void {
             $bloqueada = PermisoFaena::query()->whereKey($faena->id)->lockForUpdate()->firstOrFail();

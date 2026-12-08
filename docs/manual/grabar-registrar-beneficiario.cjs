@@ -83,7 +83,7 @@ const CURSOR = '<svg width="28" height="28" viewBox="0 0 24 24" style="filter:dr
   inicio = frames[0]?.t ?? ahora();
   eventos.push({ tipo: 'cursor', t: ahora(), x: 1500, y: 760, salto: true });
 
-  await narrar('Manual de usuario', 'Cómo <b>buscar</b> y <b>registrar un beneficiario</b> en Jichi.', 3800);
+  await narrar('Manual de usuario', 'Cómo <b>buscar</b> y <b>registrar un beneficiario</b> en El Pescador.', 3800);
   await narrar('Paso 1', 'Partimos del <b>Tablero</b>, la pantalla de inicio del panel.', 3200);
 
   const menu = page.getByRole('link', { name: 'Beneficiarios', exact: true }).first();

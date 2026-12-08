@@ -23,9 +23,9 @@ use Illuminate\Support\Facades\DB;
 use function Illuminate\Support\defer;
 
 /**
- * El pago se hace y se valida en SIREB; Jichi pregunta. Si la liquidación está
+ * El pago se hace y se valida en SIREB; El Pescador pregunta. Si la liquidación está
  * `pagada`, aprueba el documento y emite su recibo con la boleta de SIREB, en
- * una transacción. Lo usan el botón de la ficha y `jichi:verificar-pagos`.
+ * una transacción. Lo usan el botón de la ficha y `pescador:verificar-pagos`.
  */
 class ConfirmarPagoService
 {
@@ -184,7 +184,7 @@ class ConfirmarPagoService
                 return $recibo;
             });
         } catch (CupoInvalidoException|CarnetInvalidoException|PermisoOperativoException $e) {
-            // Pagado, pero una regla de Jichi lo frena (p. ej. la autorización fue revocada).
+            // Pagado, pero una regla de El Pescador lo frena (p. ej. la autorización fue revocada).
             return $this->no('está pagado en Recaudaciones, pero no se pudo aprobar: '.$e->getMessage());
         }
 

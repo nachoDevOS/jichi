@@ -44,7 +44,7 @@ class AvisoSirebController extends Controller
                 'timestamp' => $request->header('X-Paititi-Timestamp'),
                 'diferencia_segundos' => ctype_digit((string) $request->header('X-Paititi-Timestamp')) ? time() - (int) $request->header('X-Paititi-Timestamp') : null,
                 'firma_recibida' => $firma === '' ? null : mb_substr($firma, 0, 10).'… ('.strlen($firma).' caracteres)',
-                'largo_secreto' => strlen((string) config('jichi.sireb.webhook_secreto')),
+                'largo_secreto' => strlen((string) config('pescador.sireb.webhook_secreto')),
                 'largo_cuerpo' => strlen($request->getContent()),
                 'cabeceras' => array_values(array_filter(array_keys($request->headers->all()), fn (string $c): bool => str_starts_with($c, 'x-paititi'))),
                 'coincide_con' => $motivo === 'la firma no coincide' ? $this->varianteQueCoincide($request) : null,
@@ -69,7 +69,7 @@ class AvisoSirebController extends Controller
             'entrega' => $entrega,
             'referencia' => $request->input('liquidacion.referencia_externa'),
             'estado' => $request->input('liquidacion.estado'),
-            'tramite' => $documento ? class_basename($documento).' #'.$documento->getKey() : 'no es de Jichi o no existe',
+            'tramite' => $documento ? class_basename($documento).' #'.$documento->getKey() : 'no es de El Pescador o no existe',
         ]);
 
         // SIREB rechazó el depósito antes de aprobarlo: la consulta no lo ve, solo este aviso. Va
@@ -97,7 +97,7 @@ class AvisoSirebController extends Controller
      */
     private function motivoDeRechazo(Request $request): ?string
     {
-        $secreto = (string) config('jichi.sireb.webhook_secreto');
+        $secreto = (string) config('pescador.sireb.webhook_secreto');
         $momento = (string) $request->header('X-Paititi-Timestamp');
 
         return match (true) {
@@ -115,7 +115,7 @@ class AvisoSirebController extends Controller
      */
     private function varianteQueCoincide(Request $request): string
     {
-        $secreto = (string) config('jichi.sireb.webhook_secreto');
+        $secreto = (string) config('pescador.sireb.webhook_secreto');
         $momento = (string) $request->header('X-Paititi-Timestamp');
         $cuerpo = $request->getContent();
         $firma = (string) $request->header('X-Paititi-Firma');

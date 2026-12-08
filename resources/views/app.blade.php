@@ -16,7 +16,7 @@
         })();
     </script>
 
-    <title inertia>{{ config('app.name', 'Jichi') }}</title>
+    <title inertia>{{ config('app.name', 'El Pescador') }}</title>
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 

@@ -119,7 +119,7 @@ class LiquidarSirebService
         $cambia = $documento->itemsSireb() != $itemsNuevos || (float) $documento->monto !== $montoNuevo;
 
         if ($cambia) {
-            $this->anular($documento, 'Corrección del borrador en Jichi: cambió lo que se cobra.');
+            $this->anular($documento, 'Corrección del borrador en El Pescador: cambió lo que se cobra.');
         }
 
         return $cambia || in_array($documento->sireb_estado, [null, EstadoLiquidacionSireb::Anulada], true);

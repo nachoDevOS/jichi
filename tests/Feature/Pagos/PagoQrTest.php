@@ -24,7 +24,7 @@ use Tests\Concerns\SirebFalso;
 use Tests\TestCase;
 
 /**
- * El cobro por QR (23/11/2026): SIREB genera el QR —real o de prueba— y Jichi lo muestra,
+ * El cobro por QR (23/11/2026): SIREB genera el QR —real o de prueba— y El Pescador lo muestra,
  * se entera del pago y aprueba. Y el webhook firmado de SIREB. Ver docs/modulos/PAGO-QR.md.
  */
 class PagoQrTest extends TestCase
@@ -39,7 +39,7 @@ class PagoQrTest extends TestCase
         Storage::fake('public');
         Storage::fake('s3');
         $this->simularSireb();
-        config(['jichi.sireb.webhook_secreto' => self::SECRETO]);
+        config(['pescador.sireb.webhook_secreto' => self::SECRETO]);
     }
 
     public function test_muestra_el_qr_que_genera_sireb_y_es_el_mismo_mientras_vale(): void
@@ -160,7 +160,7 @@ class PagoQrTest extends TestCase
         $this->avisar($carnet, 'pago_confirmado', 'entrega-2', secreto: 'otro')->assertUnauthorized();
         $this->avisar($carnet, 'pago_confirmado', 'entrega-3', momento: time() - 301)->assertUnauthorized();
 
-        config(['jichi.sireb.webhook_secreto' => null]);
+        config(['pescador.sireb.webhook_secreto' => null]);
         $this->avisar($carnet, 'pago_confirmado', 'entrega-4', secreto: '')->assertUnauthorized();
 
         $this->assertSame(EstadoCarnet::Pendiente, $carnet->refresh()->estado);

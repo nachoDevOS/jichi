@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# Jichi en un contenedor: nginx + php-fpm (serversideup/php), PHP 8.3.
+# El Pescador en un contenedor: nginx + php-fpm (serversideup/php), PHP 8.3.
 # Tres etapas: dependencias de PHP, assets de Vite y la imagen final.
 # Detalle y decisiones en docs/DOCKER-TECNICO.md.
 

@@ -14,8 +14,8 @@ use Laravel\Sanctum\PersonalAccessToken;
  */
 class ClaveAppService
 {
-    /** Se reconoce a simple vista si se filtra (un log, un repositorio): `7|jichiapp_…`. */
-    public const PREFIJO = 'jichiapp_';
+    /** Se reconoce a simple vista si se filtra (un log, un repositorio): `7|pescadorapp_…`. */
+    public const PREFIJO = 'pescadorapp_';
 
     /**
      * Como `HasApiTokens::createToken()`, que ClienteApi no usa a propósito (ver el modelo).

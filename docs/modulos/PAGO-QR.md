@@ -11,18 +11,18 @@
 
 ## La idea
 
-**SIREB genera el QR; Jichi lo pide, lo muestra tal cual y se entera del pago.**
+**SIREB genera el QR; El Pescador lo pide, lo muestra tal cual y se entera del pago.**
 Qué banco o pasarela cobra (AGETIC, SINTESIS u otra) es asunto de SIREB: el día
-que Recaudaciones cambie de pasarela, o la active en producción, **Jichi no se
+que Recaudaciones cambie de pasarela, o la active en producción, **El Pescador no se
 toca**. Lo dice el propio contrato de SIREB: *«Cuando llegue la pasarela, este
 mismo endpoint devuelve el QR real con `simulado: false`; el contrato no cambia.»*
 
-Para que eso se cumpla, Jichi sigue cinco reglas, y conviene no romperlas:
+Para que eso se cumpla, El Pescador sigue cinco reglas, y conviene no romperlas:
 
 1. **La dirección de SIREB va solo en el `.env`** (`SIREB_URL`, `SIREB_IBARE_URL` y
    las credenciales). Pasar de test a Paititi es cambiar esas líneas.
 2. **No se dibuja el QR**: se muestra la `imagen` (PNG en base64) que manda SIREB.
-3. **Real o de prueba lo dice la respuesta** (`simulado`), no una opción de Jichi.
+3. **Real o de prueba lo dice la respuesta** (`simulado`), no una opción de El Pescador.
 4. **El `503 PAGO_QR_NO_DISPONIBLE` no es un error**: se ofrece el depósito.
 5. **Se programa contra el `codigo` de los errores**, nunca contra el mensaje, y se
    ignoran los campos que SIREB agregue.
@@ -53,12 +53,12 @@ Ventanilla o titular abre «Pagar por QR»
 
 El titular paga con la app de su banco → SIREB deja la liquidación `pagada`
 
-Jichi se entera por cualquiera de estos cuatro caminos (el primero que llegue aprueba):
+El Pescador se entera por cualquiera de estos cuatro caminos (el primero que llegue aprueba):
   ① la ventana abierta pregunta cada 10 s → GET …/estado-qr → CobroQrService::estado()
        (consulta a SIREB como mucho cada 15 s por trámite)
   ② el webhook de SIREB → POST /api/sireb/eventos → VerificarPagoJob
   ③ el portal al abrir el inicio → VerificarPagoJob (cada 2 min por trámite)
-  ④ jichi:verificar-pagos cada 10 min
+  ④ pescador:verificar-pagos cada 10 min
        └─ todos terminan en ConfirmarPagoService::verificar(): aprueba y emite el recibo
 ```
 
@@ -88,7 +88,7 @@ La respuesta del QR:
 }}
 ```
 
-| Código | HTTP | Qué hace Jichi |
+| Código | HTTP | Qué hace El Pescador |
 |---|---|---|
 | — | 200 / 201 | Muestra el QR. Guarda `transaccion_id`, `vence_en` y `simulado` en `sireb_envio.qr` (sin la imagen) |
 | `PAGO_QR_NO_DISPONIBLE` | 503 | `disponible: false`: aviso «pague por depósito con el código …». En el panel no recarga la ficha |
@@ -101,7 +101,7 @@ La respuesta del QR:
 `qrDePago()` va **sin reintentos**: el `503` es una respuesta («no hay QR») y no
 una caída, y reintentarlo solo demoraría el aviso.
 
-## Las piezas en Jichi
+## Las piezas en El Pescador
 
 | Pieza | Qué hace |
 |---|---|
@@ -164,7 +164,7 @@ SIREB). Ahora el recibo y la ficha usan `fecha_deposito` si viene
 ## El webhook
 
 SIREB avisa con un `POST` firmado a **`{APP_URL}/api/sireb/eventos`** cuando una
-liquidación de Jichi se paga (`pago_confirmado`), se observa su depósito
+liquidación de El Pescador se paga (`pago_confirmado`), se observa su depósito
 (`pago_rechazado`), Tesorería observa un pago ya confirmado (`pago_observado`), vence
 (`liquidacion_vencida`) o se anula (`liquidacion_anulada`). La dirección y el secreto los da de alta el equipo de
 SIREB en su panel; el secreto va en `SIREB_WEBHOOK_SECRETO`.
@@ -200,7 +200,7 @@ coincide, el secreto de SIREB es otro. Nunca escribe el secreto ni la firma espe
 **Una sola `webhook_url` y un solo secreto por sistema** (`sedag`). Si se apunta a un túnel
 local para probar, paiche-dev deja de recibir avisos. Al volver, hay que cambiar la URL en
 SIREB y cargar en Coolify el secreto vigente. El 03/12/2026 los avisos se rechazaban porque el
-secreto de Jichi no era el de SIREB; `coincide_con: ninguna` lo mostró al primer aviso.
+secreto de El Pescador no era el de SIREB; `coincide_con: ninguna` lo mostró al primer aviso.
 
 **Probarlo en local:** `cloudflared tunnel --url http://127.0.0.1:8000` da una URL
 `https://….trycloudflare.com` (cambia en cada arranque). Se da de alta
@@ -216,11 +216,11 @@ llama una máquina y no una persona. No es del panel, ni del público, ni del po
 ## Cómo probarlo en test
 
 1. `.env` apuntando a test (`SIREB_URL=https://test.sireb.beni.gob.bo`,
-   `SIREB_IBARE_URL=https://test.ibare.beni.gob.bo`) y `php artisan jichi:sireb` en
+   `SIREB_IBARE_URL=https://test.ibare.beni.gob.bo`) y `php artisan pescador:sireb` en
    verde: **el catálogo tiene que responder**, no solo el token.
 2. Registrar un carnet o una faena: queda pendiente con su liquidación.
 3. En la ficha, «Pagar por QR»: aparece el QR con «QR de prueba».
-4. «Simular pago (prueba)»: SIREB lo da por pagado, Jichi aprueba y emite el recibo
+4. «Simular pago (prueba)»: SIREB lo da por pagado, El Pescador aprueba y emite el recibo
    con la transacción y «Pago por QR de prueba».
 5. En el portal (25/11/2026) el mismo botón: «Pagar con QR» → «Simular pago (prueba)», y la
    ventana muestra «¡Pago recibido!» al instante. Para probar que la ventana se entera SOLA,
@@ -237,7 +237,7 @@ ve SQLite** (no reclama por un id mal formado): solo se nota en PostgreSQL.
 
 | Riesgo | Protección |
 |---|---|
-| **Una consulta vieja pisa la liquidación nueva.** Una corrección anula la liquidación y SIREB avisa «anulada» mientras Jichi registra la nueva; la consulta del aviso escribía `consulta: anulada` sobre el trámite ya corregido. Quedaba «caído» y **el comando dejaba de revisarlo**: un pago real no se detectaba solo | `LiquidableSireb::anotarEnvioSireb()` relee la fila **bloqueada** y escribe solo si sigue siendo la misma liquidación. Lo usan `ConfirmarPagoService` (al anotar cada consulta) y `CobroQrService` |
+| **Una consulta vieja pisa la liquidación nueva.** Una corrección anula la liquidación y SIREB avisa «anulada» mientras El Pescador registra la nueva; la consulta del aviso escribía `consulta: anulada` sobre el trámite ya corregido. Quedaba «caído» y **el comando dejaba de revisarlo**: un pago real no se detectaba solo | `LiquidableSireb::anotarEnvioSireb()` relee la fila **bloqueada** y escribe solo si sigue siendo la misma liquidación. Lo usan `ConfirmarPagoService` (al anotar cada consulta) y `CobroQrService` |
 | **La ventana del portal registra otra deuda.** `verificar()` prepara y registra una liquidación nueva si la del trámite está anulada; el portal preguntaba cada 10 s | `CobroQrService::estado()` no consulta sin una liquidación viva (igual que `VerificarPagoJob`) |
 | **Un teléfono con la hora corrida** da el QR por vencido (o vigente de más) | El servidor manda `segundos_restantes`; la ventana descuenta desde ahí, sin la hora del teléfono |
 | **Un QR grande achicado sin suavizado** pierde módulos y no se lee | La imagen se muestra con el suavizado del navegador; al descargar, sin suavizado solo si se agranda |
@@ -252,5 +252,5 @@ ve SQLite** (no reclama por un id mal formado): solo se nota en PostgreSQL.
 | Reactivar la credencial `sedag` en test | Test respondía `403 SISTEMA_NO_HABILITADO` aunque el token salía bien | ✅ 24/11/2026: reactivada; pago simulado probado de punta a punta |
 | Dar de alta `{APP_URL}/api/sireb/eventos` y entregar el secreto, en test y en producción | El webhook | Pendiente |
 | Credenciales de `sedag` en Paititi | Pasar a producción | Pendiente |
-| Integrar la pasarela real (AGETIC/SINTESIS) en Paititi | Que producción dé un QR real en vez de `503` | Trabajo de SIREB; en Jichi no cambia nada |
+| Integrar la pasarela real (AGETIC/SINTESIS) en Paititi | Que producción dé un QR real en vez de `503` | Trabajo de SIREB; en El Pescador no cambia nada |
 | Confirmar que `/api/v1` del QR ya no cambia | Mientras SIREB no esté en producción, su contrato puede cambiar sin versión nueva | Pendiente |

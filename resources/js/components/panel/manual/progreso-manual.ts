@@ -5,6 +5,7 @@ export interface ProgresoTutorial {
     visto: boolean;
 }
 
+// Sigue «jichi.» a propósito (08/12/2026): renombrarla borraría el avance guardado en cada navegador.
 const clave = (tutorial: string) => `jichi.manual.${tutorial}`;
 
 export function leerProgreso(tutorial: string): ProgresoTutorial | null {

@@ -30,7 +30,7 @@ class IbareException extends RuntimeException
         return new self('Algo salió mal. Vuelva a intentar en unos minutos.');
     }
 
-    // Existe en Ibare pero nadie le dio cuenta en Jichi. El id va al log, no a la pantalla.
+    // Existe en Ibare pero nadie le dio cuenta en El Pescador. El id va al log, no a la pantalla.
     public static function sinCuenta(): self
     {
         return new self('Todavía no tiene acceso a este sistema. Pida al encargado que lo habilite.');

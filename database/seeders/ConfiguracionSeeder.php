@@ -21,9 +21,9 @@ class ConfiguracionSeeder extends Seeder
             ['municipio.escudo_path', 'institucional/escudo-beni.png', 'archivo', 'municipio', 'Escudo departamental', true],
 
             // Sistema
-            ['sistema.nombre', 'Jichi', 'string', 'general', 'Nombre del sistema', true],
+            ['sistema.nombre', 'El Pescador', 'string', 'general', 'Nombre del sistema', true],
             ['sistema.descripcion', 'Carnets, autorizaciones de pesca, permisos de faena y guías de transporte del sector pesquero del Beni', 'string', 'general', 'Descripción', true],
-            ['sistema.logo_path', 'institucional/logo-jichi.png', 'archivo', 'general', 'Logo de Jichi', true],
+            ['sistema.logo_path', 'institucional/logo-pescador.png', 'archivo', 'general', 'Logo del sistema', true],
 
             // Documentos
             ['documentos.firmante_nombre', 'Lic. Responsable de Recaudaciones', 'string', 'documentos', 'Nombre del firmante', false],

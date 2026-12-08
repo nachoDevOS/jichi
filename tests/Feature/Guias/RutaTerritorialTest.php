@@ -46,7 +46,7 @@ class RutaTerritorialTest extends TestCase
         Bus::fake([VerificarPagoJob::class]);
         $this->seed([RolPermisoSeeder::class, TerritorioSeeder::class]);
 
-        $this->funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $this->funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $this->funcionario->assignRole(RolSistema::Administrador->value);
 
         $this->carnet = $this->carnetDe(Beneficiario::factory()->create(), 'comercializador');

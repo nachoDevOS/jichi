@@ -27,7 +27,7 @@ class Paginacion
             return $pedido;
         }
 
-        $porDefecto = (int) config('jichi.por_pagina');
+        $porDefecto = (int) config('pescador.por_pagina');
 
         return in_array($porDefecto, self::OPCIONES, true)
             ? $porDefecto

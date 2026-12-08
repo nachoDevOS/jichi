@@ -97,7 +97,7 @@ class GuiaEnLineaTest extends TestCase
     public function test_el_panel_sigue_ofreciendo_los_productos_de_la_guia(): void
     {
         Permission::findOrCreate('guias.crear', 'web');
-        $funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $funcionario->givePermissionTo('guias.crear');
 
         $this->actingAs($funcionario)->get(route('guias.create'))

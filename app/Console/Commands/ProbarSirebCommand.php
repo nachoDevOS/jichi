@@ -12,17 +12,17 @@ use Illuminate\Console\Command;
  */
 class ProbarSirebCommand extends Command
 {
-    protected $signature = 'jichi:sireb';
+    protected $signature = 'pescador:sireb';
 
     protected $description = 'Prueba la conexión con SIREB: token de Ibare y catálogo del SEDAG tal cual llega';
 
     public function handle(SirebService $sireb): int
     {
-        $this->line('Ibare: '.config('jichi.sireb.ibare_url').'  ·  SIREB: '.config('jichi.sireb.url'));
+        $this->line('Ibare: '.config('pescador.sireb.ibare_url').'  ·  SIREB: '.config('pescador.sireb.url'));
 
         try {
             $token = $sireb->token(refrescar: true);
-            $this->info('Token de Ibare: OK (client_credentials, cliente «'.config('jichi.sireb.client_id').'»).');
+            $this->info('Token de Ibare: OK (client_credentials, cliente «'.config('pescador.sireb.client_id').'»).');
             $this->line($token);
 
             // Ibare emite un JWT: el `exp` dice hasta cuándo sirve. Passport lo manda con decimales.

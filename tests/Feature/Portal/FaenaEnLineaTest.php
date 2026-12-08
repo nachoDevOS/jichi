@@ -100,7 +100,7 @@ class FaenaEnLineaTest extends TestCase
 
     public function test_un_funcionario_no_entra_al_formulario_del_portal(): void
     {
-        $funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
 
         $this->actingAs($funcionario)->get(route('portal.faenas.create'))->assertRedirect();
     }
@@ -108,7 +108,7 @@ class FaenaEnLineaTest extends TestCase
     public function test_el_panel_sigue_mostrando_el_arancel_de_la_faena(): void
     {
         Permission::findOrCreate('faenas.crear', 'web');
-        $funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $funcionario->givePermissionTo('faenas.crear');
 
         $this->actingAs($funcionario)->get(route('faenas.create'))

@@ -48,7 +48,7 @@ class AvisoAprobacionTest extends TestCase
     {
         $this->conReverb('127.0.0.1', 8080);
         Event::fake([TramiteAprobado::class]);
-        $faena = $this->faenaPedida($this->funcionario('v@jichi.test'));
+        $faena = $this->faenaPedida($this->funcionario('v@pescador.test'));
 
         $this->aprobarSinSesion($faena);
 
@@ -112,7 +112,7 @@ class AvisoAprobacionTest extends TestCase
     {
         $this->conReverb('127.0.0.1', 8080);
         Event::fake([TramiteAprobadoPortal::class]);
-        $faena = $this->faenaPedida($this->funcionario('v@jichi.test'));
+        $faena = $this->faenaPedida($this->funcionario('v@pescador.test'));
 
         $this->aprobarSinSesion($faena);
 
@@ -139,7 +139,7 @@ class AvisoAprobacionTest extends TestCase
     {
         $this->conReverb('127.0.0.1', 8080);
         Event::fake([TramiteAprobadoPortal::class]);
-        $faena = $this->faenaPedida($this->funcionario('v@jichi.test'));
+        $faena = $this->faenaPedida($this->funcionario('v@pescador.test'));
         // Un titular atendido solo en ventanilla: no tiene cuenta del portal.
         $this->pescador->forceFill(['beneficiario_id' => null])->save();
 
@@ -152,7 +152,7 @@ class AvisoAprobacionTest extends TestCase
     {
         // Nadie escucha en el puerto 1: la conexión se rechaza al instante.
         $this->conReverb('127.0.0.1', 1);
-        $faena = $this->faenaPedida($this->funcionario('v@jichi.test'));
+        $faena = $this->faenaPedida($this->funcionario('v@pescador.test'));
 
         $this->aprobarSinSesion($faena);
 
@@ -163,7 +163,7 @@ class AvisoAprobacionTest extends TestCase
     {
         $this->conReverb('127.0.0.1', 8080);
         Event::fake([TramiteAprobado::class]);
-        $ventanilla = $this->funcionario('v@jichi.test');
+        $ventanilla = $this->funcionario('v@pescador.test');
         $faena = $this->faenaPedida($ventanilla);
 
         // «Verificar pago» desde la ficha: el navegador de quien apretó descarta el aviso.
@@ -179,7 +179,7 @@ class AvisoAprobacionTest extends TestCase
         $this->conReverb('127.0.0.1', 8080);
         $pedido = ['socket_id' => '1234.5678', 'channel_name' => 'private-panel'];
 
-        $this->actingAs($this->funcionario('v@jichi.test'))->postJson('/broadcasting/auth', $pedido)
+        $this->actingAs($this->funcionario('v@pescador.test'))->postJson('/broadcasting/auth', $pedido)
             ->assertOk()->assertJsonStructure(['auth']);
 
         $this->app['auth']->forgetGuards();
@@ -202,7 +202,7 @@ class AvisoAprobacionTest extends TestCase
         $this->actingAs($otro)->postJson('/broadcasting/auth', $suyo)->assertForbidden();
 
         $this->app['auth']->forgetGuards();
-        $this->actingAs($this->funcionario('v@jichi.test'))->postJson('/broadcasting/auth', $suyo)->assertForbidden();
+        $this->actingAs($this->funcionario('v@pescador.test'))->postJson('/broadcasting/auth', $suyo)->assertForbidden();
     }
 
     //  Ayudas

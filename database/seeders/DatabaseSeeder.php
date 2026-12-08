@@ -47,8 +47,8 @@ class DatabaseSeeder extends Seeder
         }
 
         // Aranceles, asociaciones y los cinco beneficiarios: fuera de producción siempre; en
-        // producción, solo con JICHI_DATOS_DE_PRUEBA=true (este equipo corre con APP_ENV=production).
-        if (config('jichi.datos_de_prueba')) {
+        // producción, solo con PESCADOR_DATOS_DE_PRUEBA=true (este equipo corre con APP_ENV=production).
+        if (config('pescador.datos_de_prueba')) {
             $this->call([CatalogoSeeder::class, BeneficiarioSeeder::class]);
         }
     }

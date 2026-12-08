@@ -1,11 +1,11 @@
-# Jichi
+# El Pescador
 
 Sistema de **carnets, autorizaciones de pesca, permisos de faena y guías de
 transporte** del **Gobierno Autónomo Departamental del Beni** (SEDAG), Bolivia.
 
 Gestiona el circuito de ventanilla de la Unidad de Pesca. Cada documento se
-registra en Jichi, **se paga en Recaudaciones (SIREB)** y, cuando SIREB valida el
-pago, Jichi lo aprueba solo y emite el recibo. Cualquier inspector puede
+registra en El Pescador, **se paga en Recaudaciones (SIREB)** y, cuando SIREB valida el
+pago, El Pescador lo aprueba solo y emite el recibo. Cualquier inspector puede
 verificar un documento escaneando su QR, desde la calle y sin iniciar sesión.
 
 ### El dominio, en corto
@@ -29,7 +29,7 @@ verificar un documento escaneando su QR, desde la calle y sin iniciar sesión.
 ```
 
 - **Una autorización vigente por persona y un carnet vigente por actividad.**
-- **El pago se carga y se valida en SIREB.** Jichi puede cargarlo («Cargar
+- **El pago se carga y se valida en SIREB.** El Pescador puede cargarlo («Cargar
   pago»), nunca validarlo; pregunta con «Verificar pago» y cada 10 minutos.
 - **Un trámite con un pago cargado en SIREB no se elimina.**
 
@@ -73,7 +73,7 @@ composer run dev      # servidor + vite + cola + logs, todo junto
 ```
 
 Abrir <http://localhost:8000> y entrar con `admin@admin.com`. La contraseña es
-la de `JICHI_SEED_PASSWORD` en el `.env` (por defecto `password`).
+la de `PESCADOR_SEED_PASSWORD` en el `.env` (por defecto `password`).
 
 La guía completa de instalación, incluida la de PostgreSQL en Windows, está en
 [docs/INSTALACION.md](docs/INSTALACION.md).

@@ -229,7 +229,7 @@ class EmitirCarnetService
         }
 
         // Primero SIREB: si no anula la liquidación, no se elimina.
-        $this->liquidaciones->anular($carnet, 'Eliminado en Jichi: '.$motivo);
+        $this->liquidaciones->anular($carnet, 'Eliminado en El Pescador: '.$motivo);
 
         DB::transaction(function () use ($carnet, $motivo): void {
             $bloqueado = Carnet::query()->whereKey($carnet->id)->lockForUpdate()->firstOrFail();

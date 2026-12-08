@@ -16,13 +16,13 @@ class StorageController extends Controller
      *  Guarda un archivo y devuelve siempre una ruta, nunca una URL
      *
      * @param  string  $folder  Carpeta lógica: 'beneficiarios', 'carnets'…
-     * @param  int|null  $maxKb  Otro tope que el del sistema, sacado de config/jichi.php (el comprobante de pago).
+     * @param  int|null  $maxKb  Otro tope que el del sistema, sacado de config/pescador.php (el comprobante de pago).
      *
      * @throws ValidationException si el archivo supera el límite del sistema.
      */
     public function file(UploadedFile $file, string $folder, string $disk = 'public', ?int $maxKb = null): string
     {
-        $this->verificarPeso($file, $maxKb ?? (int) config('jichi.archivos.max_kb'));
+        $this->verificarPeso($file, $maxKb ?? (int) config('pescador.archivos.max_kb'));
 
         $ext = $file->getClientOriginalExtension();
         $newFileName = Str::random(20).time().'.'.$ext;
@@ -53,8 +53,8 @@ class StorageController extends Controller
     }
 
     /**
-     *  Guarda un PDF emitido por el sistema, PRIVADO: se sirve a través de Jichi,
-     *  que es donde se controla el permiso. Sin el tope de JICHI_ARCHIVO_MAX_MB: lo arma DomPDF, no un usuario.
+     *  Guarda un PDF emitido por el sistema, PRIVADO: se sirve a través de El Pescador,
+     *  que es donde se controla el permiso. Sin el tope de PESCADOR_ARCHIVO_MAX_MB: lo arma DomPDF, no un usuario.
      *
      * @return array{disco: string, ruta: string}
      */
@@ -70,7 +70,7 @@ class StorageController extends Controller
     }
 
     /**
-     *  El límite de peso (JICHI_ARCHIVO_MAX_MB; el comprobante, JICHI_COMPROBANTE_PAGO_MAX_KB) — la última línea de defensa
+     *  El límite de peso (PESCADOR_ARCHIVO_MAX_MB; el comprobante, PESCADOR_COMPROBANTE_PAGO_MAX_KB) — la última línea de defensa
      *
      * @throws ValidationException
      */

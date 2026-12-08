@@ -203,7 +203,7 @@ export default function UsuariosFormulario({
                                         </span>
                                         <span className="block text-sm text-muted-foreground">
                                             No hace falta para entrar por Ibare.
-                                            Es un usuario y una clave de Jichi
+                                            Es un usuario y una clave de El Pescador
                                             para entrar si Ibare no responde.
                                         </span>
                                     </span>

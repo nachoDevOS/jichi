@@ -334,7 +334,7 @@ function Marca({ centrada = false }: { centrada?: boolean }) {
                     Panel de funcionarios
                 </span>
                 <span className="block text-xs text-white/70">
-                    Jichi · SEDAG Beni
+                    El Pescador · SEDAG Beni
                 </span>
             </span>
         </div>

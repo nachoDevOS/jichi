@@ -52,7 +52,7 @@ class HandleInertiaRequests extends Middleware
             ],
 
             'institucion' => fn (): array => [
-                'sistema' => Configuracion::obtener('sistema.nombre', 'Jichi'),
+                'sistema' => Configuracion::obtener('sistema.nombre', 'El Pescador'),
                 'municipio' => Configuracion::obtener('municipio.nombre'),
                 'sigla' => Configuracion::obtener('municipio.sigla'),
                 'moneda' => Configuracion::obtener('general.simbolo_moneda', 'Bs'),
@@ -61,15 +61,15 @@ class HandleInertiaRequests extends Middleware
             /*
              * El límite de peso y los formatos de archivo, para que el
              * navegador avise ANTES de subir en vez de esperar el rechazo del
-             * servidor. Sale de config/jichi.php: es el mismo número que usan
+             * servidor. Sale de config/pescador.php: es el mismo número que usan
              * las reglas de validación, no una copia escrita en React.
              */
             'archivos' => fn (): array => [
-                'max_kb' => config('jichi.archivos.max_kb'),
-                'mimes' => config('jichi.archivos.mimes'),
-                'mimes_imagen' => config('jichi.archivos.mimes_imagen'),
+                'max_kb' => config('pescador.archivos.max_kb'),
+                'mimes' => config('pescador.archivos.mimes'),
+                'mimes_imagen' => config('pescador.archivos.mimes_imagen'),
                 // El comprobante del pago manual: otro peso (el de SIREB, o menos).
-                'comprobante_pago_max_kb' => config('jichi.archivos.comprobante_pago_max_kb'),
+                'comprobante_pago_max_kb' => config('pescador.archivos.comprobante_pago_max_kb'),
             ],
 
             // Toast notifications: se leen una sola vez y se descartan.

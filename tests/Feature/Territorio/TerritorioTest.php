@@ -32,7 +32,7 @@ class TerritorioTest extends TestCase
         $this->withoutVite();
 
         $this->seed([RolPermisoSeeder::class, TerritorioSeeder::class]);
-        $this->funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $this->funcionario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $this->funcionario->assignRole(RolSistema::Administrador->value);
     }
 
@@ -155,7 +155,7 @@ class TerritorioTest extends TestCase
 
     public function test_sin_permiso_no_entra(): void
     {
-        $sinRol = User::create(['name' => 'Otro', 'email' => 'o@jichi.test', 'password' => 'x', 'activo' => true]);
+        $sinRol = User::create(['name' => 'Otro', 'email' => 'o@pescador.test', 'password' => 'x', 'activo' => true]);
 
         $this->actingAs($sinRol)->get(route('departamentos.index'))->assertForbidden();
         $this->actingAs($sinRol)->get(route('provincias.index'))->assertForbidden();

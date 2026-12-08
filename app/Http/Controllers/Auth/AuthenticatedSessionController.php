@@ -16,7 +16,7 @@ class AuthenticatedSessionController extends Controller
     public function create(): Response
     {
         return Inertia::render('auth/login', [
-            'ibare' => (bool) config('jichi.ibare.activo'),
+            'ibare' => (bool) config('pescador.ibare.activo'),
         ]);
     }
 
@@ -27,7 +27,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         return redirect()->intended(route($request->user()->rutaInicio()))
-            ->with('exito', 'Bienvenido a Jichi, '.$request->user()->name.'.');
+            ->with('exito', 'Bienvenido a El Pescador, '.$request->user()->name.'.');
     }
 
     public function destroy(Request $request): RedirectResponse

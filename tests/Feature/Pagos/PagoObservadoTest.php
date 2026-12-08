@@ -48,7 +48,7 @@ class PagoObservadoTest extends TestCase
         Storage::fake('public');
         Storage::fake('s3');
         $this->simularSireb();
-        config(['jichi.sireb.webhook_secreto' => self::SECRETO]);
+        config(['pescador.sireb.webhook_secreto' => self::SECRETO]);
 
         $this->pescador = $this->beneficiarioConCuenta();
         $this->pescadorListo($this->pescador->beneficiario);
@@ -132,7 +132,7 @@ class PagoObservadoTest extends TestCase
         // Una pendiente de verdad: su liquidación también está «pendiente» en SIREB.
         $pendiente = $this->faenaPedida();
 
-        $this->artisan('jichi:revisar-pagos-observados')->assertSuccessful();
+        $this->artisan('pescador:revisar-pagos-observados')->assertSuccessful();
         // Ni llamado directo: lo abierto todavía no se cobró, no hay pago que observar.
         $this->assertFalse(app(PagoObservadoService::class)->revisar($pendiente)['cambio']);
 
@@ -149,7 +149,7 @@ class PagoObservadoTest extends TestCase
         $this->assertTrue($faena->refresh()->pagoObservado());
 
         $this->confirmarPagoEnSireb($faena->sireb_liquidacion_id);
-        $this->artisan('jichi:revisar-pagos-observados')->assertSuccessful();
+        $this->artisan('pescador:revisar-pagos-observados')->assertSuccessful();
 
         $this->assertFalse($faena->refresh()->pagoObservado());
         $this->assertNotNull($faena->observacionPago()['regularizado_el']);
@@ -161,11 +161,11 @@ class PagoObservadoTest extends TestCase
         $this->observarPagoEnSireb($faena->sireb_liquidacion_id);
 
         // Con tope 1 se pide una sola página del listado y la pasada se corta.
-        $this->artisan('jichi:revisar-pagos-observados', ['--maximo' => 1])->assertSuccessful();
+        $this->artisan('pescador:revisar-pagos-observados', ['--maximo' => 1])->assertSuccessful();
         $this->assertSame(1, $this->listadosPedidos);
 
         Cache::put('sireb:sin-respuesta', true, 60);
-        $this->artisan('jichi:revisar-pagos-observados')->assertSuccessful();
+        $this->artisan('pescador:revisar-pagos-observados')->assertSuccessful();
         $this->assertSame(1, $this->listadosPedidos);
     }
 
@@ -181,7 +181,7 @@ class PagoObservadoTest extends TestCase
             $this->observarPagoEnSireb($documento->sireb_liquidacion_id);
         }
 
-        $this->artisan('jichi:revisar-pagos-observados')->assertSuccessful();
+        $this->artisan('pescador:revisar-pagos-observados')->assertSuccessful();
 
         $this->assertSame(EstadoAprovechamiento::Aprobado, $autorizacion->refresh()->estado);
         $this->assertSame(EstadoCarnet::Aprobado, $carnet->refresh()->estado);
@@ -317,7 +317,7 @@ class PagoObservadoTest extends TestCase
     private function funcionario(): User
     {
         $this->seed(RolPermisoSeeder::class);
-        $usuario = User::query()->firstOrCreate(['email' => 'v@jichi.test'], ['name' => 'Ventanilla', 'password' => 'x', 'activo' => true]);
+        $usuario = User::query()->firstOrCreate(['email' => 'v@pescador.test'], ['name' => 'Ventanilla', 'password' => 'x', 'activo' => true]);
         $usuario->syncRoles([RolSistema::Administrador->value]);
 
         return $usuario;

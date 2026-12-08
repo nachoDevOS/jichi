@@ -465,7 +465,7 @@ export type EnlaceDirecto = { url: string; vence: string };
 
 /**
  * Un PDF abre en otra pestaña: el visor del navegador es desde donde se imprime.
- * Con `directo` vigente abre el archivo de S3 sin pasar por Jichi; si no hay o
+ * Con `directo` vigente abre el archivo de S3 sin pasar por El Pescador; si no hay o
  * venció, va por `href`, que lo genera (la primera vez) o firma un enlace nuevo.
  */
 // Un minuto de margen: el enlace no tiene que vencer mientras el visor lo abre.
@@ -473,7 +473,7 @@ function enlaceVigente(directo?: EnlaceDirecto | null): boolean {
     return !!directo && Date.parse(directo.vence) - Date.now() > 60_000;
 }
 
-/** Para un <a> que imprime: abre el PDF guardado directo de S3; sin él, sigue a su href (Jichi). */
+/** Para un <a> que imprime: abre el PDF guardado directo de S3; sin él, sigue a su href (El Pescador). */
 export function abrirDirecto(directo?: EnlaceDirecto | null) {
     return (e: MouseEvent<HTMLAnchorElement>) => {
         if (enlaceVigente(directo)) {

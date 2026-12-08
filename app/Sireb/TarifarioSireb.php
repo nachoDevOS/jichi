@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Todo lo que Jichi le pregunta a SIREB sobre tarifas, en un lugar: el servicio
+ * Todo lo que El Pescador le pregunta a SIREB sobre tarifas, en un lugar: el servicio
  * de cada trámite (Catálogos › Aranceles), sus tarifas para los formularios y el
  * precio que se congela al emitir. Ver docs/modulos/SIREB.md.
  */

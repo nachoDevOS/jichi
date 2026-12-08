@@ -1,4 +1,4 @@
-# Jichi — guía para agentes de IA
+# El Pescador — guía para agentes de IA
 
 Sistema de carnets, autorizaciones de pesca, permisos de faena y guías de
 transporte del Gobierno Autónomo Departamental del Beni (SEDAG), Bolivia.
@@ -58,7 +58,7 @@ para no equivocarse:
         de ese día; NO descuenta)
 
  Los cuatro se PAGAN EN SIREB (Recaudaciones): cada uno registra su liquidación
- y, cuando SIREB la da por pagada, Jichi lo aprueba y emite su RECIBO.
+ y, cuando SIREB la da por pagada, El Pescador lo aprueba y emite su RECIBO.
 ```
 
 - **El carnet es la llave anual; con él solo no se sale a trabajar.** Lo que
@@ -88,10 +88,10 @@ para no equivocarse:
   sigue `aprobado` y si vale hoy lo dicen sus fechas (`estaVigente()`).
 
   Al crearse registra su liquidación en SIREB; el pago se carga y se valida
-  ALLÁ. Jichi pregunta (`ConfirmarPagoService`, botón «Verificar pago» y
-  `jichi:verificar-pagos` cada 10 min; desde el 23/11/2026 también el webhook de
+  ALLÁ. El Pescador pregunta (`ConfirmarPagoService`, botón «Verificar pago» y
+  `pescador:verificar-pagos` cada 10 min; desde el 23/11/2026 también el webhook de
   SIREB, que dispara la misma consulta) y aprueba solo. **El QR de pago lo genera
-  SIREB** y Jichi lo muestra tal cual, real o de prueba: ver
+  SIREB** y El Pescador lo muestra tal cual, real o de prueba: ver
   [docs/modulos/PAGO-QR.md](docs/modulos/PAGO-QR.md). **No hay `en_revision`,
   ni firma, ni tabla `pagos`** (02/10/2026). Ver [docs/modulos/SIREB.md](docs/modulos/SIREB.md).
 - **Revocar la autorización NO reescribe sus carnets ni sus faenas: los deja
@@ -174,7 +174,7 @@ controlador ni en React.**
    estructura interna. Ver `VerificacionController::datosPublicos()`.
 
 4. **`env()` solo dentro de `config/`.** En el resto del código,
-   `config('jichi.lo_que_sea')`. Con `config:cache` activo, `env()` devuelve
+   `config('pescador.lo_que_sea')`. Con `config:cache` activo, `env()` devuelve
    `null` fuera de `config/` y el error es silencioso.
 
 5. **Los permisos se declaran en las rutas.** El middleware `permiso:` es la
@@ -217,10 +217,10 @@ controlador ni en React.**
 
 11. **TODO archivo se sube con `StorageController::file()`.** Nunca `->store()`,
     `->storeAs()` ni `Storage::put()` en otra clase. Es el único lugar que aplica
-    las tres reglas que valen para todos los adjuntos: el tope de `JICHI_ARCHIVO_MAX_MB` (**3 MB** por defecto; ningún `max:` de archivo se escribe a mano), el
+    las tres reglas que valen para todos los adjuntos: el tope de `PESCADOR_ARCHIVO_MAX_MB` (**3 MB** por defecto; ningún `max:` de archivo se escribe a mano), el
     nombre aleatorio —el del usuario no se conserva nunca— y en qué disco se
     escribe. La única excepción al tope es el comprobante del pago manual (04/12/2026):
-    va a SIREB y pesa hasta 5 MB, pasando `maxKb:` de `jichi.archivos.comprobante_pago_max_kb`. Nada lo controla automáticamente: al revisar un cambio, buscar
+    va a SIREB y pesa hasta 5 MB, pasando `maxKb:` de `pescador.archivos.comprobante_pago_max_kb`. Nada lo controla automáticamente: al revisar un cambio, buscar
     `->store(`, `->storeAs(` y `Storage::put(` fuera de `StorageController`.
 
 12. **MIENTRAS EL NÚCLEO SE ESTÉ ARMANDO, NO SE AGREGAN MIGRACIONES DE
@@ -344,13 +344,13 @@ El procedimiento detallado está en
 ## Verificar antes de dar algo por terminado
 
 ```sh
-php artisan test        # las pruebas (373; SIREB simulado: ninguna sale a la red)
+php artisan test        # las pruebas (374; SIREB simulado: ninguna sale a la red)
 npx tsc --noEmit        # tipos de TypeScript
 ./vendor/bin/pint       # formato del PHP
 npm run build           # que el frontend compile
 ```
 
-> **Las pruebas de hoy son 373** (08/12/2026: Territorio con los nueve departamentos suma un caso; el 05/12 la ruta de la guía pasó a ids y `RutaObligatoriaTest` perdió 8). Empezaron el 13/10/2026 con 29, solo
+> **Las pruebas de hoy son 374** (08/12/2026: Territorio con los nueve departamentos y la variable JICHI_ vieja suman dos; el 05/12 la ruta de la guía pasó a ids y `RutaObligatoriaTest` perdió 8). Empezaron el 13/10/2026 con 29, solo
 > de la guía; el pago por QR, el webhook y el pago observado están en `tests/Feature/Pagos/`. Las
 > 92 del 12/10/2026 **nunca se commitearon y se perdieron**: la carpeta `tests/`
 > no existía. **`tests/` va en el commit, siempre.** Corren sobre SQLite en
@@ -729,14 +729,14 @@ Los tres tienen que pasar.
   uno pasaban los tres. **Antes de escribir un servicio adentro de un bucle,
   preguntarse qué crea de una sola pieza** —un recibo, un correlativo, un
   expediente— y si sus controles miran el conjunto o solo la llamada.
-- **El pago de los cuatro documentos se hace y se valida en SIREB; Jichi solo
+- **El pago de los cuatro documentos se hace y se valida en SIREB; El Pescador solo
   pregunta** (02/10/2026). No hay tabla `pagos`, ni Caja, ni «enviar a
   revisión», ni firma de supervisión. `ConfirmarPagoService::verificar()` consulta
   `GET /liquidaciones/{id}` y, con `estado = pagada` y el pago `confirmado`,
   aprueba (los `Revisar*Service::aprobar()` conservan las reglas propias: cupo
   revocado, kilos libres, fechas, número de registro) y emite el recibo con la
   boleta de SIREB, en una transacción. Lo disparan el botón de la ficha,
-  `jichi:verificar-pagos` cada 10 minutos —que **en producción necesita el cron de
+  `pescador:verificar-pagos` cada 10 minutos —que **en producción necesita el cron de
   Laravel** (`schedule:run`)— y, desde el 23/11/2026, el **webhook firmado de SIREB**
   (`POST /api/sireb/eventos`) y la ventana del QR abierta. El webhook es un atajo, no
   el respaldo: puede no llegar, y sin cron nada se aprueba solo.
@@ -808,7 +808,7 @@ Los tres tienen que pasar.
   `orderByRaw('col is null')` antes (ver `DashboardController::ultimosCarnets()`).
 - **El `.env` de desarrollo dice `APP_ENV=production`, y `db:seed` mira eso** (04/12/2026).
   Aranceles, asociaciones y beneficiarios de prueba no se cargaban y parecía que faltaba el seeder.
-  Los carga `JICHI_DATOS_DE_PRUEBA=true` (`jichi.datos_de_prueba`); en Coolify no se define. Y
+  Los carga `PESCADOR_DATOS_DE_PRUEBA=true` (`pescador.datos_de_prueba`); en Coolify no se define. Y
   `DatabaseSeeder` corre sin eventos: lo que un `saving` del modelo haría (el nombre en mayúscula)
   el seeder lo hace a mano.
 - **`->withQueryString()`** en todo paginador con filtros, o al cambiar de página
@@ -863,12 +863,12 @@ Los tres tienen que pasar.
   de línea. Una línea cambiada terminó en 400 líneas de diferencia en
   `tarjeta-recaudaciones.tsx`, y tsc y el build pasaban igual. No se corre sobre los
   `.tsx`; si ya pasó, `git checkout HEAD -- <archivo>` y volver a aplicar solo el cambio.
-- **Que `jichi:sireb` dé el token NO quiere decir que SIREB atienda a Jichi**
+- **Que `pescador:sireb` dé el token NO quiere decir que SIREB atienda a El Pescador**
   (23/11/2026). Ibare entregó el token y test.sireb respondió
   `403 SISTEMA_NO_HABILITADO` a todo lo demás: la credencial `sedag` estaba
   inactiva del lado de SIREB. Peor: un `POST /liquidaciones/{id}/qr` con un id
   inexistente respondió `404` igual, así que esa llamada no sirve para saber si
-  la credencial anda. Lo que lo prueba es el catálogo (`jichi:sireb` completo).
+  la credencial anda. Lo que lo prueba es el catálogo (`pescador:sireb` completo).
 - **Una consulta a SIREB que tarda puede escribir sobre una liquidación que ya no es la del
   trámite** (23/11/2026). Corregir anula la liquidación y registra otra; si en el medio
   termina una consulta de la vieja (el webhook de «anulada», el comando, el portal) y
@@ -1128,6 +1128,13 @@ Los tres tienen que pasar.
   una prueba que usaba la fecha de hoy; la vieja usaba fechas a mitad de mes. El límite
   de arriba va con `->toDateTimeString()` del `endOfDay()` (`23:59:59`), que sirve en
   los dos motores. Ver `ReportePorServicioService::consulta()`.
+
+- **El sistema se llamaba «Jichi» hasta el 08/12/2026, y quedan restos A PROPÓSITO.** Las variables
+  son `PESCADOR_*` y `config/pescador.php` lee también la `JICHI_*` vieja si falta la nueva (Coolify
+  las tenía cargadas; ver `TopeArchivoTest`). Quedan `jichi` y NO se renombran: la cookie y la caché
+  (`jichi-session`, `jichi-cache-`: cambiarlas cierra sesiones y borra las marcas de idempotencia), el
+  `IBARE_CLIENT_ID=jichi` (registrado en Ibare), el bucket, la base y la clave `jichi.manual.*` del
+  navegador. Las claves de la app ya entregadas (`jichiapp_…`) siguen sirviendo: se valida el hash entero.
 
 ---
 

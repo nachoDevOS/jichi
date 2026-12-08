@@ -5,12 +5,12 @@ namespace App\AuthIbare;
 use App\Models\User;
 use Illuminate\Console\Command;
 
-// Jichi no tiene módulo de Usuarios todavía: el vínculo con Ibare se carga desde acá.
+// El Pescador no tiene módulo de Usuarios todavía: el vínculo con Ibare se carga desde acá.
 class VincularIbareCommand extends Command
 {
-    protected $signature = 'jichi:vincular-ibare {email} {mamore_id?} {--quitar}';
+    protected $signature = 'pescador:vincular-ibare {email} {mamore_id?} {--quitar}';
 
-    protected $description = 'Vincula un usuario de Jichi con su funcionario de Ibare (mamore_id)';
+    protected $description = 'Vincula un usuario de El Pescador con su funcionario de Ibare (mamore_id)';
 
     public function handle(): int
     {

@@ -1,4 +1,4 @@
-# Arquitectura de Jichi
+# Arquitectura de El Pescador
 
 > **Reescrito el 27/09/2026 sobre el núcleo del 18/09/2026; al día con el código
 > el 03/10/2026.** El modelo
@@ -132,29 +132,29 @@ de cada documento al aprobarse) y `ConfirmarPagoService` (pregunta a SIREB).
 Cada documento registra su **liquidación** en SIREB al crearse (trait
 `LiquidableSireb`, columnas `sireb_*`, `LiquidarSirebService`; la
 `Idempotency-Key` se guarda antes de llamar). El titular paga y el pago se carga
-en SIREB —allá, o desde la ficha de Jichi con **«Cargar pago»** (N° de
+en SIREB —allá, o desde la ficha de El Pescador con **«Cargar pago»** (N° de
 transacción, banco, fecha y el comprobante obligatorio desde el 03/12/2026), si la
 liquidación está pendiente y sin pago, o vencida con un depósito de hasta su vencimiento—. El
-encargado de SIREB lo valida. Jichi pregunta con `GET /liquidaciones/{id}` —botón
-«Verificar pago» y `jichi:verificar-pagos` cada 10 minutos—: `pagada` → aprueba;
+encargado de SIREB lo valida. El Pescador pregunta con `GET /liquidaciones/{id}` —botón
+«Verificar pago» y `pescador:verificar-pagos` cada 10 minutos—: `pagada` → aprueba;
 `vencida` → sigue pendiente, con aviso. La ficha muestra el pago informado («Por
 validar» / «Validado»). Ver [modulos/SIREB.md](modulos/SIREB.md).
 
 **Pago por QR** (23/11/2026): el QR lo **genera SIREB** (`POST /liquidaciones/{id}/qr`)
-y Jichi lo muestra tal cual, real o de prueba; sin pasarela (hoy Paititi responde
+y El Pescador lo muestra tal cual, real o de prueba; sin pasarela (hoy Paititi responde
 `503`), se paga por depósito. Un QR pagado queda `pagada` sin validación manual, y
-Jichi se entera por la ventana abierta, por el **webhook firmado de SIREB**
-(`/api/sireb/eventos`) o por el comando. Cambiar de pasarela es cosa de SIREB: en Jichi
+El Pescador se entera por la ventana abierta, por el **webhook firmado de SIREB**
+(`/api/sireb/eventos`) o por el comando. Cambiar de pasarela es cosa de SIREB: en El Pescador
 no se toca nada. Ver [modulos/PAGO-QR.md](modulos/PAGO-QR.md).
 
 **Pago observado** (02/12/2026): si Tesorería observa en SIREB un pago ya confirmado, el
 trámite **sigue aprobado** y solo el panel lo avisa —ficha y tablero, sin botones—; cuando
 SIREB lo vuelve a dar por pagado queda «regularizado». No hay recibo nuevo, y el portal y la
-app no lo muestran. Lo detectan el webhook y `jichi:revisar-pagos-observados` (06:00). Ver
+app no lo muestran. Lo detectan el webhook y `pescador:revisar-pagos-observados` (06:00). Ver
 [modulos/SIREB.md](modulos/SIREB.md#pago-observado-por-tesorería-02122026).
 
 **Depósito observado** (03/12/2026): si SIREB rechaza un depósito ANTES de aprobarlo
-(`pago_rechazado`), el trámite **sigue pendiente**. Como la consulta ya no ve ese pago, Jichi
+(`pago_rechazado`), el trámite **sigue pendiente**. Como la consulta ya no ve ese pago, El Pescador
 guarda el aviso del webhook (`sireb_envio.rechazo`), lo avisa en vivo al panel y al portal, y el
 portal y la app explican que Recaudaciones lo revisa de nuevo en vez de ofrecer pagar otra vez.
 Ver [modulos/SIREB.md](modulos/SIREB.md#depósito-observado-el-pago_rechazado-03122026).
@@ -297,7 +297,7 @@ la transacción, después los archivos.
 
 ### 4.5 Todo archivo pasa por `StorageController::file()`
 
-Es el **único** lugar que escribe en disco: tope de **`JICHI_ARCHIVO_MAX_MB`** (3 MB por defecto), nombre aleatorio
+Es el **único** lugar que escribe en disco: tope de **`PESCADOR_ARCHIVO_MAX_MB`** (3 MB por defecto), nombre aleatorio
 (el del usuario no se conserva nunca) y el disco que corresponde, local o s3. El
 comprobante del pago manual pasa otro tope (`maxKb:`, 5 MB por `.env`, el de SIREB).
 Nunca `->store()`, `->storeAs()` ni `Storage::put()` en otra clase. Para armar un

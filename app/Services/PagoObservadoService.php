@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Tesorería puede observar un pago que SIREB ya había confirmado: la liquidación vuelve
- * a `pendiente`. En Jichi el trámite SIGUE APROBADO y el panel solo lo avisa, sin
+ * a `pendiente`. En El Pescador el trámite SIGUE APROBADO y el panel solo lo avisa, sin
  * botones; cuando SIREB lo da por pagado otra vez, queda «regularizado». No se emite
  * otro recibo ni se toca el estado. Ver docs/modulos/SIREB.md § Pago observado.
  */

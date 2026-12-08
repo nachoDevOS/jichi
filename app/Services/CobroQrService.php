@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * El cobro por QR: SIREB lo genera y Jichi lo muestra tal cual, venga de la pasarela
+ * El cobro por QR: SIREB lo genera y El Pescador lo muestra tal cual, venga de la pasarela
  * real o sea de prueba (`simulado`). Sin pasarela, se paga por depósito. Ver docs/modulos/PAGO-QR.md.
  */
 class CobroQrService

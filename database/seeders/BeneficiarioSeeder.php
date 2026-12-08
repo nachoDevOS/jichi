@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Los cinco beneficiarios de prueba, uno por caso: nombre largo, mínimo, casada, de otro
- * municipio. Corre fuera de producción o con JICHI_DATOS_DE_PRUEBA (DatabaseSeeder).
+ * municipio. Corre fuera de producción o con PESCADOR_DATOS_DE_PRUEBA (DatabaseSeeder).
  */
 class BeneficiarioSeeder extends Seeder
 {

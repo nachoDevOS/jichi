@@ -1,5 +1,5 @@
 // Graba el tutorial «Ser pescador»: autorización → carnet → faena del beneficiario CI_DEMO,
-// con el pago de cada uno cargado desde Jichi y VALIDADO A MANO en SIREB (Paititi).
+// con el pago de cada uno cargado desde El Pescador y VALIDADO A MANO en SIREB (Paititi).
 // Mientras se espera la validación la grabación se pausa y ese tiempo no entra al video.
 // Uso: ver docs/manual/README.md.
 const { chromium } = require('playwright');

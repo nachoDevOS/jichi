@@ -292,7 +292,7 @@ export function TarjetaRecaudaciones({
                         </Button>
                     )}
 
-                    {/* jichi:verificar-pagos ya pregunta cada 10 min: el botón es para no esperar. */}
+                    {/* pescador:verificar-pagos ya pregunta cada 10 min: el botón es para no esperar. */}
                     {ofreceVerificar &&
                         (paso === 2 ? (
                             <Button

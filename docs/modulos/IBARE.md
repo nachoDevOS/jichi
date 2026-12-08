@@ -1,18 +1,18 @@
 # Autenticación con Ibare
 
 Ibare es el servidor de autenticación centralizado del GAD Beni (OAuth2,
-repositorio [`sir-beni/ibare`](https://github.com/sir-beni/ibare)). Jichi es un **cliente** de Ibare: no guarda la
+repositorio [`sir-beni/ibare`](https://github.com/sir-beni/ibare)). El Pescador es un **cliente** de Ibare: no guarda la
 contraseña del funcionario ni consulta mamoré. Ibare autentica y revisa el
-contrato vigente; Jichi solo resuelve **qué usuario suyo** es.
+contrato vigente; El Pescador solo resuelve **qué usuario suyo** es.
 
-Probado de punta a punta el 24/09/2026 con Ibare en Docker y Jichi con
+Probado de punta a punta el 24/09/2026 con Ibare en Docker y El Pescador con
 `composer run dev`.
 
 ---
 
 ## 1. Encendido y apagado
 
-Se controla con `IBARE_ACTIVO` en el `.env` (ver `config/jichi.php` → `jichi.ibare`).
+Se controla con `IBARE_ACTIVO` en el `.env` (ver `config/pescador.php` → `pescador.ibare`).
 
 | `IBARE_ACTIVO` | `/login` muestra | Login por correo |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ Con `IBARE_ACTIVO=false`, `/auth/ibare` y `/auth/ibare/callback` responden 404.
                                                                     └──────────────────────────┘
 ```
 
-**El código de Jichi vive entero en `app/AuthIbare/`.** Afuera quedan solo la
+**El código de El Pescador vive entero en `app/AuthIbare/`.** Afuera quedan solo la
 config, la columna `users.mamore_id`, la restricción de `LoginRequest` y el
 botón de la pantalla de login.
 
@@ -59,8 +59,8 @@ botón de la pantalla de login.
 | `app/AuthIbare/IbareController.php` | Redirige a Ibare, recibe la vuelta, inicia la sesión y anota en `accesos` |
 | `app/AuthIbare/IbareService.php` | Arma la URL con PKCE, canjea el código, valida el JWT y busca el usuario |
 | `app/AuthIbare/IbareException.php` | Los mensajes que ve el funcionario |
-| `app/AuthIbare/VincularIbareCommand.php` | `php artisan jichi:vincular-ibare` |
-| `config/jichi.php` → `ibare` | `IBARE_ACTIVO`, `IBARE_URL`, `IBARE_CLIENT_ID`, `IBARE_CLIENT_SECRET`, `IBARE_TIMEOUT` |
+| `app/AuthIbare/VincularIbareCommand.php` | `php artisan pescador:vincular-ibare` |
+| `config/pescador.php` → `ibare` | `IBARE_ACTIVO`, `IBARE_URL`, `IBARE_CLIENT_ID`, `IBARE_CLIENT_SECRET`, `IBARE_TIMEOUT` |
 | `resources/js/pages/auth/login.tsx` | Botón «Ingresar con Ibare» y el acceso de emergencia |
 
 ---
@@ -157,7 +157,7 @@ Solo el paso ⑥ (y el ⑦ la primera vez) va **de servidor a servidor**. Por es
 `client_secret` y las 64 letras del verificador nunca pasan por el navegador.
 
 Desde el paso ⑩ es la sesión de siempre de Laravel: roles, permisos y logout no
-cambian. **El token no se guarda** ni se usa el refresh: Jichi solo lo necesita
+cambian. **El token no se guarda** ni se usa el refresh: El Pescador solo lo necesita
 para saber quién es la persona.
 
 ---
@@ -182,7 +182,7 @@ FIRMA                               "sub": "43",              ← QUIÉN es: mam
 ```
 
 El token **no trae** nombre, correo ni CI. Por eso existe `users.mamore_id`: es
-el único puente entre el funcionario de Ibare y el usuario de Jichi.
+el único puente entre el funcionario de Ibare y el usuario de El Pescador.
 
 ---
 
@@ -190,12 +190,12 @@ el único puente entre el funcionario de Ibare y el usuario de Jichi.
 
 | Seguro | Se crea en | Se comprueba en | Protege contra |
 | --- | --- | --- | --- |
-| **state** | Jichi, paso ② | Jichi, paso ⑤ | Que otra página meta en tu navegador un código que no pediste |
-| **PKCE** (verificador / challenge) | Jichi, paso ② | Ibare, paso ⑥ | Que quien robó el código de la URL lo canjee: sin las 64 letras no sirve |
-| **client_secret** | Ibare, al registrar | Ibare, paso ⑥ | Que otro sistema se haga pasar por Jichi |
+| **state** | El Pescador, paso ② | El Pescador, paso ⑤ | Que otra página meta en tu navegador un código que no pediste |
+| **PKCE** (verificador / challenge) | El Pescador, paso ② | Ibare, paso ⑥ | Que quien robó el código de la URL lo canjee: sin las 64 letras no sirve |
+| **client_secret** | Ibare, al registrar | Ibare, paso ⑥ | Que otro sistema se haga pasar por El Pescador |
 | **redirect_uri registrada** | Ibare, al registrar | Ibare, pasos ③ y ⑥ | Que Ibare mande el código a una dirección ajena |
-| **Firma RS256** | Ibare, paso ⑥ | Jichi, paso ⑧ | Que alguien fabrique un token con otro `sub` |
-| **aud = jichi** | Ibare, paso ⑥ | Jichi, paso ⑧ | Que un token emitido para SIREB sirva en Jichi |
+| **Firma RS256** | Ibare, paso ⑥ | El Pescador, paso ⑧ | Que alguien fabrique un token con otro `sub` |
+| **aud = jichi** | Ibare, paso ⑥ | El Pescador, paso ⑧ | Que un token emitido para SIREB sirva en El Pescador |
 | **Código de un solo uso** | Ibare, paso ④ | Ibare, paso ⑥ | Que recargar el callback dé acceso otra vez |
 
 ---
@@ -207,13 +207,13 @@ el único puente entre el funcionario de Ibare y el usuario de Jichi.
 | ③ | `redirect_uri` distinta de la registrada | JSON de Ibare `invalid_client` / `Client authentication failed` |
 | ④ | Usuario o contraseña mal | Ibare: «Usuario o contraseña incorrectos.» |
 | ④ | Sin contrato (con mamoré real) | El mismo mensaje: Ibare no dice cuál de las dos falló |
-| ⑤ | `state` perdido o distinto | Jichi: «La solicitud de ingreso venció…» |
-| ⑥ | Ibare apagado | Jichi: «Ibare no responde…» |
-| ⑥ | Código ya usado o vencido | Jichi: «La respuesta de Ibare no es válida…» |
-| ⑧ | Firma, `aud` o vencimiento mal | Jichi: «La respuesta de Ibare no es válida…» |
-| ⑨ | Nadie en Jichi con ese `mamore_id` | Jichi: «Su cuenta de funcionario (id 43) no tiene acceso a Jichi…» |
+| ⑤ | `state` perdido o distinto | El Pescador: «La solicitud de ingreso venció…» |
+| ⑥ | Ibare apagado | El Pescador: «Ibare no responde…» |
+| ⑥ | Código ya usado o vencido | El Pescador: «La respuesta de Ibare no es válida…» |
+| ⑧ | Firma, `aud` o vencimiento mal | El Pescador: «La respuesta de Ibare no es válida…» |
+| ⑨ | Nadie en El Pescador con ese `mamore_id` | El Pescador: «Su cuenta de funcionario (id 43) no tiene acceso a El Pescador…» |
 
-Todo fallo del lado de Jichi queda en `accesos` con `evento = 'fallido'` y
+Todo fallo del lado de El Pescador queda en `accesos` con `evento = 'fallido'` y
 `email = 'ibare'`. Los detalles técnicos (respuesta de Ibare, error del JWT) van
 a `storage/logs/laravel.log`.
 
@@ -225,7 +225,7 @@ a `storage/logs/laravel.log`.
 
 Desde la carpeta de Ibare, con los contenedores levantados:
 
-> **Sin Docker (Linux, 08/10/2026):** Ibare exige PHP 8.4 y Jichi corre en 8.3;
+> **Sin Docker (Linux, 08/10/2026):** Ibare exige PHP 8.4 y El Pescador corre en 8.3;
 > conviven usando `php8.4` para Ibare. Necesita `php8.4-pgsql` (si falta:
 > «could not find driver»), una base `ibare` y en su `.env` `APP_URL=http://localhost:8001`,
 > `MAMORE_FAKE=true`, `APP_DEBUG=true`. Después `php8.4 artisan migrate --seed`,
@@ -233,11 +233,11 @@ Desde la carpeta de Ibare, con los contenedores levantados:
 > los comandos de abajo, con `php8.4 artisan` en vez de `docker compose exec backend php artisan`.
 
 ```sh
-# 1. Registrar Jichi como cliente. Muestra el client_secret UNA sola vez.
-docker compose exec backend php artisan ibare:registrar-cliente jichi "Jichi" http://127.0.0.1:8000/auth/ibare/callback
+# 1. Registrar El Pescador como cliente. Muestra el client_secret UNA sola vez.
+docker compose exec backend php artisan ibare:registrar-cliente jichi "El Pescador" http://127.0.0.1:8000/auth/ibare/callback
 
 # Perdido el secreto, se regenera (invalida el anterior):
-docker compose exec backend php artisan ibare:registrar-cliente jichi "Jichi" http://127.0.0.1:8000/auth/ibare/callback --force
+docker compose exec backend php artisan ibare:registrar-cliente jichi "El Pescador" http://127.0.0.1:8000/auth/ibare/callback --force
 ```
 
 ```sh
@@ -250,7 +250,7 @@ docker compose exec backend php artisan tinker
 Con `MAMORE_FAKE=true` (y `APP_DEBUG=true`, o Ibare no arranca) el contrato da
 siempre vigente, así que el `mamore_id` puede ser cualquier número.
 
-### 7.2 En Jichi
+### 7.2 En El Pescador
 
 `.env`:
 
@@ -262,11 +262,11 @@ IBARE_CLIENT_ID=jichi
 IBARE_CLIENT_SECRET=<el que mostró registrar-cliente>
 ```
 
-Vincular el usuario de Jichi con el funcionario:
+Vincular el usuario de El Pescador con el funcionario:
 
 ```sh
-php artisan jichi:vincular-ibare admin@admin.com 43
-php artisan jichi:vincular-ibare admin@admin.com --quitar     # desvincular
+php artisan pescador:vincular-ibare admin@admin.com 43
+php artisan pescador:vincular-ibare admin@admin.com --quitar     # desvincular
 ```
 
 Después, **cortar `composer run dev` entero (Ctrl+C) y volver a lanzarlo**, y
@@ -280,16 +280,16 @@ Quien entra por Ibare sin usuario vinculado —o con el usuario dado de baja— 
 ## 8. Trampas — todas mordieron en la primera prueba
 
 - **`invalid_client` en el paso ③ = la `redirect_uri` no coincide.** Tiene que ser
-  idéntica, carácter por carácter, a la registrada en Ibare. Jichi la arma con
+  idéntica, carácter por carácter, a la registrada en Ibare. El Pescador la arma con
   `APP_URL` + `/auth/ibare/callback` —no con `route()` absoluta, que usaría el
-  host de la petición—. Pasó con `APP_URL=http://127.0.0.1:8000`: Jichi mandaba
+  host de la petición—. Pasó con `APP_URL=http://127.0.0.1:8000`: El Pescador mandaba
   `127.0.0.1:8000` y en Ibare estaba registrado `127.0.0.1:8000`.
 - **Cambiar el `.env` no alcanza: hay que cortar `composer run dev` entero.**
   `artisan serve` reinicia solo al proceso hijo, que hereda las variables viejas
   del padre. Síntoma: el `.env` dice `127.0.0.1` y la URL que sale sigue diciendo
   `127.0.0.1:8000`. Se comprueba con `php artisan tinker --execute 'echo config("app.url");'`
   (proceso nuevo) contra lo que muestra el navegador (proceso viejo).
-- **Jichi en `127.0.0.1` e Ibare en `localhost`, nunca los dos en `localhost`.** El
+- **El Pescador en `127.0.0.1` e Ibare en `localhost`, nunca los dos en `localhost`.** El
   navegador comparte cookies entre puertos del mismo host, y las dos apps
   escriben `XSRF-TOKEN`: Inertia respondería 419 al volver del login.
 - **`ibare:crear-admin` NO crea un funcionario.** Crea un administrador del panel
@@ -306,7 +306,7 @@ Quien entra por Ibare sin usuario vinculado —o con el usuario dado de baja— 
   `state` también: recargar da «La solicitud de ingreso venció». Se vuelve a
   empezar desde `/login`.
 - **El discovery de Ibare anuncia un `issuer` equivocado** (`localhost:8000`, por
-  su propio `APP_URL`) y el JWT no trae `iss`: por eso Jichi no valida el
+  su propio `APP_URL`) y el JWT no trae `iss`: por eso El Pescador no valida el
   emisor; sí la firma y el `aud`.
 - **Ejecutar `key:generate` en Ibare invalida los logins a medias** (cambia la
   clave de sus sesiones). A los tokens no les afecta: usan las claves RSA y
@@ -317,11 +317,11 @@ Quien entra por Ibare sin usuario vinculado —o con el usuario dado de baja— 
 ## 9. Límites conocidos
 
 - **El contrato se revisa solo al entrar.** Un funcionario dado de baja en mamoré
-  sigue adentro de Jichi hasta que venza su sesión (`SESSION_LIFETIME`, hoy 120
+  sigue adentro de El Pescador hasta que venza su sesión (`SESSION_LIFETIME`, hoy 120
   minutos).
 - **Alta y edición en Seguridad › Usuarios** (09/10/2026), con el
   `mamore_id` (obligatorio con Ibare encendido) y el rol. Vincular un usuario que
-  ya existe: el lápiz de su fila, o `jichi:vincular-ibare`.
-- **Problemas de Ibare que Jichi no puede arreglar:** su login de funcionarios no
+  ya existe: el lápiz de su fila, o `pescador:vincular-ibare`.
+- **Problemas de Ibare que El Pescador no puede arreglar:** su login de funcionarios no
   tiene límite de intentos, y su refresh token no vuelve a consultar el contrato
-  (Jichi no usa refresh, así que no le afecta). Anotados en `PENDIENTES.md`.
+  (El Pescador no usa refresh, así que no le afecta). Anotados en `PENDIENTES.md`.

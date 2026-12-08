@@ -26,8 +26,8 @@ class UsuarioSeeder extends Seeder
         $usuario = User::updateOrCreate(
             ['email' => self::EMAIL],
             [
-                'name' => 'Administrador Jichi',
-                'password' => Hash::make(config('jichi.password_semilla')),
+                'name' => 'Administrador El Pescador',
+                'password' => Hash::make(config('pescador.password_semilla')),
                 'activo' => true,
                 'email_verified_at' => now(),
             ],

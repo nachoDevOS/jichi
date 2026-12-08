@@ -19,7 +19,7 @@ use Tests\TestCase;
 
 /**
  * «Cargar pago» del panel con el contrato de HU-104 (03/12/2026): va a SIREB en multipart con el
- * comprobante OBLIGATORIO (uno) en `archivos[]` y la fecha del depósito; Jichi guarda una copia. Una
+ * comprobante OBLIGATORIO (uno) en `archivos[]` y la fecha del depósito; El Pescador guarda una copia. Una
  * liquidación vencida acepta el depósito hecho hasta el día de su vencimiento. Ver docs/modulos/SIREB.md.
  */
 class CargarPagoTest extends TestCase
@@ -41,7 +41,7 @@ class CargarPagoTest extends TestCase
         $this->pescadorListo($this->pescador->beneficiario);
 
         $this->seed(RolPermisoSeeder::class);
-        $this->ventanilla = User::query()->create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $this->ventanilla = User::query()->create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $this->ventanilla->syncRoles([RolSistema::Administrador->value]);
     }
 
@@ -97,7 +97,7 @@ class CargarPagoTest extends TestCase
         $this->assertNotNull($faena->refresh()->sireb_envio['comprobante']);
 
         // Bajado por .env a 2 MB: manda eso.
-        config(['jichi.archivos.comprobante_pago_max_kb' => 2048]);
+        config(['pescador.archivos.comprobante_pago_max_kb' => 2048]);
         $this->cargar($this->faena(), ['comprobante' => UploadedFile::fake()->create('boleta.pdf', 2100, 'application/pdf')])
             ->assertSessionHasErrors('comprobante');
         $this->assertCount(1, $this->pagosCargados);
@@ -106,10 +106,10 @@ class CargarPagoTest extends TestCase
     public function test_la_variable_no_puede_pasar_lo_que_acepta_sireb(): void
     {
         $antes = [$_ENV, $_SERVER];
-        $_ENV['JICHI_COMPROBANTE_PAGO_MAX_KB'] = $_SERVER['JICHI_COMPROBANTE_PAGO_MAX_KB'] = '10240';
+        $_ENV['PESCADOR_COMPROBANTE_PAGO_MAX_KB'] = $_SERVER['PESCADOR_COMPROBANTE_PAGO_MAX_KB'] = '10240';
 
         try {
-            $config = require config_path('jichi.php');
+            $config = require config_path('pescador.php');
         } finally {
             [$_ENV, $_SERVER] = $antes;
         }

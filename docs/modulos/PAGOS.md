@@ -1,20 +1,20 @@
 # Pagos — se pagan y se validan en SIREB
 
 > **Desde el 02/10/2026 el pago vive en Recaudaciones (SIREB).** Se retiraron la
-> tabla `pagos`, la Caja, el control de boletas en Jichi (validar / observar /
+> tabla `pagos`, la Caja, el control de boletas en El Pescador (validar / observar /
 > corregir) y el estado `en_revision`; están en el historial de git. Desde el
-> 03/10/2026 Jichi puede **cargar** un pago en SIREB, pero **nunca validarlo**.
+> 03/10/2026 El Pescador puede **cargar** un pago en SIREB, pero **nunca validarlo**.
 
 ## Cómo se paga hoy
 
 ```
-Jichi registra el documento ──▶ registra su LIQUIDACIÓN en SIREB (código de pago, 5 días para pagar)
+El Pescador registra el documento ──▶ registra su LIQUIDACIÓN en SIREB (código de pago, 5 días para pagar)
                                         │
         el titular paga; el pago se CARGA en SIREB —allá, o desde la ficha con «Cargar pago»—
                                         │
-                    el encargado de SIREB VALIDA el pago (Jichi no)
+                    el encargado de SIREB VALIDA el pago (El Pescador no)
                                         │
-Jichi pregunta (webhook de SIREB / botón «Verificar pago» / jichi:verificar-pagos cada 10 min)
+El Pescador pregunta (webhook de SIREB / botón «Verificar pago» / pescador:verificar-pagos cada 10 min)
           ├─ pendiente, pago en revisión ─▶ la ficha muestra «Pago informado · Por validar»
           ├─ pagada, pago confirmado     ─▶ APROBADO + RECIBO
           └─ vencida                     ─▶ sigue PENDIENTE (08/10/2026)
@@ -30,7 +30,7 @@ Probado con avisos reales de test.sireb: el `pago_confirmado` de la autorizació
 aprobó y emitió el recibo 000015 en el mismo segundo.
 
 ```
- TITULAR / VENTANILLA       │  SISTEMA PESCADOR (Jichi)      │  PAITITI (SIREB)
+ TITULAR / VENTANILLA       │  SISTEMA PESCADOR (El Pescador)      │  PAITITI (SIREB)
 ════════════════════════════╪════════════════════════════════╪═══════════════════════════════
                             │                                │
  ┌───────────────────────┐  │                                │
@@ -84,7 +84,7 @@ aprobó y emitió el recibo 000015 en el mismo segundo.
                             │  └──────────────────────────┘  │
  El titular no ve nada      │                                │
 
- RESPALDOS, si el webhook no llega: botón «Verificar pago» · jichi:verificar-pagos cada 10 min
+ RESPALDOS, si el webhook no llega: botón «Verificar pago» · pescador:verificar-pagos cada 10 min
  · ventana del QR abierta → todos hacen el paso 7.
 ```
 
@@ -98,9 +98,9 @@ aprobó y emitió el recibo 000015 en el mismo segundo.
 | --- | --- |
 | Trait `LiquidableSireb` + columnas `sireb_*` | La liquidación de cada documento: clave, id, código público, estado, y en `sireb_envio` lo enviado, la respuesta y el último `pago` informado |
 | `LiquidarSirebService` | Prepara, envía y anula la liquidación. La `Idempotency-Key` se guarda antes de llamar. **Antes de anular consulta**: con un pago cargado no anula |
-| `CargarPagoService` | «Cargar pago»: N° de transacción, banco, fecha del depósito y el comprobante **obligatorio** (un archivo de hasta 5 MB, `JICHI_COMPROBANTE_PAGO_MAX_KB`; multipart desde HU-104, 03/12/2026; Jichi guarda copia). Sobre una liquidación pendiente sin pago, o vencida si el depósito es de hasta el vencimiento |
+| `CargarPagoService` | «Cargar pago»: N° de transacción, banco, fecha del depósito y el comprobante **obligatorio** (un archivo de hasta 5 MB, `PESCADOR_COMPROBANTE_PAGO_MAX_KB`; multipart desde HU-104, 03/12/2026; El Pescador guarda copia). Sobre una liquidación pendiente sin pago, o vencida si el depósito es de hasta el vencimiento |
 | `ConfirmarPagoService` | Consulta `GET /liquidaciones/{id}`: aprueba y emite el recibo, y guarda el pago informado |
-| `VerificarPagosCommand` | `jichi:verificar-pagos`, cada `SIREB_MINUTOS_VERIFICACION` minutos (por defecto 10, de 1 a 59; 03/12/2026). Es el respaldo del webhook y necesita el cron de Laravel. Menos de 2 no adelanta nada: cada trámite se consulta como mucho una vez cada 2 min (`reservarConsulta()`) |
+| `VerificarPagosCommand` | `pescador:verificar-pagos`, cada `SIREB_MINUTOS_VERIFICACION` minutos (por defecto 10, de 1 a 59; 03/12/2026). Es el respaldo del webhook y necesita el cron de Laravel. Menos de 2 no adelanta nada: cada trámite se consulta como mucho una vez cada 2 min (`reservarConsulta()`) |
 | `PagoObservadoService` + `RevisarPagosObservadosCommand` | El pago que Tesorería observa después de confirmado: marca y regulariza, sin tocar el estado ni el recibo. Webhook y una pasada diaria a las 06:00. Ver [SIREB.md](SIREB.md#pago-observado-por-tesorería-02122026) |
 | `DepositoObservadoService` + `AnotarDepositoObservadoJob` | El depósito que SIREB rechaza ANTES de aprobar (`pago_rechazado`, 03/12/2026): el trámite sigue pendiente; se guarda el aviso y se avisa en vivo al panel (tarjeta ámbar) y al portal (ventana al centro). Ver [SIREB.md](SIREB.md#depósito-observado-el-pago_rechazado-03122026) |
 | `TarjetaRecaudaciones` | La tarjeta de las cuatro fichas: estado de la liquidación, código de pago copiable, pago informado o «Pago cargado: No / Sin verificar», «Cargar pago», «Verificar pago» y el recibo |
@@ -155,7 +155,7 @@ Pruebas: `tests/Feature/Pagos/AvisoAprobacionTest.php` (8).
 El detalle —contrato con SIREB, reintentos, idempotencia— está en
 [SIREB.md](SIREB.md). El recibo, en [RECIBOS.md](RECIBOS.md).
 
-## Lo que NO hace Jichi
+## Lo que NO hace El Pescador
 
 - **No valida pagos**: lo aprobado es lo que SIREB dio por pagado, con las reglas
   propias de cada documento, que siguen valiendo al aprobar.

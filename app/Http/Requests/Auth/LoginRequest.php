@@ -81,7 +81,7 @@ class LoginRequest extends FormRequest
         }
 
         // Con Ibare encendido, el correo es solo el acceso de emergencia del administrador.
-        if (config('jichi.ibare.activo') && ! $this->user()->esAdministrador()) {
+        if (config('pescador.ibare.activo') && ! $this->user()->esAdministrador()) {
             $userId = $this->user()->id;
             Auth::guard('web')->logout();
 

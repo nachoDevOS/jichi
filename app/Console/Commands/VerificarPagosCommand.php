@@ -22,7 +22,7 @@ use Illuminate\Console\Command;
  */
 class VerificarPagosCommand extends Command
 {
-    protected $signature = 'jichi:verificar-pagos {--maximo=150 : Tope de consultas a SIREB por pasada}';
+    protected $signature = 'pescador:verificar-pagos {--maximo=150 : Tope de consultas a SIREB por pasada}';
 
     protected $description = 'Aprueba los documentos pendientes que SIREB ya da por pagados';
 

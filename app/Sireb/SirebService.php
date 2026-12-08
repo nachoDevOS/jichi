@@ -38,17 +38,17 @@ class SirebService
             return $token;
         }
 
-        $url = config('jichi.sireb.ibare_url').'/oauth/token';
+        $url = config('pescador.sireb.ibare_url').'/oauth/token';
         $datos = [
             'grant_type' => 'client_credentials',
-            'client_id' => config('jichi.sireb.client_id'),
-            'client_secret' => config('jichi.sireb.client_secret'),
+            'client_id' => config('pescador.sireb.client_id'),
+            'client_secret' => config('pescador.sireb.client_secret'),
         ];
         $inicio = microtime(true);
 
         try {
             $respuesta = Http::asForm()->acceptJson()
-                ->timeout(config('jichi.sireb.timeout'))
+                ->timeout(config('pescador.sireb.timeout'))
                 ->post($url, $datos);
         } catch (ConnectionException $e) {
             $this->registrar('post', $url, $datos, null, $inicio, $e->getMessage());
@@ -90,7 +90,7 @@ class SirebService
             Cache::forget(self::CACHE_SERVICIOS);
         }
 
-        return Cache::remember(self::CACHE_SERVICIOS, now()->addMinutes(config('jichi.sireb.cache_minutos')), function (): array {
+        return Cache::remember(self::CACHE_SERVICIOS, now()->addMinutes(config('pescador.sireb.cache_minutos')), function (): array {
             $servicios = [];
             $pagina = 1;
 
@@ -307,7 +307,7 @@ class SirebService
     /** `$reintentos`: veces de más ante red, timeout o 5xx, con 1 s de pausa. Un 4xx no cambia por insistir. */
     private function pedir(string $metodo, string $ruta, array $datos, array $cabeceras, int $reintentos, string $token, array $archivos = []): Response
     {
-        $url = config('jichi.sireb.url').$ruta;
+        $url = config('pescador.sireb.url').$ruta;
         $inicio = microtime(true);
         $http = Http::acceptJson();
 
@@ -327,7 +327,7 @@ class SirebService
                 ->withToken($token)
                 ->withHeaders($cabeceras)
                 ->connectTimeout(5)
-                ->timeout(config('jichi.sireb.timeout'))
+                ->timeout(config('pescador.sireb.timeout'))
                 ->retry(
                     $reintentos + 1,
                     1000,

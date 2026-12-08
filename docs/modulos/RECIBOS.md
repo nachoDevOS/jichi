@@ -5,7 +5,7 @@ comprobante de que un documento se pagó: **uno por documento pagado**
 (autorización, carnet, faena o guía).
 
 > Reescrito el 03/10/2026 contra el código. El recibo del modelo viejo —armado al
-> vuelo desde `tramites` y `pagos`, con depósitos cargados en Jichi y «enviar a
+> vuelo desde `tramites` y `pagos`, con depósitos cargados en El Pescador y «enviar a
 > revisión»— ya no existe; está en el historial de git. El cobro está explicado
 > en [SIREB.md](SIREB.md).
 
@@ -20,7 +20,7 @@ PENDIENTE ──(SIREB: liquidación «pagada», pago «confirmado»)──▶ A
 
 **Al aprobarse el documento, y solo ahí.** Lo emite
 `ConfirmarPagoService::emitirRecibo()`, dentro de la transacción que aprueba
-(«Verificar pago», el comando `jichi:verificar-pagos`, o al intentar eliminar un
+(«Verificar pago», el comando `pescador:verificar-pagos`, o al intentar eliminar un
 trámite que ya estaba pagado). Un documento sin aprobar no tiene recibo; uno «No
 pagado» tampoco, nunca.
 

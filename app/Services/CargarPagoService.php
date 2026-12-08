@@ -11,7 +11,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 
 /**
- * Carga desde Jichi el pago de un trámite en su liquidación de SIREB. Solo CARGA:
+ * Carga desde El Pescador el pago de un trámite en su liquidación de SIREB. Solo CARGA:
  * la validación la hace un encargado de Recaudaciones y la aprobación sigue siendo
  * de ConfirmarPagoService. Ver docs/modulos/SIREB.md § Cargar pago.
  */
@@ -46,8 +46,8 @@ class CargarPagoService
             return $this->no($motivo);
         }
 
-        // Copia en Jichi, por si hay un reclamo; se sube recién acá y se borra si SIREB no lo toma.
-        $ruta = app(StorageController::class)->file($comprobante, 'pagos', maxKb: (int) config('jichi.archivos.comprobante_pago_max_kb'));
+        // Copia en El Pescador, por si hay un reclamo; se sube recién acá y se borra si SIREB no lo toma.
+        $ruta = app(StorageController::class)->file($comprobante, 'pagos', maxKb: (int) config('pescador.archivos.comprobante_pago_max_kb'));
 
         try {
             $registrado = $this->sireb->registrarPagoManual($documento->sireb_liquidacion_id, $numeroTransaccion, $banco, $fechaDeposito, [$comprobante]);

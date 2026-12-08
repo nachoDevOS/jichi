@@ -21,7 +21,7 @@ class NacionalidadTest extends TestCase
     {
         Permission::findOrCreate('beneficiarios.crear', 'web');
         Permission::findOrCreate('beneficiarios.ver', 'web');
-        $usuario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $usuario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $usuario->givePermissionTo(['beneficiarios.crear', 'beneficiarios.ver']);
 
         $this->actingAs($usuario)->post(route('beneficiarios.store'), [
@@ -40,7 +40,7 @@ class NacionalidadTest extends TestCase
     public function test_un_texto_mas_largo_que_la_columna_vuelve_como_error_del_formulario(): void
     {
         Permission::findOrCreate('beneficiarios.crear', 'web');
-        $usuario = User::create(['name' => 'Ventanilla', 'email' => 'v@jichi.test', 'password' => 'x', 'activo' => true]);
+        $usuario = User::create(['name' => 'Ventanilla', 'email' => 'v@pescador.test', 'password' => 'x', 'activo' => true]);
         $usuario->givePermissionTo('beneficiarios.crear');
 
         $this->actingAs($usuario)->post(route('beneficiarios.store'), [

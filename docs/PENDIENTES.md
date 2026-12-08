@@ -6,6 +6,30 @@
 
 ---
 
+## 🟠 Coolify: renombrar las variables `JICHI_*` a `PESCADOR_*` y `APP_NAME` — 08/12/2026
+
+El sistema se llama «El Pescador» también por dentro: `config/pescador.php`, variables `PESCADOR_*`,
+comandos `pescador:*`. **Mientras tanto no se rompe nada**: si falta la `PESCADOR_X`, se lee la
+`JICHI_X` (`config/pescador.php`, con prueba en `TopeArchivoTest`). En Coolify, cambiar el NOMBRE
+(el valor queda igual) de las que estén cargadas y **redesplegar**:
+
+| Antes | Ahora |
+| --- | --- |
+| `APP_NAME=Jichi` | `APP_NAME="El Pescador"` (valor nuevo) |
+| `JICHI_SEED_PASSWORD` | `PESCADOR_SEED_PASSWORD` |
+| `JICHI_DATOS_DE_PRUEBA` | `PESCADOR_DATOS_DE_PRUEBA` (en Coolify no debería estar) |
+| `JICHI_POR_PAGINA` | `PESCADOR_POR_PAGINA` |
+| `JICHI_ARCHIVO_MAX_MB` | `PESCADOR_ARCHIVO_MAX_MB` |
+| `JICHI_COMPROBANTE_PAGO_MAX_KB` | `PESCADOR_COMPROBANTE_PAGO_MAX_KB` |
+| `JICHI_APP_CLAVE_OBLIGATORIA` | `PESCADOR_APP_CLAVE_OBLIGATORIA` |
+| `JICHI_APP_VERSION_MINIMA` | `PESCADOR_APP_VERSION_MINIMA` |
+| `JICHI_APP_PEDIDOS_POR_IP` | `PESCADOR_APP_PEDIDOS_POR_IP` |
+
+**No se cambian**: `IBARE_CLIENT_ID=jichi` (es el cliente registrado en Ibare), `DB_DATABASE`,
+`AWS_BUCKET` (el bucket es real) y las `SIREB_*`. La cookie y la caché siguen `jichi-*` a propósito
+(`config/session.php`, `cache.php`): cambiar `APP_NAME` no cierra sesiones. Cuando ya no quede
+ninguna `JICHI_*` en Coolify, se puede sacar la lectura de la vieja.
+
 ## 🔴 Territorio de toda Bolivia: rearmar la base — 08/12/2026
 
 `TerritorioSeeder` carga ahora los nueve departamentos del Excel «Codigos Bolivia» (OEP 2026:
@@ -33,9 +57,9 @@ tenga autorización vigente pero nunca sacó una faena queda sin poder vender ha
 ventanilla va a ver «nunca pagó un permiso de faena». Las guías ya registradas no se tocan. En la
 base de trabajo pasa con los beneficiarios de prueba (ninguno tiene faenas).
 
-## 🟠 Coolify: renombrar `JICHI_ARCHIVO_MAX_KB` a `JICHI_ARCHIVO_MAX_MB` — 04/12/2026
+## 🟠 Coolify: renombrar `JICHI_ARCHIVO_MAX_KB` a `PESCADOR_ARCHIVO_MAX_MB` — 04/12/2026
 
-El tope de archivos pasó a megas (`JICHI_ARCHIVO_MAX_MB=3`, acepta `2.5`). La variable vieja ya no
+El tope de archivos pasó a megas (`PESCADOR_ARCHIVO_MAX_MB=3`, acepta `2.5`). La variable vieja ya no
 se lee: si sigue en Coolify, se ignora y el tope queda en 3 MB. El responsable la renombra allá.
 
 ## 🔴 Territorio: hay que rearmar la base — 04/12/2026
@@ -43,7 +67,7 @@ se lee: si sigue en Coolify, se ignora y el tope queda en 3 MB. El responsable l
 Tablas nuevas `provincias`, `municipios`, `localidades` y dos columnas en `departamentos` (`cuencas` se quitó).
 Va `php artisan migrate:fresh --seed` (siembra el Excel con `TerritorioSeeder` y el permiso
 `territorio.*`). **Además `beneficiarios` cambió** (04/12/2026): el domicilio son cuatro FK a
-Territorio y ya no hay `ciudad` ni `provincia` de texto. `config('jichi.provincias')` queda solo
+Territorio y ya no hay `ciudad` ni `provincia` de texto. `config('pescador.provincias')` queda solo
 para la página pública y la factoría.
 
 ## ✅ Tipos de embarcación: base rearmada — 04/12/2026
@@ -104,7 +128,7 @@ tarjeta sale en todas las pantallas del panel y la ficha del trámite se actuali
 los avisos de ese rato se pierden (los trámites quedan aprobados igual). s6 lo vuelve a
 levantar solo.
 
-## 🟠 Pago observado por Tesorería: hecho en Jichi, falta confirmar con SIREB — 02/12/2026
+## 🟠 Pago observado por Tesorería: hecho en El Pescador, falta confirmar con SIREB — 02/12/2026
 
 Si Tesorería observa un pago ya confirmado, el trámite **sigue aprobado** y el panel lo
 avisa en la ficha y en el tablero, sin botones; cuando SIREB lo vuelve a dar por pagado,
@@ -112,7 +136,7 @@ queda «regularizado». El portal y la app no lo muestran. Ver
 [modulos/SIREB.md](modulos/SIREB.md#pago-observado-por-tesorería-02122026).
 
 **Sin migración:** la marca va en `sireb_envio.observacion`. **El comando nuevo**
-`jichi:revisar-pagos-observados` corre a las 06:00 con el mismo cron de Laravel.
+`pescador:revisar-pagos-observados` corre a las 06:00 con el mismo cron de Laravel.
 
 **Falta, con Recaudaciones:**
 - Probarlo en test: que un encargado observe un pago y ver llegar el aviso.
@@ -146,9 +170,9 @@ le llega en el JSON).
 
 ---
 
-## 🔴 Pago por QR: hecho del lado de Jichi, falta SIREB — 23/11/2026
+## 🔴 Pago por QR: hecho del lado de El Pescador, falta SIREB — 23/11/2026
 
-Jichi pide el QR a SIREB, lo muestra (real o de prueba), se entera del pago y
+El Pescador pide el QR a SIREB, lo muestra (real o de prueba), se entera del pago y
 aprueba; el webhook está listo en `/api/sireb/eventos`. Ver
 [modulos/PAGO-QR.md](modulos/PAGO-QR.md). **Falta, todo del lado de SIREB:**
 
@@ -159,8 +183,8 @@ aprueba; el webhook está listo en `/api/sireb/eventos`. Ver
    el recibo en el mismo segundo). **Falta en producción.** Sin eso funciona igual, más
    lento: espera al comando de cada 10 min.
 3. Credenciales de `sedag` en Paititi (`https://paititi.beni.gob.bo`).
-4. La pasarela real en Paititi: hasta entonces producción responde `503` y Jichi
-   ofrece el depósito. **En Jichi no hay que cambiar nada ese día.**
+4. La pasarela real en Paititi: hasta entonces producción responde `503` y El Pescador
+   ofrece el depósito. **En El Pescador no hay que cambiar nada ese día.**
 
 Probado en test el 24/11/2026 por el responsable: QR, «Simular pago (prueba)» y
 aprobación. El webhook, probado en test el 03/12/2026.
@@ -175,12 +199,12 @@ cargar otra boleta después de un rechazo —hoy SIREB responde `PAGO_YA_EXISTE`
 del pago incluya `observado`, y que el aviso traiga la boleta.
 
 ✅ **El comprobante obligatorio del pago manual (HU-104 de SIREB, 03/12/2026).** «Cargar pago»
-va en multipart con un archivo y la fecha del depósito; Jichi guarda copia. Se aprovechó
+va en multipart con un archivo y la fecha del depósito; El Pescador guarda copia. Se aprovechó
 para cargar sobre una liquidación vencida si el depósito es de hasta el vencimiento. Ver
 [modulos/SIREB.md](modulos/SIREB.md#cargar-el-pago-desde-jichi). **Falta probarlo contra
 test.sireb** (las 9 pruebas usan SIREB simulado).
 
-El peso del comprobante va por `.env` desde el 04/12/2026 (`JICHI_COMPROBANTE_PAGO_MAX_KB=5120`;
+El peso del comprobante va por `.env` desde el 04/12/2026 (`PESCADOR_COMPROBANTE_PAGO_MAX_KB=5120`;
 tope: los 5 MB de SIREB). En Coolify no hace falta tocar nada: el arranque del 04/12/2026 dice
 `Upload Limit: 100M` (el de fábrica de la imagen; el 4M/6M de `docker-compose.yml` es solo local).
 
@@ -250,10 +274,10 @@ ocupa el lugar, como en la autorización (`enCurso()`).
 de la tarifa de SIREB. **A revisar con Recaudaciones:** la escala de 1001 a 2000 kg
 cobra 500 Bs, menos que la de 801 a 1000 (660 Bs), y la de 2001 a 3000 ya no está.
 
-## ✅ Ibare ya entrega el token a Jichi — 12/10/2026
+## ✅ Ibare ya entrega el token a El Pescador — 12/10/2026
 
 El 09/10/2026 `POST /oauth/token` contestaba **401 `invalid_client`**. El
-12/10/2026 el secreto del `.env` es el mismo que funciona en Postman, y Jichi
+12/10/2026 el secreto del `.env` es el mismo que funciona en Postman, y El Pescador
 saca el token y lee el catálogo (4 servicios: Aranceles, Autorización, Carnet,
 Productos Guia). Si el 401 vuelve a salir desde el panel con el `.env` correcto,
 mirar la trampa de `php artisan serve`, que congela el `.env` (CLAUDE.md).
@@ -286,10 +310,10 @@ sobre SQLite descartables. Antes ya hacía falta por las columnas del portal
 ## 🔴 El pago en SIREB: falta probarlo de punta a punta — 02/10/2026
 
 Los cuatro documentos registran su liquidación en SIREB, el pago se puede cargar
-desde Jichi («Cargar pago»), y se aprueban solos cuando SIREB los da por pagados
+desde El Pescador («Cargar pago»), y se aprueban solos cuando SIREB los da por pagados
 (si la liquidación vence, siguen pendientes: 08/10/2026). Probado con SIREB
 simulado y con la consulta real de una liquidación de test.sireb (solo lectura).
-**Falta, contra test.sireb:** cargar un pago desde Jichi, validarlo allá y ver la
+**Falta, contra test.sireb:** cargar un pago desde El Pescador, validarlo allá y ver la
 aprobación y el recibo; dejar vencer una liquidación sin pago; eliminar un
 pendiente y ver la anulación. Ver [modulos/PAGOS.md](modulos/PAGOS.md).
 
@@ -297,7 +321,7 @@ pendiente y ver la anulación. Ver [modulos/PAGOS.md](modulos/PAGOS.md).
 
 - ~~Vencida con un pago en revisión~~ — **resuelto el 08/10/2026**: no existe. En
   SIREB una liquidación vence PORQUE no se pagó. **Cambió el 03/12/2026:** SIREB acepta
-  sobre una vencida el depósito hecho hasta su vencimiento, y Jichi lo carga.
+  sobre una vencida el depósito hecho hasta su vencimiento, y El Pescador lo carga.
 - **La imagen del comprobante:** la API no la expone (el `Pago` trae N°, banco,
   fechas, monto y estado). Hace falta un `comprobante_url` o un endpoint.
 - **Una liquidación anulada desde SIREB** deja el documento pendiente sin salida
@@ -311,7 +335,7 @@ pendiente y ver la anulación. Ver [modulos/PAGOS.md](modulos/PAGOS.md).
 minuto (ver DOCKER-TECNICO.md). No hace falta trabajador de cola: el portal corre
 sus consultas después de la respuesta (`dispatchAfterResponse`).
 
-`jichi:verificar-pagos` está programado cada 10 minutos en `routes/console.php`,
+`pescador:verificar-pagos` está programado cada 10 minutos en `routes/console.php`,
 pero corre solo si el servidor tiene el cron de `php artisan schedule:run` (cada
 minuto). Sin él nada se aprueba solo: queda el botón «Verificar pago» de cada
 ficha.
@@ -372,14 +396,14 @@ quitó el 12/10/2026 por no usarse), que trae todas sus tarifas de una vez.
   ```
 
 - La clave `pagos.revisor_distinto` salió de `ConfiguracionSeeder` (ya no hay
-  control de boletas en Jichi). Si quedó en la tabla `configuraciones` de una base
+  control de boletas en El Pescador). Si quedó en la tabla `configuraciones` de una base
   vieja, no la lee nadie.
 - **Roles: se crean desde el panel** en Seguridad › Roles (05/10/2026), pero **todavía
   no se pueden asignar**: falta la pantalla de Usuarios. Mientras tanto, por tinker:
   `User::find($id)->syncRoles(['Operador'])`.
 - **Seguridad › Usuarios lista hoy solo a los beneficiarios con cuenta** (05/10/2026).
   **Los funcionarios** siguen creándose por consola (`php artisan tinker`), sin pantalla
-  para darles rol, activarlos ni vincularlos con Ibare (`jichi:vincular-ibare`).
+  para darles rol, activarlos ni vincularlos con Ibare (`pescador:vincular-ibare`).
   El borrador `GuardarUsuarioRequest` se quitó el 28/09/2026 por no tener ruta
   ni controlador; está en el historial de git (commit `8511537`).
 
@@ -512,16 +536,16 @@ La fila de acciones de `BarraSuperior` tenía `shrink-0` y no se partía en
 renglones. Ahora se envuelve: en el celular los botones bajan debajo del título.
 Medido en la ficha de la autorización: a 390 px, `scrollWidth` = 390.
 
-## 🟠 Login con Ibare: hecho del lado de Jichi, falta cargar Ibare — 24/09/2026
+## 🟠 Login con Ibare: hecho del lado de El Pescador, falta cargar Ibare — 24/09/2026
 
 - **`users.mamore_id` es columna nueva** en la migración de campos institucionales:
   la base de trabajo no la tiene hasta volver a migrar.
 - En Ibare falta registrar el cliente `jichi` y dar de alta los funcionarios.
   Ver [modulos/IBARE.md](modulos/IBARE.md).
-- **Problemas de Ibare que Jichi no puede arreglar:** su login de funcionarios no
+- **Problemas de Ibare que El Pescador no puede arreglar:** su login de funcionarios no
   tiene `throttle`, y el refresh token no vuelve a consultar el contrato
-  (Jichi no usa refresh, así que no lo afecta).
-- No hay pantalla para vincular usuarios: se hace con `php artisan jichi:vincular-ibare`.
+  (El Pescador no usa refresh, así que no lo afecta).
+- No hay pantalla para vincular usuarios: se hace con `php artisan pescador:vincular-ibare`.
 
 ## 🟠 Antes de imprimir un lote: `APP_URL`
 
@@ -589,7 +613,7 @@ La portada se rediseñó con la paleta «Ríos del Beni» y ganó la sección
 SEDAG y las cuatro tareas de la Unidad de Pesca— se escribió sin cifras ni
 fechas, pero **no es el oficial**: hay que confirmarlo con la unidad o
 reemplazarlo por su misión y visión. Las cifras del hero y la franja de
-especies sí son reales: salen de `jichi.provincias` y del catálogo de productos.
+especies sí son reales: salen de `pescador.provincias` y del catálogo de productos.
 
 ### 🟠 `municipio.horario` no está en el seeder
 
@@ -641,7 +665,7 @@ falta la pantalla para editarla agrupada por `grupo`, subir el logo y el escudo
 
 > Al construir usuarios, se pensó exigir que el correo del funcionario termine en
 > el dominio de la Gobernación (`beniautonomo.gob.bo`). La clave de configuración
-> que lo iba a encender (`jichi.dominio_institucional`) se quitó el 08/10/2026
+> que lo iba a encender (`pescador.dominio_institucional`) se quitó el 08/10/2026
 > porque nadie la leía: va de nuevo con el módulo.
 
 ---

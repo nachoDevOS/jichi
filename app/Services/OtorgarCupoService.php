@@ -144,7 +144,7 @@ class OtorgarCupoService
         }
 
         // Primero SIREB: si no anula la liquidación, no se elimina, o quedaría una deuda sin trámite.
-        $this->liquidaciones->anular($cupo, 'Eliminado en Jichi: '.$motivo);
+        $this->liquidaciones->anular($cupo, 'Eliminado en El Pescador: '.$motivo);
 
         DB::transaction(function () use ($cupo, $motivo): void {
             $bloqueado = AprovechamientoPesq::query()->whereKey($cupo->id)->lockForUpdate()->firstOrFail();

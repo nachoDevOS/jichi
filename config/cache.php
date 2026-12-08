@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Str;
-
 return [
 
     /*
@@ -118,7 +116,8 @@ return [
     |
     */
 
-    'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
+    // Fijo y no derivado de APP_NAME (08/12/2026): renombrar el sistema no vacía la caché (idempotencia, candados).
+    'prefix' => env('CACHE_PREFIX', 'jichi-cache-'),
 
     /*
     |--------------------------------------------------------------------------

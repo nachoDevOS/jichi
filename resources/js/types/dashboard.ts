@@ -67,7 +67,7 @@ export interface Avisos {
 export interface PagoObservadoTablero {
     clave: string;
     titulo: string;
-    /** Un instante: cuándo lo detectó Jichi. */
+    /** Un instante: cuándo lo detectó El Pescador. */
     desde: string;
     /** La ficha, o null si el rol no ve ese módulo. */
     url: string | null;
@@ -114,7 +114,7 @@ export interface Destino {
     guias: number;
 }
 
-/** Un recibo emitido: un trámite que SIREB dio por pagado y Jichi aprobó. */
+/** Un recibo emitido: un trámite que SIREB dio por pagado y El Pescador aprobó. */
 export interface Actividad {
     id: number;
     tipo: CobroPorConcepto['clave'] | null;

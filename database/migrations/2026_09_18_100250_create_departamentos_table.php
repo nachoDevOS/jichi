@@ -37,7 +37,7 @@ return new class extends Migration
 
         // Desde la config, que ya tenía la lista: escrita en dos lugares, se
         // contradicen.
-        $filas = collect(config('jichi.expedido', []))
+        $filas = collect(config('pescador.expedido', []))
             ->map(fn (string $nombre, string $codigo): array => [
                 'codigo' => $codigo,
                 'nombre' => $nombre,

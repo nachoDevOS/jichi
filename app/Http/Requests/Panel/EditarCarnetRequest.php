@@ -49,10 +49,10 @@ class EditarCarnetRequest extends FormRequest
             // Pasada sí, para poner al día lo emitido en papel.
             'fecha_solicitud' => ['required', 'date', 'before_or_equal:today'],
 
-            // El tope (JICHI_ARCHIVO_MAX_MB) lo aplica igual StorageController; acá está para que
+            // El tope (PESCADOR_ARCHIVO_MAX_MB) lo aplica igual StorageController; acá está para que
             // el mensaje diga qué pasó en vez de un error de subida.
-            'archivo_ci' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:'.config('jichi.archivos.max_kb')],
-            'archivo_asociacion' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:'.config('jichi.archivos.max_kb')],
+            'archivo_ci' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:'.config('pescador.archivos.max_kb')],
+            'archivo_asociacion' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:'.config('pescador.archivos.max_kb')],
         ];
     }
 
@@ -85,9 +85,9 @@ class EditarCarnetRequest extends FormRequest
         ]);
     }
 
-    /** El tope en MB (JICHI_ARCHIVO_MAX_MB), para el mensaje. */
+    /** El tope en MB (PESCADOR_ARCHIVO_MAX_MB), para el mensaje. */
     private function topeMb(): string
     {
-        return (string) round(config('jichi.archivos.max_kb') / 1024, 1);
+        return (string) round(config('pescador.archivos.max_kb') / 1024, 1);
     }
 }

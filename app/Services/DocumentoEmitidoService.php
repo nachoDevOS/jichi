@@ -41,12 +41,12 @@ class DocumentoEmitidoService
 
     public function __construct(private readonly StorageController $almacen) {}
 
-    /** Cuánto vale el enlace firmado al imprimir por la ruta de Jichi: lo justo para abrirlo. */
+    /** Cuánto vale el enlace firmado al imprimir por la ruta de El Pescador: lo justo para abrirlo. */
     private const MINUTOS_ENLACE = 5;
 
     /**
      * El PDF guardado. En s3 redirige a un enlace firmado y temporal (el archivo es
-     * privado); en el disco local lo entrega Jichi. `$descarga`: lo baja en vez de abrirlo.
+     * privado); en el disco local lo entrega El Pescador. `$descarga`: lo baja en vez de abrirlo.
      */
     public function respuesta(Model $documento, bool $descarga = false): Response|RedirectResponse
     {
@@ -69,7 +69,7 @@ class DocumentoEmitidoService
     /**
      * Un enlace para bajar el PDF guardado, que vale MINUTOS_ENLACE (26/11/2026, la app
      * BeniDigital): lo abre fuera de la app, sin el token. En s3, el enlace firmado del
-     * bucket (privado), igual que respuesta(); en el disco local, una ruta firmada de Jichi
+     * bucket (privado), igual que respuesta(); en el disco local, una ruta firmada de El Pescador
      * (`documentos.enlace`), para poder probarlo sin s3.
      *
      * @return array{url: string, vence_en: string, nombre: string}
@@ -198,7 +198,7 @@ class DocumentoEmitidoService
         }
     }
 
-    /** Cuánto vale el enlace que lleva la ficha: puede quedar abierta un rato; vencido, el botón usa la ruta de Jichi. */
+    /** Cuánto vale el enlace que lleva la ficha: puede quedar abierta un rato; vencido, el botón usa la ruta de El Pescador. */
     private const MINUTOS_ENLACE_FICHA = 30;
 
     /** El nombre con que se abre o se baja el archivo. */
@@ -215,7 +215,7 @@ class DocumentoEmitidoService
 
     /**
      * Lo que muestra la ficha: cuándo se guardó, el comienzo de su huella y, en s3,
-     * el enlace firmado para abrirlo directo sin pasar por Jichi. Null si todavía no hay PDF.
+     * el enlace firmado para abrirlo directo sin pasar por El Pescador. Null si todavía no hay PDF.
      *
      * @return array{generado_en: string, huella: string, enlace: array{url: string, vence: string}|null}|null
      */

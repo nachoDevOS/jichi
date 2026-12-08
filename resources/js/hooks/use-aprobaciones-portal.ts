@@ -15,7 +15,7 @@ const ESPERA_RECARGA_MS = 1_500;
 const BRILLO_MS = 20_000;
 
 /** La ventana del QR de ese trámite escucha este evento del navegador y se cierra sola. */
-export const EVENTO_APROBADO = 'jichi:tramite-aprobado';
+export const EVENTO_APROBADO = 'pescador:tramite-aprobado';
 
 const recienAprobados = new Map<string, number>();
 
