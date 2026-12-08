@@ -60,7 +60,7 @@ export interface ProductoGuia {
 export type NivelLugar = 'departamento' | 'provincia' | 'municipio' | 'localidad';
 export type ExtremoGuia = 'origen' | 'destino';
 
-/** Los nombres que quedaron en el papel: null el nivel que no se eligió (fuera del Beni). */
+/** Los nombres que quedaron en el papel: null el nivel que no se eligió (un departamento sin provincias cargadas). */
 export type NombresLugar = { [K in `${ExtremoGuia}_${NivelLugar}`]: string | null };
 /** Los ids de Territorio; null en una guía de la app vieja, que mandaba todo escrito. */
 export type IdsLugar = { [K in `${ExtremoGuia}_${NivelLugar}_id`]: number | null };

@@ -25,7 +25,7 @@ return new class extends Migration
                 ->constrained('departamentos')
                 ->restrictOnDelete();
 
-            // El domicilio, de Territorio (04/12/2026). Fuera del Beni solo hay departamento.
+            // El domicilio, de Territorio (04/12/2026). Ver docs/MER.md.
             $table->foreignId('domicilio_departamento_id')->nullable()->index()->constrained('departamentos')->restrictOnDelete();
             $table->foreignId('provincia_id')->nullable()->index()->constrained('provincias')->restrictOnDelete();
             $table->foreignId('municipio_id')->nullable()->index()->constrained('municipios')->restrictOnDelete();

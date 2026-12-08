@@ -27,7 +27,7 @@ return new class extends Migration
             $table->foreignId('aprovechamiento_id')->nullable()->index()->constrained('aprovechamientos_pesq')->restrictOnDelete()
                 ->comment('Autorización del pescador que vende; null si es de criadero');
 
-            // Origen y destino, de Territorio (05/12/2026). Fuera del Beni solo hay departamento.
+            // Origen y destino, de Territorio (05/12/2026). Ver docs/MER.md.
             // Los NOMBRES se copian abajo: lo impreso no cambia si alguien corrige el catálogo.
             foreach (['origen', 'destino'] as $extremo) {
                 $table->foreignId("{$extremo}_departamento_id")->nullable()->constrained('departamentos')->restrictOnDelete();

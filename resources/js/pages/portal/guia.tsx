@@ -241,7 +241,7 @@ export default function Guia(props: PedidoGuia) {
                                         .filter((o) => padre === null || o.padre === padre)
                                         .map((o) => ({ value: String(o.value), label: o.label }));
 
-                                    // Fuera del Beni no hay provincias cargadas: basta el departamento.
+                                    // Un departamento sin provincias cargadas se queda en el departamento.
                                     if (i > 0 && opciones.length === 0) return null;
 
                                     return (

@@ -121,7 +121,7 @@ export const NAVEGACION: ItemNavegacion[] = [
         grupo: "Parámetros",
     },
 
-    // --- Territorio (04/12/2026): del Excel «codigos_beni». Departamentos, solo consulta.
+    // --- Territorio (04/12/2026): del Excel «Codigos Bolivia» (08/12/2026). Departamentos, solo consulta.
     {
         titulo: "Departamentos",
         ruta: "departamentos.index",

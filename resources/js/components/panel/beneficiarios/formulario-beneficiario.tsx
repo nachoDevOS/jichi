@@ -107,7 +107,7 @@ export function FormularioBeneficiarioComponente({
     const provincias = territorio.provincias.filter((p) => p.padre === form.data.domicilio_departamento_id);
     const municipios = territorio.municipios.filter((m) => m.padre === form.data.provincia_id);
     const localidades = territorio.localidades.filter((l) => l.padre === form.data.municipio_id);
-    // Fuera del Beni no hay provincias cargadas: basta el departamento.
+    // Un departamento sin provincias cargadas se queda en el departamento.
     const conProvincias = provincias.length > 0;
 
     function enviar(e: FormEvent) {

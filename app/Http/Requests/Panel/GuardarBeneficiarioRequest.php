@@ -92,8 +92,8 @@ class GuardarBeneficiarioRequest extends FormRequest
     }
 
     /**
-     * Provincia, municipio y localidad son obligatorios donde Territorio los tiene cargados (hoy, el
-     * Beni); fuera de ahí basta el departamento. Uno inactivo solo vale si ya era el suyo.
+     * Provincia, municipio y localidad son obligatorios donde Territorio los tiene cargados (desde el
+     * 08/12/2026, los nueve departamentos). Uno inactivo solo vale si ya era el suyo.
      *
      * @return array<int, callable>
      */

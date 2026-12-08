@@ -54,19 +54,21 @@ class RutaTerritorialTest extends TestCase
         $this->faenaPagadaDe($this->pescador);
     }
 
-    public function test_en_el_beni_guarda_los_cuatro_niveles_y_fuera_solo_el_departamento(): void
+    public function test_guarda_los_cuatro_niveles_dentro_y_fuera_del_beni(): void
     {
-        $this->registrar([...$this->beni('origen', '08010104'), ...$this->fuera('destino', 'SC')])
+        // Fuera del Beni también se piden los cuatro (08/12/2026: Territorio tiene los nueve departamentos).
+        $this->registrar([...$this->completo('origen', '08010104'), ...$this->fuera('destino', 'SC')])
+            ->assertSessionHasErrors(['destino_provincia_id' => 'Elija la provincia de destino.']);
+
+        $this->registrar([...$this->completo('origen', '08010104'), ...$this->completo('destino', '07010101')])
             ->assertSessionHasNoErrors();
 
         $g = GuiaMovimiento::query()->sole();
         $this->assertSame(['Beni', 'Cercado', 'Trinidad', 'Puerto Almacén', 'Muelle 3'],
             [$g->origen_departamento, $g->origen_provincia, $g->origen_municipio, $g->origen_localidad, $g->origen]);
         $this->assertSame(Localidad::query()->where('codigo', '08010104')->value('id'), $g->origen_localidad_id);
-        $this->assertSame('Santa Cruz', $g->destino_departamento);
-        $this->assertNull($g->destino_provincia_id);
-        $this->assertNull($g->destino_provincia);
-        $this->assertSame('Mercado Abasto', $g->destino);
+        $this->assertSame(['Santa Cruz', 'Andrés Ibáñez', 'Santa Cruz de la Sierra', 'Santa Cruz de la Sierra'],
+            [$g->destino_departamento, $g->destino_provincia, $g->destino_municipio, $g->destino_localidad]);
     }
 
     public function test_en_el_beni_pide_provincia_municipio_y_localidad(): void
@@ -74,9 +76,9 @@ class RutaTerritorialTest extends TestCase
         $this->registrar([...$this->fuera('origen', 'BN'), ...$this->fuera('destino', 'SC')])
             ->assertSessionHasErrors(['origen_provincia_id' => 'Elija la provincia de origen.']);
 
-        $sinLocalidad = $this->beni('destino', '08020101');
+        $sinLocalidad = $this->completo('destino', '08020101');
         $sinLocalidad['destino_localidad_id'] = null;
-        $this->registrar([...$this->beni('origen', '08010104'), ...$sinLocalidad])
+        $this->registrar([...$this->completo('origen', '08010104'), ...$sinLocalidad])
             ->assertSessionHasErrors(['destino_localidad_id' => 'Elija la localidad de destino.']);
 
         $this->assertSame(0, GuiaMovimiento::query()->count());
@@ -85,7 +87,7 @@ class RutaTerritorialTest extends TestCase
     public function test_un_nivel_de_otra_rama_no_pasa(): void
     {
         // La provincia de Vaca Díez con el municipio de Trinidad.
-        $mezcla = $this->beni('origen', '08010104');
+        $mezcla = $this->completo('origen', '08010104');
         $mezcla['origen_provincia_id'] = Provincia::query()->where('codigo', '0802')->value('id');
 
         $this->registrar([...$mezcla, ...$this->fuera('destino', 'SC')])
@@ -94,7 +96,7 @@ class RutaTerritorialTest extends TestCase
 
     public function test_el_papel_imprime_las_cinco_columnas(): void
     {
-        $this->registrar([...$this->beni('origen', '08010104'), ...$this->beni('destino', '08020101')])->assertSessionHasNoErrors();
+        $this->registrar([...$this->completo('origen', '08010104'), ...$this->completo('destino', '08020101')])->assertSessionHasNoErrors();
 
         $guia = GuiaMovimiento::query()->sole();
         $impresion = app(GuiaImpresionController::class);
@@ -115,7 +117,7 @@ class RutaTerritorialTest extends TestCase
             'autorizacion_codigo' => $this->pescador->refresh()->codigo_legible,
         ], ['Idempotency-Key' => (string) Str::uuid()]);
 
-        $pedir([...$this->beni('origen', '08010104'), ...$this->fuera('destino', 'SC')])->assertCreated();
+        $pedir([...$this->completo('origen', '08010104'), ...$this->completo('destino', '07010101')])->assertCreated();
         $this->assertSame('Puerto Almacén', GuiaMovimiento::query()->latest('id')->first()->origen_localidad);
 
         // La app de antes: el «distrito» se guarda como municipio y no hay ids.
@@ -138,7 +140,7 @@ class RutaTerritorialTest extends TestCase
     }
 
     /** @return array<string, mixed> */
-    private function beni(string $extremo, string $codigoLocalidad): array
+    private function completo(string $extremo, string $codigoLocalidad): array
     {
         $l = Localidad::query()->where('codigo', $codigoLocalidad)->sole();
         $provincia = Provincia::query()->findOrFail($l->municipio->provincia_id);

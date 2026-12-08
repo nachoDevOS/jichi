@@ -210,7 +210,7 @@ class CarnetImpresionController extends Controller
             'documento' => $this->texto($documento !== '' ? 'C.I.: '.$documento : null, 'C.I.: —', self::ANCHO_CEDULA, self::CUERPO_CEDULA),
 
             'asociacion' => $this->texto($carnet->asociacion?->nombre, 'Sin asociación declarada', self::ANCHO_DATOS, self::CUERPO_VALOR),
-            // La localidad (o el municipio) y la provincia (o el departamento, fuera del Beni).
+            // La localidad (o el municipio) y la provincia (o el departamento, si no tiene).
             'localidad' => $this->texto($beneficiario?->domicilio()['lugar'], 'Sin cargar', self::ANCHO_MEDIO, self::CUERPO_VALOR),
             'provincia' => $this->texto($beneficiario?->domicilio()['region'], 'Sin cargar', self::ANCHO_MEDIO, self::CUERPO_VALOR),
             'direccion' => $this->texto($beneficiario?->direccion, 'Sin cargar en la ficha', self::ANCHO_DATOS, self::CUERPO_VALOR),

@@ -226,7 +226,7 @@ export function CamposGuia({
 
 /**
  * Un renglón del bloque B (05/12/2026): departamento → provincia → municipio → localidad de
- * Territorio, y el lugar escrito. Fuera del Beni no hay provincias cargadas: basta el departamento.
+ * Territorio, y el lugar escrito. Un departamento sin provincias cargadas se queda en el departamento.
  */
 function Ubicacion({
     titulo,
@@ -285,7 +285,7 @@ function Ubicacion({
                     'departamento',
                     'Departamento',
                     'Elija el departamento',
-                    conProvincias || datos[id('departamento')] === null ? undefined : 'Fuera del Beni basta el lugar.',
+                    conProvincias || datos[id('departamento')] === null ? undefined : 'Sin provincias cargadas: basta el lugar.',
                 )}
                 {nivel('provincia', 'Provincia', conProvincias ? 'Elija la provincia' : '—')}
                 {nivel('municipio', 'Municipio', datos[id('provincia')] ? 'Elija el municipio' : conProvincias ? 'Primero la provincia' : '—')}

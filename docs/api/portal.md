@@ -178,8 +178,8 @@ Lo arma `PerfilResource`. Solo lectura: se corrigen en ventanilla.
 ```
 
 - Domicilio (04/12/2026): sale de Territorio. `ciudad` se conserva por la app instalada y es la
-  localidad (o el municipio); `departamento`, `municipio` y `localidad` son nuevos. Fuera del Beni
-  solo viene `departamento`.
+  localidad (o el municipio); `departamento`, `municipio` y `localidad` son nuevos. Un departamento sin
+  provincias cargadas trae solo `departamento` (desde el 08/12/2026 están los nueve).
 - `actividades`: una por **carnet vigente** hoy (`Pescador` o `Comercializador`).
 - **No trae `foto_url`**, a propósito: la URL pública sale de `APP_URL` (en local,
   `127.0.0.1`, que el celular no alcanza) y dejaría la foto a la vista de cualquiera.
@@ -529,8 +529,8 @@ el mismo que la página web «Pedir guía de transporte»). **Reglas del panel**
 ```
 
 - `territorio` *(05/12/2026)*: las listas del origen y el destino (`CadenaTerritorial::opciones()`).
-  `padre` es el id del nivel de arriba; un departamento sin provincias (fuera del Beni) se elige
-  solo, con el lugar. El origen arranca en `por_defecto` (el Beni).
+  `padre` es el id del nivel de arriba; un departamento sin provincias se elige solo, con el
+  lugar (desde el 08/12/2026 Territorio tiene los nueve: se piden los cuatro niveles). El origen arranca en `por_defecto` (el Beni).
 - `productos`: las tarifas **activas** del servicio de la guía en SIREB
   (`EmitirGuiaService::productos()`, el mismo catálogo del panel). El precio es de referencia:
   el que vale lo congela la emisión.

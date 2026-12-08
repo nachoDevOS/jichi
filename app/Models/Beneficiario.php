@@ -279,7 +279,7 @@ class Beneficiario extends Model
 
     /**
      * Los nombres del domicilio. `lugar` es lo que se imprime como localidad (la del
-     * municipio si no la cargaron) y `region`, la provincia (el departamento, fuera del Beni).
+     * municipio si no la cargaron) y `region`, la provincia (el departamento, si no se cargó).
      *
      * @return array{departamento: ?string, provincia: ?string, municipio: ?string, localidad: ?string, lugar: ?string, region: ?string}
      */

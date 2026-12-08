@@ -37,7 +37,7 @@ class DatabaseSeeder extends Seeder
             UsuarioSeeder::class,
             // También en producción: son los tipos reales, sin ellos no se registra una autorización.
             TipoEmbarcacionSeeder::class,
-            // Provincias, municipios y localidades del Beni (Excel «codigos_beni»).
+            // Provincias, municipios y localidades de Bolivia (Excel «Codigos Bolivia», OEP 2026).
             TerritorioSeeder::class,
         ]);
 

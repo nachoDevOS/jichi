@@ -96,17 +96,21 @@ class DomicilioTest extends TestCase
         $this->assertSame(0, Beneficiario::count());
     }
 
-    public function test_fuera_del_beni_basta_el_departamento(): void
+    public function test_fuera_del_beni_tambien_pide_los_cuatro_niveles(): void
     {
+        // Desde el 08/12/2026 Territorio tiene los nueve departamentos: el departamento solo ya no alcanza.
         $laPaz = Departamento::query()->where('codigo', 'LP')->value('id');
 
         $this->actingAs($this->ventanilla)
-            ->post(route('beneficiarios.store'), [...$this->datos(), 'domicilio_departamento_id' => $laPaz, 'direccion' => 'El Alto, zona 16 de Julio'])
+            ->post(route('beneficiarios.store'), [...$this->datos(), 'domicilio_departamento_id' => $laPaz, 'direccion' => 'Zona 16 de Julio'])
+            ->assertSessionHasErrors(['provincia_id' => 'Elija la provincia.']);
+
+        $this->actingAs($this->ventanilla)
+            ->post(route('beneficiarios.store'), [...$this->datos(), ...$this->lugar('02010101'), 'direccion' => 'Zona 16 de Julio'])
             ->assertSessionHasNoErrors();
 
         $b = Beneficiario::query()->where('ci', '7633685')->sole();
-        $this->assertSame('La Paz', $b->domicilio()['region']);
-        $this->assertNull($b->domicilio()['lugar']);
+        $this->assertSame(['La Paz', 'Murillo', 'Nuestra Señora de La Paz'], [$b->domicilio()['departamento'], $b->domicilio()['region'], $b->domicilio()['lugar']]);
     }
 
     public function test_cada_nivel_tiene_que_ser_del_de_arriba(): void

@@ -6,6 +6,16 @@
 
 ---
 
+## 🔴 Territorio de toda Bolivia: rearmar la base — 08/12/2026
+
+`TerritorioSeeder` carga ahora los nueve departamentos del Excel «Codigos Bolivia» (OEP 2026:
+112 provincias, 343 municipios, 3.774 localidades). El esquema no cambió, pero **sobre una base
+que ya tenga el Beni viejo no alcanza con volver a sembrar**: el seeder no toca un código existente,
+y el OEP 2026 recodificó San Ignacio de Moxos y San Andrés (el TIM pasó a municipio `080502`), así que
+27 localidades quedarían con el nombre de otro lugar. Va `php artisan migrate:fresh --seed`, también
+en Coolify si ya se sembró allá. **Y fuera del Beni ahora se piden los cuatro niveles** en el
+domicilio y en la ruta de la guía (panel, portal y app): la regla mira si hay datos cargados.
+
 ## 🔴 Ruta de la guía por Territorio: rearmar la base y publicar la app después — 05/12/2026
 
 `guias_movimiento` cambió (ocho FK a Territorio, `_municipio` y `_localidad` en vez de

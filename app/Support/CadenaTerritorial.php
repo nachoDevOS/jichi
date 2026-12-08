@@ -57,7 +57,7 @@ final class CadenaTerritorial
 
     /**
      * Que cada nivel sea del de arriba, activo, y obligatorio si su padre tiene de dónde elegir
-     * (fuera del Beni no hay nada cargado y basta el departamento).
+     * (un departamento sin provincias cargadas se queda en el departamento).
      *
      * @param  array<string, mixed>  $datos  Lo que llegó, con los ids ya en entero.
      * @param  array{departamento: string, provincia: string, municipio: string, localidad: string}  $campos  El campo de cada nivel.

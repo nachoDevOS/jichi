@@ -240,8 +240,9 @@ dentro de una transacción deshecha con `rollBack()`.
   `EmitirGuiaRequest` (también al corregir). Solo las observaciones son opcionales.
 - *(05/12/2026)* **El origen y el destino salen de Territorio**: departamento →
   provincia → municipio → localidad, cada uno del de arriba, y al final el **lugar**
-  escrito (puerto, mercado o comunidad). En el Beni se piden los cuatro niveles; fuera
-  del Beni, donde no hay provincias cargadas, basta el departamento y el lugar. El
+  escrito (puerto, mercado o comunidad). Se piden los cuatro niveles en todo el país
+  (08/12/2026: Territorio tiene los nueve departamentos; antes, fuera del Beni bastaba
+  el departamento porque no había provincias cargadas). El
   papel imprime las cinco columnas con los nombres copiados al registrar. Vale igual
   en el panel, el portal web y la app; la app anterior, que manda la ruta escrita, se
   sigue aceptando hasta que la nueva esté en los celulares.

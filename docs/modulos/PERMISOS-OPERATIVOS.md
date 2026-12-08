@@ -173,8 +173,8 @@ porque es la llave de `/verificar`. Ver [MER.md](../MER.md), tabla `codigos`.
 
 Origen y destino son una cadena de Territorio —departamento → provincia → municipio →
 localidad, cada uno hijo del de arriba— y al final el **lugar** escrito (puerto, mercado o
-comunidad). En el Beni se piden los cuatro niveles; fuera, donde no hay provincias cargadas,
-basta el departamento. Lo valida `EmitirGuiaRequest::after()` con `CadenaTerritorial::validar()`
+comunidad). Se piden los cuatro niveles en todo el país (08/12/2026: Territorio tiene los nueve
+departamentos); un departamento sin provincias cargadas se quedaría en el departamento. Lo valida `EmitirGuiaRequest::after()` con `CadenaTerritorial::validar()`
 (los mensajes dicen «de origen» / «de destino»; al corregir, un nivel inactivo que la guía ya
 tenía se conserva). `EmitirGuiaService` guarda los ids y **copia los nombres**, que es lo que
 imprime el bloque B del papel (Departamento · Provincia · Municipio · Localidad · Lugar).

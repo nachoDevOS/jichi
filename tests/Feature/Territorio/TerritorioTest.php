@@ -38,7 +38,8 @@ class TerritorioTest extends TestCase
 
     public function test_el_seeder_carga_el_excel_con_los_codigos_tal_cual_y_relacionado(): void
     {
-        $this->assertSame([8, 19, 193], [Provincia::count(), Municipio::count(), Localidad::count()]);
+        // Los nueve departamentos, como el resumen del OEP 2026.
+        $this->assertSame([112, 343, 3774], [Provincia::count(), Municipio::count(), Localidad::count()]);
 
         $loma = Localidad::query()->where('codigo', '08010102')->sole();
         $this->assertSame('8010102', $loma->codigo_oep);
@@ -48,12 +49,29 @@ class TerritorioTest extends TestCase
         $this->assertSame('08', $loma->municipio->provincia->departamento->codigo_ine);
         $this->assertSame('BN', $loma->municipio->provincia->departamento->codigo);
 
-        // La suma de asientos por municipio del Excel: 193.
-        $this->assertSame(26, Municipio::query()->where('codigo', '080501')->sole()->localidades()->count());
+        // Beni 2026: el TIM es municipio propio (080502) y San Ignacio de Moxos se recodificó.
+        $this->assertSame(196, Localidad::query()->where('codigo', 'like', '08%')->count());
+        $this->assertSame(21, Municipio::query()->where('codigo', '080501')->sole()->localidades()->count());
+        $this->assertSame(6, Municipio::query()->where('codigo', '080502')->sole()->localidades()->count());
+        $this->assertSame('San Francisco', Localidad::query()->where('codigo', '08050107')->value('nombre'));
+
+        // Con apóstrofo, tal cual el OEP.
+        $this->assertSame("D'Orbigni", Localidad::query()->where('codigo', '06030105')->value('nombre'));
+        $this->assertSame('05', Localidad::query()->where('codigo', '05010101')->sole()->municipio->provincia->departamento->codigo_ine);
 
         // Correrlo de nuevo no duplica.
         $this->seed(TerritorioSeeder::class);
-        $this->assertSame([8, 19, 193], [Provincia::count(), Municipio::count(), Localidad::count()]);
+        $this->assertSame([112, 343, 3774], [Provincia::count(), Municipio::count(), Localidad::count()]);
+    }
+
+    public function test_correrlo_de_nuevo_no_revive_lo_dado_de_baja(): void
+    {
+        Localidad::query()->where('codigo', '08010102')->sole()->delete();
+
+        $this->seed(TerritorioSeeder::class);
+
+        $this->assertSame(3773, Localidad::count());
+        $this->assertSame(1, Localidad::onlyTrashed()->where('codigo', '08010102')->count());
     }
 
     public function test_los_nueve_departamentos_tienen_codigo_ine_y_capital(): void
