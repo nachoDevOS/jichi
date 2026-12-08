@@ -84,7 +84,7 @@ export function CamposGuia({
             {/* B. Ubicación: origen y destino lado a lado. */}
             <section className="space-y-3">
                 <Ubicacion
-                    titulo="Origen"
+                    titulo="Producción u origen"
                     prefijo="origen"
                     territorio={territorio}
                     datos={datos}

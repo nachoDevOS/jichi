@@ -247,7 +247,7 @@ export default function VerGuia({
                         <CardContent className="space-y-5 text-sm">
                             <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">
                                 <Lugar
-                                    titulo="Origen"
+                                    titulo="Producción u origen"
                                     lugar={guia.origen}
                                     detalle={[guia.origen_localidad, guia.origen_municipio, guia.origen_provincia, guia.origen_departamento]}
                                 />

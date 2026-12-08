@@ -232,7 +232,7 @@ export default function Guia(props: PedidoGuia) {
                         {(['origen', 'destino'] as const).map((lado) => (
                             <fieldset key={lado} className="grid gap-2 sm:grid-cols-2">
                                 <legend className="mb-1 text-xs font-extrabold tracking-wide text-slate-500 uppercase">
-                                    {lado === 'origen' ? 'Sale de' : 'Va a'}
+                                    {lado === 'origen' ? 'Producción u origen' : 'Destino'}
                                 </legend>
                                 {NIVELES.map((n, i) => {
                                     const clave = `${lado}_${n.nivel}_id` as keyof typeof form.data;
