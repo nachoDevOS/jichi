@@ -70,6 +70,18 @@ class GuiaEnLineaTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_el_portal_web_no_admite_la_liquidacion_sola_para_buscar_ni_pedir_guia(): void
+    {
+        $this->autJuan->update(['sireb_codigo_publico' => '7ZQK-P4M2-9AX']);
+
+        $this->actingAs($this->cuenta)
+            ->getJson(route('portal.guias.autorizacion', ['codigo' => '7ZQKP4M29AX']))
+            ->assertNotFound();
+        $this->post(route('portal.guias.store'), [...$this->guia(100), 'autorizacion_codigo' => '7ZQK-P4M2-9AX'])
+            ->assertSessionHasErrors(['guia' => PedirGuiaService::SIN_AUTORIZACION]);
+        $this->assertSame(1000.0, (float) $this->autJuan->refresh()->kilos_disponibles);
+    }
+
     public function test_pedirla_la_registra_descuenta_y_lleva_a_en_curso(): void
     {
         $this->actingAs($this->cuenta)->post(route('portal.guias.store'), $this->guia(250))

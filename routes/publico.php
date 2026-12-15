@@ -39,3 +39,8 @@ Route::post('/verificar', [VerificacionController::class, 'buscarPorFormulario']
 Route::get('/documentos/enlace/{emitido}', EnlaceDocumentoController::class)
     ->middleware(['signed', 'throttle:30,1'])
     ->name('documentos.enlace');
+
+Route::get('/{codigo}/verificar', [VerificacionController::class, 'show'])
+    ->where('codigo', '[A-Z0-9]{16}')
+    ->middleware('throttle:60,1')
+    ->name('verificar.liquidacion');

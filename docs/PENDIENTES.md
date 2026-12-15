@@ -398,9 +398,9 @@ quitó el 12/10/2026 por no usarse), que trae todas sus tarifas de una vez.
 - La clave `pagos.revisor_distinto` salió de `ConfiguracionSeeder` (ya no hay
   control de boletas en El Pescador). Si quedó en la tabla `configuraciones` de una base
   vieja, no la lee nadie.
-- **Resuelto en Seguridad › Usuarios.** El panel permite crear y editar funcionarios,
-  asignarles rol y vincularlos con Ibare. Desde el 15/12/2026 se elige a la persona
-  en el [buscador de MAMORE](modulos/MAMORE.md).
+- ✅ **Seguridad › Usuarios (15/12/2026).** El alta y la edición permiten elegir a
+  la persona en [MAMORE](modulos/MAMORE.md), corregir el nombre y asignar el rol.
+  Se retiró el modo de prueba. Si falla la consulta se puede ingresar el id a mano.
 
 ## ✅ Nada vence solo, y no hace falta — 03/10/2026
 
@@ -425,19 +425,13 @@ se reescribieron las de los estados. Puede quedar alguna palabra del modelo
 anterior (trámite, rubro) dentro de una nota que vale en lo demás. Ante una
 contradicción, mandan REGLAS-NEGOCIO.md y MER.md.
 
-## 🔴 Las pruebas cubren solo la guía — 13/10/2026
+## 🟠 Pruebas y concurrencia
 
-*(23/11/2026: hoy son 102; se sumaron, entre otras, las 14 del pago por QR y el
-webhook en `tests/Feature/Pagos/`.)* Las 92 pruebas del 12/10/2026 **nunca se
-commitearon** y se perdieron. El 13/10/2026 había 29
-(`php artisan test`), con SIREB e Ibare simulados (`tests/Concerns/SirebFalso.php`),
-y cubren solo la guía: descuento del cupo (registrar, frenar, corregir, cambiar de
-pescador, eliminar, revocar, autorización revocada, no vendibles, piscicultura,
-faena) y búsqueda por código. Se comprobó que detectan errores rompiendo el código
-en 8 lugares: las 8 roturas hicieron fallar alguna prueba. **Falta recuperar** las de
-la autorización, el carnet, la faena, el pago en SIREB y las pantallas. **`tests/`
-va en el commit.** Tampoco se probó la concurrencia (dos ventanillas a la vez):
-SQLite no la ejercita.
+Las 92 pruebas del 12/10/2026 se perdieron al quedar fuera del repositorio.
+**`tests/` va en el commit.** El 13/10 se retomaron con 29 de la guía. Al
+15/12/2026 pasan 410, incluidas las de pagos, documentos, portal, API, MAMORE
+y verificación pública. La suite usa SQLite en memoria y servicios simulados.
+Queda probar la concurrencia de dos ventanillas en PostgreSQL.
 
 ## 🟠 El recibo no se puede anular
 
@@ -537,12 +531,11 @@ En Chromium, la cabecera llega a 384 px de ancho en Nuevo usuario y Nuevo
 beneficiario. Revisar el menú de la cuenta en ese tamaño. El formulario de
 Usuarios y la lista de MAMORE caben dentro de los 375 px.
 
-## 🟠 Login con Ibare: hecho del lado de El Pescador, falta cargar Ibare — 24/09/2026
+## 🟠 Ingreso con Ibare y búsqueda en MAMORE en producción
 
-- **`users.mamore_id` es columna nueva** en la migración de campos institucionales:
-  la base de trabajo no la tiene hasta volver a migrar.
-- En Ibare falta registrar el cliente `jichi` y dar de alta los funcionarios.
-  Ver [modulos/IBARE.md](modulos/IBARE.md).
+- Comprobar en el entorno de destino el cliente `jichi`, la dirección de retorno y
+  los funcionarios habilitados en [Ibare](modulos/IBARE.md). El vínculo local es
+  `users.mamore_id`. La credencial `sedag` para SIREB es independiente.
 - **Problemas de Ibare que El Pescador no puede arreglar:** su login de funcionarios no
   tiene `throttle`, y el refresh token no vuelve a consultar el contrato
   (El Pescador no usa refresh, así que no lo afecta).
@@ -550,14 +543,21 @@ Usuarios y la lista de MAMORE caben dentro de los 375 px.
   falta cargar `MAMORE_TOKEN` y `MAMORE_ORIGIN` con el dominio de producción registrado.
   Ver [MAMORE](modulos/MAMORE.md#credencial-y-origen).
 
-## 🟠 Antes de imprimir un lote: `APP_URL`
+## 🟠 QR de verificación — antes de imprimir un lote
 
-El carnet, la autorización, la faena y el recibo llevan el QR con
-`<APP_URL>/verificar?code=<codigo>` (antes del 25/11/2026, `/verificar/<codigo>`), y `APP_URL` es la única fuente del dominio. En
-desarrollo es `http://127.0.0.1:8000` a propósito; **al pasar a producción hay
-que poner el dominio público** y correr `php artisan config:clear`. Lo impreso
-con la dirección local sale con un QR que no abre (el código escrito al lado
-se puede tipear igual en `/verificar`).
+- ✅ **15/12/2026.** Los cinco documentos usan
+  `{APP_URL}/{trámite}/verificar?code=<liquidación>`. Siguen funcionando
+  `/verificar?code=<trámite>` y `/verificar/<trámite>`. Se leyeron los QR de
+  ambas caras del carnet y de la autorización a 300 dpi. Ver [medidas](modulos/CARNETS.md#cuánto-mide-y-cómo-se-comprobó-15122026).
+- ✅ **Largo resuelto.** `sireb_codigo_publico` tiene 11 caracteres Crockford
+  Base32, diez más un verificador. [SIREB](modulos/SIREB.md#el-código-público-en-los-documentos)
+  lo entrega como `XXXX-XXXX-XXX` y el QR lo lleva sin guiones.
+- **Publicar la versión nueva de la app BeniDigital que toma el trámite del camino.**
+  Para la versión instalada, la [API de guías](api/portal.md#get-autorizacionescodigo--el-pescador-que-le-vendió)
+  reconoce la liquidación vigente de la autorización.
+- **Probar el plástico impreso** con el dominio definitivo y un teléfono.
+- **Antes de imprimir**, comprobar que `APP_URL` tenga el dominio público. Una
+  dirección local queda grabada en el PDF aunque cambie la configuración después.
 
 ---
 

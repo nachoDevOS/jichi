@@ -33,7 +33,7 @@ class GuiaController extends Controller
     /** El pescador que le vendió, por el código de su autorización. */
     public function autorizacion(string $codigo): JsonResponse
     {
-        $autorizacion = $this->servicio->autorizacion($codigo);
+        $autorizacion = $this->servicio->autorizacion($codigo, admitirLiquidacion: true);
 
         return $autorizacion === null
             ? response()->json(['message' => PedirGuiaService::SIN_AUTORIZACION], 404)

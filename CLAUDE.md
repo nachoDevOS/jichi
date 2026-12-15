@@ -344,13 +344,13 @@ El procedimiento detallado está en
 ## Verificar antes de dar algo por terminado
 
 ```sh
-php artisan test        # las pruebas (389; SIREB simulado: ninguna sale a la red)
+php artisan test        # las 410 pruebas con servicios simulados, sin salir a la red
 npx tsc --noEmit        # tipos de TypeScript
 ./vendor/bin/pint       # formato del PHP
 npm run build           # que el frontend compile
 ```
 
-> **Las pruebas de hoy son 389** (15/12/2026: el buscador de MAMORE en Usuarios suma 15; 08/12/2026: Territorio con los nueve departamentos y la variable JICHI_ vieja suman dos; el 05/12 la ruta de la guía pasó a ids y `RutaObligatoriaTest` perdió 8). Empezaron el 13/10/2026 con 29, solo
+> **Las pruebas de hoy son 410** (15/12/2026, incluidas las de MAMORE, el QR con liquidación y la compatibilidad con BeniDigital). Empezaron el 13/10/2026 con 29, solo
 > de la guía; el pago por QR, el webhook y el pago observado están en `tests/Feature/Pagos/`. Las
 > 92 del 12/10/2026 **nunca se commitearon y se perdieron**: la carpeta `tests/`
 > no existía. **`tests/` va en el commit, siempre.** Corren sobre SQLite en
@@ -360,7 +360,7 @@ npm run build           # que el frontend compile
 > que la prueba FALLA rompiendo el código a propósito. Las pruebas no ven el navegador: la pantalla se sigue probando a
 > mano, incluidos los bordes.
 
-Los tres tienen que pasar.
+Los cuatro tienen que pasar.
 
 ---
 
@@ -835,6 +835,12 @@ Los tres tienen que pasar.
 - **Una prueba que llama a `/api/v1/portal` necesita el trait `ConClaveDeApp`** (04/12/2026): sin
   él todo responde `401 app_no_autorizada` y parece que el token no anda. Y `flushHeaders()` borra
   también la clave: hay que volver a ponerla (`EstadoTramiteTest`).
+- **En el QR con liquidación, `code=` es la LIQUIDACIÓN desde el 15/12/2026.**
+  El trámite va en el camino, `/{trámite}/verificar?code=<liquidación>`.
+  Solo en `/verificar?code=<trámite>` se lee el trámite de `code`.
+- **Laravel decodifica las barras antes de elegir la ruta** (15/12/2026). Aunque la app
+  codifique la URL del QR con `encodeURIComponent`, `/autorizaciones/{codigo}` daba 404.
+  La consulta y su `/foto` comparten el patrón de `routes/api-app.php`. El último tramo del QR excluye barras para que la consulta no absorba la foto.
 - **`REVERB_SERVER_*` NO va en las variables de Coolify** (04/12/2026). Las fija el Dockerfile
   (127.0.0.1:8080) y lo de Coolify las pisa: con `REVERB_SERVER_PORT=8000` Reverb tomó el puerto
   de nginx y el dominio dio «no available server» (503, contenedor «Degraded»). Ver
@@ -947,8 +953,8 @@ Los tres tienen que pasar.
   entre al panel por `http://192.168.1.50:8000` imprimiría carnets con el QR
   apuntando a esa IP, muerto para cualquier teléfono fuera de la red — y eso se
   descubre recién en la calle. Se arma la ruta RELATIVA y se le pega el dominio
-  configurado: `rtrim(config('app.url'), '/').route('x', $p, false)`. Ver
-  `App\Support\QrVerificacion`.
+  configurado. `App\Support\QrVerificacion` concatena el camino y la consulta
+  directamente a `rtrim(config('app.url'), '/')`.
 - **Un QR que se DIBUJA no es un QR que se LEE, y sacarlo del PDF con el xref
   miente.** Extraída así —`fitz.Pixmap(doc, xref)` de PyMuPDF— la imagen vuelve
   reescalada y suavizada, y **no decodifica aunque el documento esté

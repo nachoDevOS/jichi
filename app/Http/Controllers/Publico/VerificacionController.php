@@ -10,6 +10,7 @@ use App\Models\Configuracion;
 use App\Models\GuiaMovimiento;
 use App\Models\PermisoFaena;
 use App\Models\Recibo;
+use App\Support\QrVerificacion;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,12 +30,19 @@ class VerificacionController extends Controller
      */
     private const LARGO_MINIMO = 6;
 
-    /** `/verificar?code=X` es la del QR de hoy; `/verificar/X`, la de lo ya impreso. */
-    public function show(Request $request, ?string $codigo = null): Response
+    public function show(Request $request): Response
     {
-        $codigo ??= is_string($request->query('code')) ? $request->query('code') : null;
-        $normalizado = $codigo === null ? null : Carnet::normalizarCodigo($codigo);
+        $codigo = $request->route('codigo') ?? $request->query('code');
+        $normalizado = is_string($codigo) ? Carnet::normalizarCodigo($codigo) : null;
         $documento = $normalizado === null ? null : $this->buscar($normalizado);
+
+        // La ruta nueva exige ambos códigos aunque hayan borrado la consulta del QR.
+        if ($documento !== null && $request->routeIs('verificar.liquidacion')) {
+            $liquidacion = $request->query('code');
+            if (! is_string($liquidacion) || ! QrVerificacion::coincideLiquidacion($documento, $liquidacion)) {
+                $documento = null;
+            }
+        }
 
         return Inertia::render('publico/verificar', [
             // Se devuelve lo que se buscó: es lo que la pantalla muestra en el
@@ -277,40 +285,43 @@ class VerificacionController extends Controller
     {
         $vigente = $this->estaVigente($documento);
 
-        return match (true) {
-            $documento instanceof Carnet => array_values(array_filter([
+        $renglones = match (true) {
+            $documento instanceof Carnet => [
                 $this->renglon('Actividad', $vigente ? $documento->tipo_actor->etiqueta() : null),
                 $this->renglon('Registro', $documento->registro_legible),
                 $this->renglon('Gestión', $documento->gestion),
                 $this->renglon('Cupo autorizado', $vigente && $documento->cupoImpreso()
                     ? $documento->cupoImpreso().' kg' : null),
-            ])),
+            ],
 
-            $documento instanceof AprovechamientoPesq => array_values(array_filter([
+            $documento instanceof AprovechamientoPesq => [
                 $this->renglon('Volumen autorizado', $documento->volumen_total_kg.' kg'),
-            ])),
+            ],
 
-            $documento instanceof PermisoFaena => array_values(array_filter([
+            $documento instanceof PermisoFaena => [
                 $this->renglon('Nº de faena', $documento->numero_legible, true),
                 $this->renglon('Kilos autorizados', $documento->kilos_extraidos.' kg'),
-            ])),
+            ],
 
-            $documento instanceof GuiaMovimiento => array_values(array_filter([
+            $documento instanceof GuiaMovimiento => [
                 $this->renglon('Nº de guía', $documento->numero_legible, true),
                 $this->renglon('Origen', $documento->origen),
                 $this->renglon('Destino', $documento->destino),
                 $this->renglon('Peso amparado', $documento->peso_total_kg.' kg'),
                 $this->renglon('Válida hasta', $documento->fecha_vencimiento?->format('d/m/Y H:i')),
-            ])),
+            ],
 
-            $documento instanceof Recibo => array_values(array_filter([
+            $documento instanceof Recibo => [
                 $this->renglon('Nº de recibo', $documento->numero_recibo, true),
                 $this->renglon('Concepto', $documento->concepto),
                 $this->renglon('Emitido', $documento->created_at?->format('d/m/Y')),
-            ])),
+            ],
 
             default => [],
         };
+        $renglones[] = $this->renglon('Liquidación SIREB', QrVerificacion::liquidacion($documento), true);
+
+        return array_values(array_filter($renglones));
     }
 
     /**

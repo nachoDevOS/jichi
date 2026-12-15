@@ -514,7 +514,7 @@ Dos líneas y no tres: el renglón siguiente está plantado 14 pt más abajo.
 
 ---
 
-## 5. El QR de verificación — volvió el 22/09/2026, y va en el DORSO
+## 5. El QR de verificación del frente y del dorso
 
 **Se sacó a pedido y se volvió a pedir.** Mientras no estuvo, la verificación
 pública seguía existiendo —la pantalla, `VerificacionController::datosPublicos()`,
@@ -522,25 +522,29 @@ todo— pero **desde el plástico no había forma de llegar a ella**: quien ten�
 carnet en la mano tenía que creerle, que era exactamente el problema de la
 credencial de papel.
 
-Va abajo a la izquierda del dorso (§6 bis), y lleva adentro la dirección de la
-pantalla pública con el código del carnet:
+Desde el 15/12/2026 las dos caras llevan la misma dirección. En el dorso se
+imprime también el código del carnet. Por ejemplo, con la liquidación
+`7ZQK-P4M2-9AX` de [SIREB](SIREB.md) se graba esta URL en el QR:
 
 ```
-https://<dominio>/verificar?code=PES26K2RUBM22MVR
+https://pescador.beni.gob.bo/K7MPXR2TQ9WCNH4D/verificar?code=7ZQKP4M29AX
 ```
 
-Desde el 25/11/2026 el código va como parámetro GET (`?code=`), como
-`youtube.com/watch?v=`, a pedido del responsable. Los plásticos ya impresos traen
-`/verificar/PES26K2RUBM22MVR`, y esa forma sigue andando (`VerificacionController::show()`
-atiende `/verificar?code=` y `/verificar/{codigo}`; `Codificable::codigoDeTermino()` las lee
-cuando un lector de QR «tipea» la URL en un buscador).
+- `QrVerificacion` coloca el trámite de 16 caracteres antes de `/verificar`.
+  `code` lleva los 11 caracteres Crockford Base32 de la liquidación. Ambos
+  van sin guiones y en mayúsculas. El recibo usa su código y la liquidación de
+  `recibible`, el documento pagado.
+- `Codificable::codigoDeTermino()` y `formatearCodigo()` leen el trámite del
+  camino al pegar la dirección. La [API de BeniDigital](../api/portal.md#get-autorizacionescodigo--el-pescador-que-le-vendió)
+  también reconoce la liquidación vigente que envía la versión ya instalada.
+- La ruta nueva exige que la liquidación de `code` coincida con la registrada
+  al quitar guiones y pasar a mayúsculas. Si falta alguna o difieren, responde
+  como si el trámite no existiera. El acta conserva «Liquidación SIREB» con guiones.
+- Sin liquidación se genera `/verificar?code=<trámite>`. Esa dirección y
+  `/verificar/<trámite>` siguen funcionando en los [PDF guardados](DOCUMENTOS-EMITIDOS.md).
+  El [QR de pago](PAGO-QR.md) lo genera SIREB por separado.
 
-**El dominio sale de `APP_URL`, y de ningún otro lado.** Hubo una clave aparte
-—`pescador.url_verificacion`, más una `sistema.url_verificacion` en la tabla— y las
-dos se retiraron el 22/09/2026: tres lugares que dicen el mismo dominio se
-contradicen el día que alguien cambia uno solo. Hoy la URL la arma
-`route('verificar.show', $codigo)`. Ver
-`App\Support\QrVerificacion`, que lo comparten los cuatro PDF.
+**El dominio sale de `APP_URL`**. Los cinco PDF usan `App\Support\QrVerificacion`.
 
 > ⚠️ **`route()` absoluta usa el host de LA PETICIÓN, no `APP_URL`.** Un
 > operador que entre al panel por la IP de la red imprimiría carnets con el
@@ -675,7 +679,7 @@ Acá es donde el `position: relative` de `.carilla` deja de ser previsión y pas
 a hacer falta: sin él, los `absolute` del dorso se medirían contra la página y
 aterrizarían encima del anverso.
 
-### Qué lleva
+### Qué llevaba el diseño anterior (ver §0 y §5 para el actual)
 
 | Bloque | Coordenadas | Notas |
 | --- | --- | --- |
@@ -845,22 +849,26 @@ tranquila.
 > Se verificó módulo por módulo contra la matriz de la librería: 0 desajustes y
 > la zona tranquila limpia.
 
-### Cuánto aguanta, medido
+### Cuánto mide y cómo se comprobó (15/12/2026)
 
-Un QR que se dibuja no es un QR que se lee, y la diferencia solo aparece cuando
-alguien intenta verificar un carnet en la calle. Así que se **decodificó el PDF
-ya rasterizado**, que es lo que ve la cámara:
+Con `https://pescador.beni.gob.bo` y 11 caracteres de liquidación, la matriz
+pasa de 37 a 41 módulos por lado. Con los márgenes son 49. Para conservar
+el tamaño de cada módulo se amplió el QR alrededor del 11%.
 
-| Condición | Resultado |
-| --- | --- |
-| Página a 300, 600 y 1200 dpi | Devuelve la URL correcta |
-| Con desenfoque de 1,2 px | La devuelve igual |
-| Achicado hasta ~69 px de lado | La devuelve igual |
-| Por debajo de ~60 px de lado | Deja de leerse |
+| Papel | Lado anterior → actual (pt) | Caja medida en el PDF (x, y en pt) |
+| --- | --- | --- |
+| Carnet, frente | 36 → 40 | 40–80, 111–151. Quedan 0,8 pt hasta el C.I. y 2 hasta el borde inferior |
+| Carnet, dorso | 37 → 41 | 13–54, 104–145. Quedan 2 pt hasta el texto y 2 arriba y abajo en la tarjeta blanca |
+| Autorización | 62 → 69 | 487,5–556,5, 640–709 |
+| Faena | 62 → 69 | 478,4–547,4, 503,66–572,66 |
+| Guía | 66 → 73 | 501,5–574,5, 598,84–671,84 |
+| Recibo | 60 → 67 | 505,5–572,5, 16,5–83,5 |
 
-A 40 pt son **29 módulos más 4 de zona tranquila a cada lado**, o sea 1,08 pt =
-**0,38 mm por módulo**. Una foto de teléfono a 10-15 cm saca el QR con 200 px o
-más de lado, así que el margen contra el piso de 69 px es de unas tres veces.
+PyMuPDF (`get_image_info()` y `get_text('blocks')`) confirmó que las cajas
+entran sin pisar texto. Con el orden definitivo se rasterizaron a 300 dpi el
+frente y el dorso del carnet de pescador y la autorización, con y sin liquidación.
+ZXing leyó las seis direcciones exactas. También las leyó al reducir cada recorte
+al 75 % y, por separado, al aplicarle un desenfoque gaussiano de 1 px.
 
 > ⚠️ **NO se comprueba sacando la imagen del PDF con el xref.** Extraída así
 > —`fitz.Pixmap(doc, xref)`— vuelve reescalada y suavizada, y **no decodifica
@@ -891,7 +899,7 @@ archivo.
 | `app/Http/Controllers/Panel/CarnetImpresionController.php` | Arma el PDF y resuelve los renglones: `texto()` achica lo que no entra; `documento()` lo reusa el portal con la marca «NO VÁLIDO» |
 | `resources/views/documentos/carnet-pescador.blade.php` | La maqueta impresa, anverso y dorso |
 | `resources/views/documentos/partes/qr-verificacion.blade.php` | El QR y el código escrito |
-| `app/Support/CodigoQr.php`, `app/Support/QrVerificacion.php` | El QR del dorso: BaconQrCode + `gd` (ver §8), con la URL relativa + `APP_URL` |
+| `app/Support/CodigoQr.php`, `app/Support/QrVerificacion.php` | El QR de ambas caras: BaconQrCode + `gd` (ver §8), con la URL relativa + `APP_URL` |
 | `public/image/carnet-escudo-solo.png`, `carnet-beni.png`, `carnet-beni-blanco.png` | Escudo y logo «BENI» (verde para el frente, blanco para el dorso). `carnet-fondo.png` y `carnet-escudo.png` se borraron el 23/10/2026 |
 | `app/Support/TextoVertical.php` | «GOBERNACIÓN» girado de la banda (`negrita: true`) |
 | `app/Models/Carnet.php` | `puedeImprimirse()`, `registro_legible`, `cupoImpreso()` |

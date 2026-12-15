@@ -139,23 +139,29 @@ class AprovechamientoPesq extends Model
     }
 
     /**
-     * La autorización cuyo código de verificación es el término (tipeado, con guiones o
-     * la URL que «tipea» un lector de QR). `codigos` guarda los de cinco documentos:
-     * `whereHas('codigo')` filtra por el tipo, así que el código de un carnet no
-     * encuentra nada. Solo el código COMPLETO: es una llave, no se busca por partes.
-     * La usan el buscador del panel y la guía pedida en línea.
+     * Por código COMPLETO del trámite (`whereHas('codigo')` filtra por tipo: el de un carnet no
+     * encuentra nada). Si el término trae el trámite, manda él aunque la liquidación sea de otra.
      */
-    public static function porCodigo(string $termino): ?self
+    public static function porCodigo(string $termino, bool $admitirLiquidacion = true): ?self
     {
         $codigo = self::codigoDeTermino($termino);
 
-        if (strlen($codigo) !== CodigoService::LARGO) {
+        if (strlen($codigo) === CodigoService::LARGO) {
+            return self::query()
+                ->whereHas('codigo', fn ($q) => $q->where('codigo', $codigo))
+                ->first();
+        }
+
+        // BeniDigital instalada puede enviar solo la liquidación. SIREB la guarda con guiones.
+        $entrada = str_replace('-', '', trim($termino));
+        $patron = '~^(?:/?verificar\?code=)?([0123456789ABCDEFGHJKMNPQRSTVWXYZ]{11})$~iD';
+        if (! $admitirLiquidacion || ! preg_match($patron, $entrada, $partes)) {
             return null;
         }
 
-        return self::query()
-            ->whereHas('codigo', fn ($q) => $q->where('codigo', $codigo))
-            ->first();
+        $liquidacion = implode('-', str_split(strtoupper($partes[1]), 4));
+
+        return self::query()->where('sireb_codigo_publico', $liquidacion)->first();
     }
 
     /**

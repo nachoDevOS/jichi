@@ -14,7 +14,10 @@ cualquier persona. Ibare comprueba el acceso al iniciar sesión.
 | `MAMORE_TOKEN` | Credencial de lectura de personal, solo en el servidor |
 | `MAMORE_ORIGIN` | Origen registrado. Si queda vacío se usa `config('app.url')` |
 
-No hay modo de prueba (15/12/2026): sin token válido el buscador avisa y se carga el id a mano.
+El buscador consulta el servicio real, sin modo de prueba (15/12/2026).
+Usa su propia credencial, independiente del ingreso con [Ibare](IBARE.md) y del
+token de máquina de [SIREB](SIREB.md#cómo-se-conecta). Sin token válido avisa y
+permite ingresar el id a mano.
 
 ## Consulta y errores
 
@@ -40,9 +43,9 @@ con `message` y habilita el ingreso manual del id. Los errores se interpretan po
 Por **nombre o cédula**. Buscar por sigla o cargo («sedag») da cero: `/personas`
 no tiene contrato que mirar, y la lista sale de ahí. Si hace falta, se pide a MAMORE.
 
-Los dos listados vienen ordenados por `id` y `/funcionarios` es un subconjunto de
-`/personas`, así que las 20 primeras personas tienen su contrato dentro de los 100
-primeros funcionarios: el cruce no deja a nadie «sin contrato» por paginación.
+`MamoreClient` cruza por id los resultados de la primera página de cada lista.
+El formulario conserva el id al editar. `GuardarUsuarioRequest` valida que sea
+único y, con Ibare activo, obligatorio. Guardar no vuelve a consultar MAMORE.
 
 ## Credencial y origen
 

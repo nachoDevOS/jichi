@@ -251,7 +251,7 @@ database/migrations/
 | `app/Services/CobroQrService.php` · `ConfirmarPagoService.php` | `CobroQrService::estado()`: consulta el pago en SIREB (como mucho cada 15 s por trámite) y aprueba con `ConfirmarPagoService` |
 | `app/Support/ExpedienteBeneficiario.php` | Los documentos de una persona |
 | `app/Support/TramitesDisponibles.php` | «Puede tramitar» y su `canal` (lo usa el inicio web) |
-| `app/Models/AprovechamientoPesq.php` | `porCodigo()`: la autorización por su código de verificación |
+| `app/Models/AprovechamientoPesq.php` | `porCodigo()` busca por trámite y admite la liquidación vigente para la app instalada |
 
 **Pruebas de la web que comparten lógica con la app:** `tests/Feature/Portal/FaenaEnLineaTest.php`
 y `GuiaEnLineaTest.php`. Datos de prueba: `tests/Concerns/PescadorDePrueba.php` y
@@ -335,8 +335,10 @@ despreciable para el padrón del SEDAG.
   `X-App-Version: <versión>`. Sin clave válida: `401 app_no_autorizada`.
 - **Token** en `Authorization: Bearer …` en todo, salvo `POST /sesion`.
 - **Sin ids en las rutas.** Todo sale de la cuenta del token: no hay número que cambiar para
-  ver lo de otro. Lo único que viaja es un **código de verificación** (16 caracteres), que es una
-  llave, no un id, y se busca siempre junto con el titular del token cuando es de un trámite.
+  ver lo de otro. Los trámites propios se buscan por su **código de verificación**
+  (16 caracteres) y el titular del token. Al identificar al vendedor para una guía,
+  la [consulta de autorizaciones](portal.md#get-autorizacionescodigo--el-pescador-que-le-vendió),
+  su foto y el pedido también admiten la liquidación vigente para la app instalada.
 - **Lo que decide el sistema no viaja desde la app:** el carnet, la autorización (va el
   código), la piscicultura, los kilos, el precio de la faena y el **origen del trámite**. Si la
   app los manda, se ignoran.

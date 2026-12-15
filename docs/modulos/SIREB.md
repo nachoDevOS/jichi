@@ -18,7 +18,8 @@ El Pescador ──GET /api/v1/catalogo/servicios + token──▶ SIREB
       ◀── solo servicios del SEDAG (la dependencia sale del token) ──
 ```
 
-- Credencial de máquina **aparte** de la del login: `SIREB_CLIENT_ID` (`sedag`)
+- Credencial de máquina **aparte** de la del [ingreso con Ibare](IBARE.md)
+  y la del [buscador de MAMORE](MAMORE.md): `SIREB_CLIENT_ID` (`sedag`)
   y `SIREB_CLIENT_SECRET`. El token lo emite `SIREB_IBARE_URL`, propio: ya no
   cae en el `IBARE_URL` del login si falta. **Tiene que ser el Ibare en el que confía ese SIREB**:
   contra `test.sireb` va `test.ibare`, o SIREB responde `TOKEN_INVALIDO`.
@@ -342,6 +343,25 @@ Idempotency-Key: 9f3c2a1e-7b4d-4e8a-b1c2-5d6e7f8a9b0c
 - **Anular una liquidación `por_enviar`** la manda antes con su clave: pudo haber
   llegado aunque no volvió respuesta. Si SIREB contesta 422, con esa clave nunca
   la creó: se marca anulada sin llamar a anular.
+
+### El código público en los documentos
+
+`LiquidarSirebService` guarda `codigo_publico` en `sireb_codigo_publico` de
+`aprovechamientos_pesq`, `carnets`, `permisos_faena` o `guias_movimiento`.
+SIREB lo entrega como `XXXX-XXXX-XXX`. Son 11 caracteres Crockford Base32
+(`0123456789ABCDEFGHJKMNPQRSTVWXYZ`). El último verifica los diez primeros
+mediante la suma de sus valores multiplicados por su posición de 1 a 10, módulo 32.
+El cálculo está en `beni-digital/lib/core/utils/codigo_publico.dart`.
+
+Al aprobar, el [QR de verificación](CARNETS.md#5-el-qr-de-verificación-del-frente-y-del-dorso)
+lleva `/{trámite}/verificar?code=<liquidación>` sin guiones. El recibo usa su
+propio código y la liquidación de `recibible`. Sin liquidación queda
+`/verificar?code=<trámite>`. El Pescador compara el valor completo emitido por
+SIREB sin recalcular el dígito. El acta pública y la
+[consulta de autorizaciones](../api/portal.md#get-autorizacionescodigo--el-pescador-que-le-vendió)
+conservan los guiones. Para la app instalada, la consulta también acepta la
+liquidación vigente sola. Nunca busca en `sireb_historial`.
+El [QR para pagar](PAGO-QR.md) sigue a cargo de SIREB.
 
 ### Cargar el pago desde El Pescador
 
@@ -667,18 +687,14 @@ también su expresión regular, o las filas pasan a salir como «Aviso».
   allá, ver la aprobación; y dejar vencer una liquidación sin pago.
 - Confirmar con Recaudaciones qué pasa si la liquidación vence con un pago en
   revisión: ¿sigue `pendiente` o pasa a `vencida`? Hoy El Pescador la deja pendiente.
-- Una liquidación anulada **desde SIREB** deja el documento pendiente sin
-  salida automática: se corrige o se elimina a mano.
-- El plazo de pago (`fecha_vencimiento` de la liquidación) no se muestra en la
-  ficha: está en `sireb_envio.respuesta`.
-- El cron de Laravel en el servidor, o nada se aprueba solo.
+- Comprobar el cron de Laravel para la revisión periódica de pagos.
 - La guía de piscicultura: su 50% no viaja a SIREB.
 - Ver la imagen del comprobante: SIREB tiene que exponerla (un `comprobante_url`
   en el `Pago` o un endpoint de descarga). Pedirlo al equipo de Recaudaciones.
 - ~~*(23/11/2026)* Test rechazaba a `sedag` con `403 SISTEMA_NO_HABILITADO`~~ ✅ reactivada
   el 24/11/2026.
-- *(23/11/2026)* El webhook (alta de la dirección y el secreto), las credenciales de
-  Paititi y la pasarela QR real: ver [PAGO-QR.md](PAGO-QR.md#lo-que-hay-que-pedirle-al-equipo-de-sireb).
+- En producción quedan el webhook (probado en test el 03/12/2026), las credenciales de
+  Paititi y la pasarela QR real. Ver [PAGO-QR.md](PAGO-QR.md#lo-que-hay-que-pedirle-al-equipo-de-sireb).
 - *(02/12/2026)* Pago observado: confirmar con Recaudaciones si un pago por QR también
   se puede observar; cuántos días después de confirmado puede pasar (la revisión diaria
   mira 90); qué pasa con la liquidación si vence mientras el pago está observado; y si

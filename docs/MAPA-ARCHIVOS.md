@@ -53,7 +53,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 
 | Archivo | Ln | Qué hace | No obvio |
 | --- | --- | --- | --- |
-| `ApiApp/PedirGuiaService.php` (compartido app + web) | La guía pedida por el titular (portal web y app): su carnet de comercializador, el pescador por el código de su autorización (`AprovechamientoPesq::porCodigo()`, que salió de `Panel\BeneficiarioController`), nombre abreviado y emite con `EmitirGuiaService`. `EmitirGuiaService::productos()` salió de `Panel\GuiaController`. **`pedir()` recibe el origen** (`portal_web` o `app`; `ventanilla` lanza `InvalidArgumentException`): lo comparten las dos entradas y solo su controlador sabe cuál fue (26/11/2026) |
+| `ApiApp/PedirGuiaService.php` (app + web) | 167 | Busca al pescador por trámite o URL. Solo la app admite la liquidación sola al consultar, pedir la foto o registrar una guía. Devuelve nombre completo, kilos disponibles y `liquidacion` con guiones o `null` | Emite con el carnet del comercializador y `EmitirGuiaService`. El controlador pasa el origen a `pedir()` (`portal_web` o `app`). Con `ventanilla` lanza `InvalidArgumentException` |
 | `ApiApp/PedirFaenaService.php` (compartido app + web) | El permiso de faena pedido por el titular (portal web y app): elige su carnet de pescador vigente, dice por qué no puede en sus palabras y emite con `EmitirFaenaService`. `EmitirFaenaService::arancelDeReferencia()` salió de `Panel\FaenaController` para usarlo acá. **`pedir()` recibe el origen**, igual que la guía (26/11/2026) |
 | `OtorgarCupoService.php` | 231 | Otorgar, corregir y eliminar la autorización | Una autorización en curso por persona (`enCurso()`). Recibe la tarifa de SIREB elegida: `verificarEscala()` saca de ella precio, etiqueta (`escala`) y `rango_hasta` (`volumen_total_kg`). **Corregir cambia solo la embarcación**: la escala no se toca nunca. El N° (`nro`) es correlativo continuo |
 | `EmitirCarnetService.php` | 383 | Emitir, corregir, eliminar, revocar y reponer el carnet | Un carnet vigente por actividad. Pescador exige autorización; comercializador la prohíbe. El precio sale de la actividad (`precioDeActividad()`: la tarifa definida en `arancel_tarifas`, `ArancelTarifa::idDe()`), al emitir, corregir y renovar. Adjuntos SUBIDOS antes de la transacción |
@@ -91,13 +91,13 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | --- | --- | --- |
 | `ClienteApi.php` | 38 | Una clave de la app (04/12/2026). **Sin `HasApiTokens` a propósito**: así el guard de Sanctum no la acepta como cuenta en `Authorization`. Sus tokens, por un `morphMany` propio. Ver api/seguridad.md § 5 |
 | `Rol.php` | 39 | Hereda el `Role` de Spatie para llevar `Auditable`; registrado en `config/permission.php`. `esDelSistema()` = está en `RolSistema` |
-| `AprovechamientoPesq.php` | 451 | La bolsa madre. `escala` es la etiqueta de la tarifa de SIREB; `volumen_total_kg`, su `rango_hasta`; `kilos_disponibles`, el SALDO que bajan las guías (`descontar()` / `devolver()`, `motivoSinGuia()`: además pide que el titular haya pagado una faena, `SIN_FAENA_PAGADA`, 04/12/2026); las faenas no descuentan (12/10/2026). `puedeEmitirFaena()` = `estaVigente()`. `numeroLegible()` lee `nro` |
+| `AprovechamientoPesq.php` | 320 | `porCodigo()` prioriza el trámite. Para la app puede buscar por la liquidación actual de `sireb_codigo_publico` con guiones. La bolsa madre. `escala` es la etiqueta de la tarifa de SIREB; `volumen_total_kg`, su `rango_hasta`; `kilos_disponibles`, el SALDO que bajan las guías (`descontar()` / `devolver()`, `motivoSinGuia()`: además pide que el titular haya pagado una faena, `SIN_FAENA_PAGADA`, 04/12/2026); las faenas no descuentan (12/10/2026). `puedeEmitirFaena()` = `estaVigente()`. `numeroLegible()` lee `nro` |
 | `Carnet.php` | 425 | `estaVigente()`, `sinEfecto()` y `etiquetaEstado()` **miran a su autorización**: la consulta tiene que precargarla. `amparaSusPapeles()`: faenas y guías valen si el titular tiene carnet vigente de la actividad. `registro_legible` = `nro` con seis dígitos |
 | `PermisoFaena.php` | 305 | Vigencia configurable (`fecha_desembarque`, ver `Support\Vigencia`). Vale si su carnet y su autorización valen. `$attributes` lleva los defaults que lee el código |
 | `GuiaMovimiento.php` | 330 | Vigencia configurable (`Support\Vigencia`). `factorArancel()`: piscicultura al 50%. `numero_legible` lee `nro` |
 | `GuiaDetalle.php` | 67 | Un renglón del cuadro D; copia el precio por kilo |
 | `Beneficiario.php` | 273 | **camelCase** de `primerNombre` en adelante: en SQL a mano va entrecomillado (`SQL_NOMBRE`). `documento_identidad` lee `ci`, `complemento` y `departamento_id`: los tres van en el select. `pagoAlgunaFaena()` (con `withExists(conFaenaPagada())` en listados) |
-| `Recibo.php` | 65 | Copia congelada: monto, concepto, N° de transacción, banco y fecha de pago de SIREB. `recibible` es polimórfica: se precarga con `morphWith` |
+| `Recibo.php` | 65 | Copia congelada: monto, concepto, N° de transacción, banco y fecha de pago de SIREB. `recibible` es polimórfica: se precarga por tipo. Para relaciones anidadas se usa `morphWith` |
 | `Codigo.php` | 31 | El código de verificación de los cinco documentos, en una tabla aparte. Ver trait `Codificable` |
 | `ArancelSireb.php` | 60 | El único catálogo de precios: nombre y `servicio_sireb`; los de los trámites llevan `concepto` y se buscan con `de($concepto)`. `tarifasDefinidas()`, `clavesFijas()`, `usaTarifasDefinidas()` |
 | `ArancelTarifa.php` | 37 | Una tarifa definida: etiqueta, `clave` oculta (solo carnet) y `sireb_tarifa_id`. `idDe($concepto, $clave)`. La guarda `DefinirTarifasService` |
@@ -110,7 +110,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | Archivo | No obvio |
 | --- | --- |
 | `LiquidableSireb.php` | Columnas `sireb_*`, relación `recibo`, `resumenSireb()` (estado, código de pago, `pago`, `pago_consultado`, `observacion`) y `puedeCargarPago()`. `observacionPago()` / `pagoObservado()` / scope `conPagoObservado()` leen la marca de pago observado (02/12/2026; JSON, el mismo en PostgreSQL y SQLite). `depositoObservado()` lee la del depósito rechazado antes de aprobar (03/12/2026): null si se aprobó, se cayó el cobro o la consulta ve otro pago; va en `resumenSireb()` como `deposito_observado`. Lo usan los cuatro documentos |
-| `Codificable.php` | `codigo_legible` y `asignarCodigo()`. Toda consulta que muestre el código necesita `with('codigo')` |
+| `Codificable.php` | `codigo_legible` y `asignarCodigo()`. `codigoDeTermino()` lee los 16 caracteres antes de `/verificar`, luego `code` o el último tramo de los formatos anteriores. Toda consulta que muestre el código necesita `with('codigo')` |
 | `Auditable.php` | Audita `created`/`updated`/`deleted`. El motivo viaja por `$modelo->motivoAuditoria`: no escribir la auditoría a mano |
 | `HistorialSireb.php` | Al cambiar la tarifa de un catálogo, guarda el par anterior en `sireb_historial` |
 
@@ -118,7 +118,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 
 | Archivo | Ln | No obvio |
 | --- | --- | --- |
-| `Panel/BeneficiarioController.php` | 481 | **El patrón a copiar**, comentado paso a paso |
+| `Panel/BeneficiarioController.php` | 533 | **El patrón a copiar**, comentado paso a paso. En la búsqueda por código exige el trámite de la autorización |
 | `Panel/AprovechamientoController.php` | 534 | `edit()` manda los datos fijos: solo se corrige la embarcación |
 | `Panel/CarnetController.php` | 615 | Revocar y reponer, además del CRUD |
 | `Panel/FaenaController.php`, `Panel/GuiaController.php` | 447 / 513 | `excede` y `bloquea` separados: el modo flexible tiene que llegar a la pantalla |
@@ -141,7 +141,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | `../Middleware/ApiApp/Idempotente.php` | 85 | `Idempotency-Key` obligatoria en `POST /faenas` y `/guias`: la misma clave con los mismos datos devuelve lo ya registrado (cache 24 h, por cuenta y ruta, con candado). Solo guarda los 2xx: con un 422 se reintenta con la misma clave |
 | `../Middleware/ApiApp/ClienteApp.php` | 120 | La puerta de `/api/v1/portal` (04/12/2026), el ingreso incluido: tope por IP, `X-App-Key` (token de un `ClienteApi` vivo con `cliente-app`) y `X-App-Version` mínima. **Corre antes de `auth:sanctum`** porque `bootstrap/app.php` lo pone en la lista de prioridad: si no, Laravel ordena `Authenticate` primero y un 401 se salta el tope |
 | `../Middleware/ApiApp/SoloBeneficiarioApp.php` | 70 | Exige un `User` beneficiario con token `portal` (04/12/2026: nunca otro modelo con token). Además de las reglas del portal, renueva el `expires_at` del token a 90 días cuando le quedan menos de 83 (vencimiento deslizante, una escritura por semana) |
-| `Publico/VerificacionController.php` | 335 | La única pantalla sin sesión. `datosPublicos()` decide qué se muestra: nada de datos personales completos |
+| `Publico/VerificacionController.php` | 347 | En `/{codigo}/verificar` exige que `code` coincida con la liquidación o responde «no encontrado». `renglones()` incluye «Liquidación SIREB» si existe. La cédula se muestra enmascarada |
 | `Panel/ManualController.php` | 55 | Manual de usuario: JSON de los tutoriales filtrados por permiso y el video con sesión (206 por rangos). Ver modulos/MANUAL.md |
 | `StorageController.php` | 92 | **El único que escribe archivos**: `pescador.archivos.max_kb` (`PESCADOR_ARCHIVO_MAX_MB`, 3 MB; o el `maxKb:` que se pase: el comprobante de pago, 5), nombre aleatorio, disco |
 
@@ -163,7 +163,9 @@ comprueba que sea único, tanto al elegir una persona como al ingresar el id a m
 
 | Archivo | No obvio |
 | --- | --- |
-| `Mamore/MamoreClient.php`, `Mamore/MamoreException.php` | Cruzan personas y contratos por id. Si falla el listado de contratos, la vigencia queda en `null`. Configuración en `config/pescador.php` → `mamore`. Ver [MAMORE](modulos/MAMORE.md) y `tests/Feature/Panel/BuscarFuncionarioTest.php` |
+| `Mamore/MamoreClient.php` | En paralelo pide personas y funcionarios, los cruza por id y conserva las personas si falla el listado de contratos (`vigente: null`). Ver [MAMORE](modulos/MAMORE.md) |
+| `Mamore/MamoreException.php` | Traduce el código de error a un aviso local. Si falla la consulta de personas, el controlador responde 503 |
+| `config/pescador.php`, `.env.example` (raíz del proyecto) | `MAMORE_URL`, `MAMORE_TOKEN` y `MAMORE_ORIGIN` para el buscador. Sin modo de prueba |
 | `ExpedienteBeneficiario.php` | Las consultas del expediente compartidas por la ficha y el portal: los `with()` se escriben una vez |
 | `AvisoAprobacion.php` | El aviso «trámite aprobado» a partir del recibo: el texto (título, N°, titular, módulo y ruta) y a qué toca (`beneficiario_id`, `aprovechamiento_id`, `carnet_id`, en `deQueCuelga()`; la faena va por su carnet, la guía es la autorización del pescador que le vendió). Lo manda el evento de Reverb `TramiteAprobado` (03/12/2026). `deDepositoObservado()` arma el mismo aviso desde el trámite, para «Depósito observado por Recaudaciones» |
 | `../Events/TramiteAprobado.php` | El evento de Reverb: `ShouldBroadcastNow` (no hay trabajador de cola), canal `private-panel`. `anunciar()` va en un `try`: Reverb caído no rompe la aprobación. Lo llama `ConfirmarPagoService` con `DB::afterCommit`. Ver modulos/TIEMPO-REAL.md |
@@ -173,12 +175,12 @@ comprueba que sea único, tanto al elegir una persona como al ingresar el id a m
 | `../../routes/channels.php`, `../../docker/` | El canal `panel` (funcionarios sí, portal no) y Reverb en el contenedor: servicio s6 `reverb` + `nginx/reverb.conf` (`/app/` → 127.0.0.1:8080) |
 | `ApiApp/ResumenPortal.php` (compartido app + web) | Lo que el portal muestra de cada documento. `situacion`: vigente / vencido (por fecha) / revocado (incluye sin efecto y no pagado). Lleva `origen_tramite` y `origen_tramite_etiqueta` (26/11/2026): por acá llegan a la web y al JSON de la app |
 | `../Jobs/VerificarPagoJob.php` | Consulta en SIREB el pago de un trámite, después de mandar la página | Lo dispara el portal (inicio y «En curso») con `dispatchAfterResponse()`: sin trabajador de cola. `encolarDe()` usa la reserva de 2 min por trámite. Saltea lo vencido o anulado, como el comando. Con un trámite ya aprobado (lo encola el webhook) llama a `PagoObservadoService::revisar()` en vez de `verificar()` (02/12/2026) |
-| `ApiApp/PantallaPortal.php`, `ApiApp/PerfilPortal.php` (compartidos app + web) | Los datos de Inicio, En curso, Mis papeles, Pagos y Mis datos del portal. Los usa la web (`Portal\*Controller`); la app pide «En curso» (`ApiApp\EnCursoController`) y «Mi perfil» (`ApiApp\PerfilController`, 25/11/2026). La API les quita las URLs web en `Resources/ApiApp/DocumentoResource` y `PerfilResource` |
+| `ApiApp/PantallaPortal.php`, `ApiApp/PerfilPortal.php` (compartidos app + web) | Los datos de Inicio, En curso, Mis papeles, Pagos y Mis datos del portal. Los usa la web (`Portal\*Controller`); la app pide «En curso» (`ApiApp\EnCursoController`) y «Mi perfil» (`ApiApp\PerfilController`, 25/11/2026). En `pagos()` se precargan `codigo` y `recibible` para armar la URL del recibo digital sin consultas por fila. La API les quita las URLs web en `Resources/ApiApp/DocumentoResource` y `PerfilResource` |
 | `TramitesDisponibles.php` | Qué puede pedir la persona (el sello «Usted puede pedirlo» de la vitrina del portal): pregunta a los mismos métodos del modelo |
 | `ApiApp/DocumentoDelPortal.php` (compartido app + web) | Busca por código público, solo lo propio: lo ajeno da 404 igual que lo inexistente. La usan la descarga, la vista previa y el QR de la web, y el estado del trámite de la app |
 | `CadenaTerritorial.php` | Departamento → provincia → municipio → localidad, compartida por el domicilio del beneficiario y la ruta de la guía (05/12/2026): `opciones()` (las cuatro listas con `padre`, más las inactivas que el registro ya tenía), `validar()` (cada nivel del de arriba; un nivel se pide solo si su padre tiene hijos activos; con los nueve departamentos cargados, 08/12/2026, se piden los cuatro en todo el país) y `nombres()` (lo que se copia en el papel). Ver MER.md, `guias_movimiento` |
 | `Vigencia.php` | 60 | Hasta cuándo vale autorización, carnets (uno por actividad, `carnetDe()`), faena y guía | Lee `configuraciones` (`vigencia.{tramite}.modo/dias`); `hasta()` conserva la hora (la guía se cuenta con hora). Pantalla: `VigenciaController` |
-| `QrVerificacion.php`, `CodigoQr.php` | URL **relativa + `APP_URL`** (nunca el host de la petición); QR pintado con `gd` |
+| `QrVerificacion.php`, `CodigoQr.php` | `APP_URL` + `/{trámite}/verificar?code=<liquidación>` o `/verificar?code=<trámite>`. `liquidacion()` lee el trámite o el `recibible` y conserva los guiones. `url()` y `coincideLiquidacion()` normalizan igual. BaconQrCode (Q) y `gd` dibujan el PNG |
 | `ReciboImpreso.php`, `TextoVertical.php`, `MarcaAgua.php` | Piezas de los PDF: lo que DomPDF no sabe hacer va horneado en PNG |
 | `ManualUsuario.php` | Catálogo de los videos tutoriales: permiso del trámite que muestran y segundo de cada paso. Archivos en `resources/manual/` |
 | `Archivos.php`, `Paginacion.php`, `Sql.php` | `Sql` tiene lo que cambia entre PostgreSQL y SQLite |
@@ -201,10 +203,10 @@ desconecta entero. Ver [modulos/IBARE.md](modulos/IBARE.md).
 
 | Archivo | No obvio |
 | --- | --- |
-| `panel.php` | Prefijo `/panel`, middleware `funcionario` en el grupo y `permiso:` en cada ruta. Cada documento tiene `verificar-pago` y `cargar-pago`, cada una con su permiso del mismo nombre. Las rutas literales (`crear`, `buscar`) van antes de `{id}` |
+| `panel.php` | Prefijo `/panel`, middleware `funcionario` en el grupo y `permiso:` en cada ruta. Cada documento tiene `verificar-pago` y `cargar-pago`, cada una con su permiso del mismo nombre. `usuarios.buscar-funcionario` acepta `usuarios.crear` o `usuarios.editar`. Las rutas literales (`crear`, `buscar`) van antes de `{id}` |
 | `portal.php` | `/mi-cuenta`, middleware `beneficiario` |
-| `api-app.php` | `/api/v1/portal`, la app BeniDigital: todo pasa por `cliente.app` (clave de la app, 04/12/2026); después `auth:sanctum` + `beneficiario.app` (`Middleware/ApiApp/SoloBeneficiarioApp`) + `throttle:60,1,app`. **Cada throttle lleva prefijo**: sin él, todos los de una cuenta comparten contador. Los POST que cobran llevan `idempotente`. La incluye `api.php`. Contrato en docs/api/ |
-| `publico.php` | Portada y verificación por código |
+| `api-app.php` | `/api/v1/portal`, la app BeniDigital: todo pasa por `cliente.app` (clave de la app, 04/12/2026); después `auth:sanctum` + `beneficiario.app` (`Middleware/ApiApp/SoloBeneficiarioApp`) + `throttle:60,1,app`. **Cada throttle lleva prefijo**: sin él, todos los de una cuenta comparten contador. Los POST que cobran llevan `idempotente`. La incluye `api.php`. `autorizaciones/{codigo}` y su `/foto` admiten la URL codificada y `verificar?code=<liquidación>`. Ver [contrato](api/portal.md) |
+| `publico.php` | Portada, enlace firmado del PDF y verificación. `/{codigo}/verificar?code=<liquidación>` al final, con `[A-Z0-9]{16}` y el mismo límite que `/verificar?code=X` y `/verificar/X` |
 | `api.php` | Lo que llaman OTROS SISTEMAS, sin sesión ni CSRF (prefijo `/api`): hoy solo el webhook de SIREB, autenticado con su firma (23/11/2026). Al final incluye `api-app.php` |
 | `console.php` | El scheduler: `pescador:verificar-pagos` |
 
@@ -230,8 +232,8 @@ desconecta entero. Ver [modulos/IBARE.md](modulos/IBARE.md).
 | `lib/tiempo-real.ts` | Configura Echo/Reverb **solo si se compiló con `VITE_REVERB_APP_KEY`**, con un autorizador que manda la cookie `XSRF-TOKEN` (la página no tiene `<meta csrf-token>`) |
 | `hooks/use-movimiento.ts` | `useConteo` (cifras que cuentan), `useMontado` (barras que se llenan), `useReducirMovimiento`: todo se apaga con «reducir movimiento» |
 | `components/panel/aprovechamientos/grafico-disponible.tsx` | «Cómo bajó el disponible», en escalón; la serie la arma `AprovechamientoController::show()` (`evolucion`) |
-| `lib/codigo.ts` | `formatearCodigo()`: el código de un documento como va impreso (`XXXX-XXXX-XXXX-XXXX`), también desde la URL del QR. La usan la verificación pública y «Por código» de la guía |
-| `components/panel/comunes/selector-con-busqueda.tsx` | Lista con filtro local (embarcación, asociación, domicilio) o búsqueda `remota` (MAMORE). Comparte teclado y panel en un portal `fixed` que se abre hacia arriba si abajo no entra |
+| `lib/codigo.ts` | `formatearCodigo()`: el código de un documento como va impreso (`XXXX-XXXX-XXXX-XXXX`), también desde la URL del QR. Extrae el trámite del camino en el QR nuevo. La usan la verificación pública y la guía del panel y del portal |
+| `components/panel/comunes/selector-con-busqueda.tsx` | Lista con filtro local (embarcación, asociación, domicilio) o búsqueda `remota` (MAMORE). Cada opción admite una segunda línea (`detalle`). Comparte teclado y panel en un portal `fixed` que se abre hacia arriba si abajo no entra |
 | `components/panel/comunes/enlace-permitido.tsx` | Enlace a otro módulo que solo es enlace si el rol tiene su `ver`; si no, queda el texto |
 | `components/comunes/texto-copiable.tsx` | Copiar con un clic; respaldo con `execCommand` fuera de HTTPS |
 | `components/panel/beneficiarios/*` | La ficha del beneficiario por pestañas: pescador, comercializador, pagos |
@@ -250,10 +252,11 @@ desconecta entero. Ver [modulos/IBARE.md](modulos/IBARE.md).
 
 ## `resources/views/documentos/` — los PDF
 
-`autorizacion-pesca`, `carnet-pescador`, `permiso-faena`, `guia-transporte` y
-`recibo-oficial`, más `partes/` (QR, marca «NO VÁLIDO», texto perfilado).
-Maquetados con tablas y coordenadas: DomPDF no tiene flexbox, grid, `transform`
-ni `object-fit`. Las trampas están en `CLAUDE.md`.
+El carnet (`carnet-pescador.blade.php`) ubica el QR en ambas caras, 40 y 41 pt.
+Las otras vistas pasan `lado` en puntos a `partes/qr-verificacion.blade.php`:
+`autorizacion-pesca.blade.php` y `permiso-faena.blade.php` 69, `guia-transporte.blade.php` 73
+y `recibo-oficial.blade.php` 67. Ver [medidas en DomPDF](modulos/CARNETS.md#cuánto-mide-y-cómo-se-comprobó-15122026).
+`partes/marca-no-valido.blade.php` marca las vistas previas.
 
 ## `database/`
 
@@ -264,6 +267,15 @@ ni `object-fit`. Las trampas están en `CLAUDE.md`.
 | `seeders/CatalogoSeeder.php` | Los catálogos con sus tarifas de SIREB |
 | `seeders/BeneficiarioSeeder.php` + `factories/BeneficiarioFactory.php` | Datos de prueba: los únicos del sistema |
 | `seeders/RolPermisoSeeder.php`, `UsuarioSeeder.php`, `ConfiguracionSeeder.php` | Correrlos a mano al tocar `RolSistema` o la configuración |
+
+## `tests/Feature/` — personal y verificación
+
+| Archivo | Qué comprueba |
+| --- | --- |
+| `Panel/BuscarFuncionarioTest.php` | Búsqueda en MAMORE, permisos, contratos, errores y guardado sin otra consulta |
+| `Publico/VerificacionTest.php` | Los tres formatos, límites de la ruta, lectura del trámite, recibos y liquidaciones ajenas, ausentes o mal formadas |
+| `ApiApp/GuiaTest.php` | URL completa, app instalada, foto y descuento en la autorización correcta. `Guias/BuscarPorCodigoTest.php` y `Portal/GuiaEnLineaTest.php` comprueban que la liquidación sola queda fuera de la web |
+| `ApiApp/PagosTest.php` | El recibo digital usa la misma URL del PDF y precarga las liquidaciones por tipo |
 
 ## Lo que NO hay que buscar porque no existe
 

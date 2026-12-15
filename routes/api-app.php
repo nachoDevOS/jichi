@@ -84,12 +84,15 @@ Route::prefix('v1/portal')->name('api.portal.')->middleware('cliente.app')->grou
             ->name('faenas.store');
 
         Route::get('/guias/nueva', [GuiaController::class, 'nueva'])->name('guias.nueva');
-        // El código es una llave de 16 caracteres: throttle para que no se pruebe al azar.
+        // Laravel ya decodificó las barras. El último tramo excluye /foto en las tres formas del QR.
+        $codigoAutorizacion = '[^/]+|(?:https?://[^?]+/|/?[A-Za-z0-9]{16}/|/)verificar(?:\?code=|/)[^/]+';
         Route::get('/autorizaciones/{codigo}', [GuiaController::class, 'autorizacion'])
+            ->where('codigo', $codigoAutorizacion)
             ->middleware('throttle:20,1,autorizaciones')
             ->name('autorizaciones.show');
         // La foto del pescador (27/11/2026): mismo tope que la búsqueda, con la que comparte la cuenta.
         Route::get('/autorizaciones/{codigo}/foto', [GuiaController::class, 'foto'])
+            ->where('codigo', $codigoAutorizacion)
             ->middleware('throttle:20,1,autorizaciones')
             ->name('autorizaciones.foto');
         Route::post('/guias', [GuiaController::class, 'store'])

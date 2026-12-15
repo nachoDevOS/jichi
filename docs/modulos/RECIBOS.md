@@ -77,7 +77,7 @@ entregado no puede cambiar retroactivamente.
 | N° (del depósito) | `numero_boleta (entidad_bancaria)` |
 | DESCRIPCIÓN (6 casillas) | `ConceptoRecibo::desdeDocumento()` — se imprimen las seis y se marca la del documento pagado |
 | IMPORTE A PAGAR Bs. | Un renglón —el documento— y el TOTAL |
-| QR + código | `QrVerificacion::de($recibo)`: el recibo también se verifica en `/verificar` |
+| QR + código | `QrVerificacion::de($recibo)` genera `/{código del recibo}/verificar?code=<liquidación>` sin guiones. La liquidación es la de `recibible`. Si falta, se usa `/verificar?code=<código del recibo>`. La [app](../api/portal.md) usa la misma URL de [verificación](CARNETS.md#5-el-qr-de-verificación-del-frente-y-del-dorso) |
 
 ### El monto en letras
 

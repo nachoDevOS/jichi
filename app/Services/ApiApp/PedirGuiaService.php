@@ -77,19 +77,14 @@ class PedirGuiaService
     }
 
     /**
-     * La autorización del pescador que le vendió, por su código. Solo lo que hace
-     * falta para elegirla: nombre completo, número y kilos libres, y si tiene foto
-     * (27/11/2026: la app la pide aparte, ver fotoDelPescador). Null si no existe.
+     * La autorización del pescador que le vendió. Nombre completo (01/12/2026, decisión del
+     * responsable): el comercializador ya ve la foto y tiene el papel en la mano.
      *
-     * 01/12/2026 (decisión del responsable): el nombre va completo, como en el papel
-     * de la guía, no abreviado («Juan Carlos P. R.»): el comercializador ya ve la
-     * foto y tiene el papel del pescador en la mano.
-     *
-     * @return array{numero: string, pescador: string, kilos_disponibles: float, vence: string|null, vendible: bool, motivo: string|null, tiene_foto: bool}|null
+     * @return array{numero: string, pescador: string, kilos_disponibles: float, vence: ?string, vendible: bool, motivo: ?string, tiene_foto: bool, liquidacion: ?string}|null
      */
-    public function autorizacion(string $codigo): ?array
+    public function autorizacion(string $codigo, bool $admitirLiquidacion = false): ?array
     {
-        $a = AprovechamientoPesq::porCodigo($codigo)?->loadMissing('beneficiario');
+        $a = AprovechamientoPesq::porCodigo($codigo, $admitirLiquidacion)?->loadMissing('beneficiario');
 
         if ($a === null) {
             return null;
@@ -105,15 +100,11 @@ class PedirGuiaService
             'vendible' => $motivo === null,
             'motivo' => $motivo,
             'tiene_foto' => self::tieneFoto($a->beneficiario?->foto),
+            'liquidacion' => $a->sireb_codigo_publico,
         ];
     }
 
-    /**
-     * La foto del carnet del pescador de esa autorización (27/11/2026, decisión del
-     * responsable): el comercializador reconoce a quien le vende. Solo con el código
-     * de la autorización, el que está en el papel del pescador. Null si el código no
-     * existe o no tiene foto.
-     */
+    /** Solo la app pide la foto para que el comercializador reconozca a quien le vende. */
     public function fotoDelPescador(string $codigo): ?string
     {
         return Archivos::contenido(AprovechamientoPesq::porCodigo($codigo)?->loadMissing('beneficiario')->beneficiario?->foto);
@@ -147,8 +138,10 @@ class PedirGuiaService
             throw new PermisoOperativoException($resumen['motivo']);
         }
 
-        $autorizacion = AprovechamientoPesq::porCodigo((string) ($datos['autorizacion_codigo'] ?? ''))
-            ?? throw new PermisoOperativoException(self::SIN_AUTORIZACION);
+        $autorizacion = AprovechamientoPesq::porCodigo(
+            (string) ($datos['autorizacion_codigo'] ?? ''),
+            admitirLiquidacion: $origen === OrigenTramite::App,
+        ) ?? throw new PermisoOperativoException(self::SIN_AUTORIZACION);
 
         return $this->guias->emitir(
             $this->carnet($beneficiario),

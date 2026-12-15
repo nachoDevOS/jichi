@@ -11,6 +11,12 @@
 
 ## La idea
 
+Este QR sirve para pagar una liquidación pendiente. El [QR de verificación](CARNETS.md#5-el-qr-de-verificación-del-frente-y-del-dorso)
+del papel y del [recibo digital](../api/portal.md) lo arma El Pescador como
+`/{trámite}/verificar?code=<liquidación>`. El trámite tiene 16 caracteres y la
+[liquidación de SIREB](SIREB.md#el-código-público-en-los-documentos) tiene 11.
+Ambos van sin guiones. Si falta la liquidación se usa `/verificar?code=<trámite>`.
+
 **SIREB genera el QR; El Pescador lo pide, lo muestra tal cual y se entera del pago.**
 Qué banco o pasarela cobra (AGETIC, SINTESIS u otra) es asunto de SIREB: el día
 que Recaudaciones cambie de pasarela, o la active en producción, **El Pescador no se
@@ -247,10 +253,10 @@ ve SQLite** (no reclama por un id mal formado): solo se nota en PostgreSQL.
 
 ## Lo que hay que pedirle al equipo de SIREB
 
-| Qué | Para qué | Estado (23/11/2026) |
+| Qué | Para qué | Estado |
 |---|---|---|
 | Reactivar la credencial `sedag` en test | Test respondía `403 SISTEMA_NO_HABILITADO` aunque el token salía bien | ✅ 24/11/2026: reactivada; pago simulado probado de punta a punta |
-| Dar de alta `{APP_URL}/api/sireb/eventos` y entregar el secreto, en test y en producción | El webhook | Pendiente |
+| Dar de alta `{APP_URL}/api/sireb/eventos` y entregar el secreto | El webhook | ✅ Probado en test el 03/12/2026. [Pendiente en producción](../PENDIENTES.md) |
 | Credenciales de `sedag` en Paititi | Pasar a producción | Pendiente |
 | Integrar la pasarela real (AGETIC/SINTESIS) en Paititi | Que producción dé un QR real en vez de `503` | Trabajo de SIREB; en El Pescador no cambia nada |
 | Confirmar que `/api/v1` del QR ya no cambia | Mientras SIREB no esté en producción, su contrato puede cambiar sin versión nueva | Pendiente |

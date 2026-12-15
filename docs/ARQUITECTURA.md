@@ -180,9 +180,24 @@ Ver [modulos/RECIBOS.md](modulos/RECIBOS.md).
 
 Los cinco documentos que se entregan —autorización, carnet, faena, guía y
 recibo— tienen un **código de 16 caracteres** al azar en la tabla polimórfica
-`codigos`, único global, y lo llevan impreso en un QR. `/verificar?code={codigo}`
-(25/11/2026; lo ya impreso trae `/verificar/{codigo}`, que sigue andando) muestra, sin sesión, el tipo de documento, el titular, la cédula enmascarada, el
-estado de hoy y la vigencia.
+`codigos`, único global. Al emitir el PDF, `QrVerificacion` usa `APP_URL` y
+`/{trámite}/verificar?code=<liquidación>` (15/12/2026). Los dos códigos van en
+mayúsculas y sin guiones. El recibo lleva su propio código y la liquidación de
+`recibible`, el documento pagado. El recibo digital usa la misma dirección.
+
+`VerificacionController` busca el trámite de 16 caracteres del camino. En esta
+ruta exige que `code` tenga 11 caracteres alfanuméricos y coincida con
+`sireb_codigo_publico` al quitar guiones y pasar a mayúsculas. Si falta en el
+enlace o en el documento, o si difiere, la respuesta es la de un código
+inexistente. El acta muestra tipo, titular, cédula enmascarada, estado,
+vigencia y «Liquidación SIREB» con guiones cuando existe.
+
+Sin liquidación se imprime `/verificar?code=<trámite>`. Esa dirección y
+`/verificar/<trámite>` siguen funcionando para los papeles ya entregados.
+El panel, el portal y el formulario público extraen el trámite de las tres
+formas. Solo la [API de autorizaciones](api/portal.md#get-autorizacionescodigo--el-pescador-que-le-vendió)
+admite la liquidación vigente sola para la app instalada, que todavía lee `code`.
+Ver [QR y medidas de impresión](modulos/CARNETS.md#5-el-qr-de-verificación-del-frente-y-del-dorso).
 
 El código **no reemplaza** a los correlativos —la columna `nro` de autorización,
 carnet, faena y guía, y `numero_recibo`; todos de seis dígitos—: el correlativo es consecutivo para auditar
@@ -340,7 +355,7 @@ y consulta sus papeles y pagos. Su cuenta es una fila de `users` con
 [modulos/PORTAL.md](modulos/PORTAL.md).
 
 La mitad pública tiene dos pantallas: la **portada** (`/`), cuyo texto sale de
-`configuraciones`, y la **verificación** (`/verificar/{codigo?}`). No puede
+`configuraciones`, y la [verificación](#la-verificación-pública) por código o QR. No puede
 exponer datos personales completos ni ids internos: ver
 `VerificacionController::datosPublicos()`.
 
@@ -429,9 +444,12 @@ desactivada) no es columna: sale de `activo` y `debe_cambiar_password` en
 `UsuarioController`.
 
 El alta (`usuarios.crear`) y la edición (`usuarios.editar`) permiten asignar un rol.
-Con Ibare activo, ambos formularios buscan en [MAMORE](modulos/MAMORE.md) y guardan
-el id de la persona en `users.mamore_id`. El contrato es informativo. Si la búsqueda
-falla se puede ingresar el id a mano. [Ibare](modulos/IBARE.md) controla el ingreso.
+Con Ibare activo, ambos formularios buscan por nombre o cédula en
+[MAMORE](modulos/MAMORE.md), sin modo de prueba. El servidor cruza personas y
+contratos por id porque la cédula puede repetirse. La selección completa el
+nombre editable y `users.mamore_id`, obligatorio y único. Si faltan datos de
+contrato se puede elegir igual. Si falla la búsqueda de personas se ingresa
+el id a mano. [Ibare](modulos/IBARE.md) controla el ingreso.
 
 `RolPermisoSeeder` borra de la base el permiso que sale del enum, y con él su asignación en
 los roles armados desde el panel.
@@ -500,6 +518,7 @@ permiso.
 | Módulo | Estado | Entrada principal | Detalle |
 | --- | --- | --- | --- |
 | Acceso y bitácora | ✅ | `Auth/`, Ibare | [modulos/IBARE.md](modulos/IBARE.md) |
+| Seguridad › Usuarios | ✅ | `UsuarioController`, `MamoreClient` | [modulos/MAMORE.md](modulos/MAMORE.md) |
 | Panel principal | ✅ | `DashboardController` | — |
 | **Beneficiarios** | ✅ — **la plantilla a copiar** | `BeneficiarioController` | — |
 | Autorización de Pesca para Aprovechamiento Pesquero | ✅ | `AprovechamientoController`, `OtorgarCupoService`, `RevisarCupoService` | [REGLAS-NEGOCIO.md](REGLAS-NEGOCIO.md), paso 2 |
@@ -513,8 +532,9 @@ permiso.
 | Configuración | ❌ No existe (la tabla sí) | — | [PENDIENTES.md](PENDIENTES.md) |
 
 El menú lateral agrupa: **Ventanilla** (Beneficiarios, Aprov. Pesquero, Carnets,
-Faenas, Guías), **Pagos** (Recibos), **Catálogos** (Asociaciones,
-Aranceles) y **Administración** (Reportes, Vigencias).
+Faenas, Guías), **Pagos** (Recibos), **Parámetros** (Asociaciones y Tipos de embarcación),
+**Territorio**, **Catálogos** (Aranceles), **Administración** (Reportes y Vigencias)
+y **Seguridad** (Usuarios, Roles, Registro SIREB y Claves de la app).
 Vive en `components/panel/layout/navegacion.ts`.
 
 ### El patrón a copiar
@@ -531,17 +551,16 @@ verdad —no solo un CRUD—, copiar además el par `EmitirFaenaService` +
 ## 9. Verificar antes de dar algo por terminado
 
 ```sh
-php artisan test        # las pruebas (29, solo la guía; SIREB simulado)
+php artisan test        # las pruebas con servicios simulados
 npx tsc --noEmit        # tipos de TypeScript
 ./vendor/bin/pint       # formato del PHP
 npm run build           # que el frontend compile
 ```
 
-**Las pruebas (13/10/2026)** cubren solo la guía: el descuento del cupo del
-pescador y la búsqueda por código (`tests/Feature/Guias/`, `tests/Unit/`). Las
-92 del 12/10/2026 no se commitearon y se perdieron. SIREB e Ibare van simulados en memoria (`tests/Concerns/SirebFalso.php`)
-y `Http::preventStrayRequests()` revienta cualquier llamada real. Las pruebas no
-ven el navegador: **la pantalla se sigue probando a mano.**
+Las pruebas incluyen el buscador de MAMORE (`tests/Feature/Panel/`), la
+verificación pública (`Publico/`) y la lectura desde BeniDigital (`ApiApp/`).
+`Http::preventStrayRequests()` bloquea las llamadas reales. La pantalla se revisa
+en el navegador y el QR se lee sobre la página del PDF rasterizada.
 
 Al agregar una migración, un permiso a `RolSistema` o una clave a
 `ConfiguracionSeeder`, hay que correr a mano `php artisan migrate` y

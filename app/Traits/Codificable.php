@@ -65,15 +65,18 @@ trait Codificable
     }
 
     /**
-     * El código de lo que «tipea» un lector de QR: la URL de hoy (`/verificar?code=X`, 25/11/2026),
-     * la de los papeles viejos (`/verificar/X`) o el código solo, con o sin guiones.
+     * El código del trámite de lo que «tipea» un lector de QR: `/<trámite>/verificar?code=<liquidación>`
+     * (15/12/2026), `/verificar?code=<trámite>`, `/verificar/<trámite>` o el código solo.
      */
     public static function codigoDeTermino(string $termino): string
     {
-        $consulta = parse_url(trim($termino), PHP_URL_QUERY);
+        $url = parse_url(trim($termino));
+        if (preg_match('~(?:^|/)([A-Z0-9]{16})/verificar/?$~iD', $url['path'] ?? '', $partes)) {
+            return strtoupper($partes[1]);
+        }
 
-        if (is_string($consulta)) {
-            parse_str($consulta, $parametros);
+        if (isset($url['query'])) {
+            parse_str($url['query'], $parametros);
 
             if (is_string($parametros['code'] ?? null)) {
                 return self::normalizarCodigo($parametros['code']);

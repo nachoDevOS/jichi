@@ -113,7 +113,7 @@
     </div>
 
     @if ($qr !== '')
-        <img class="abs" src="{{ $qr }}" alt="QR de verificación" style="left: 42pt; top: 111pt; width: 36pt; height: 36pt;">
+        <img class="abs" src="{{ $qr }}" alt="QR de verificación" style="left: 40pt; top: 111pt; width: 40pt; height: 40pt;">
     @endif
 
     <div class="abs titulo">{{ $titulo }}</div>
@@ -205,7 +205,7 @@
     {{-- La tarjeta blanca: QR y código a un lado; la firma, a mano sobre el plástico, al otro. --}}
     <div class="abs tarjeta"></div>
     @if ($reverso['qr'] !== '')
-        <img class="abs" src="{{ $reverso['qr'] }}" alt="QR de verificación" style="left: 15pt; top: 106pt; width: 37pt; height: 37pt;">
+        <img class="abs" src="{{ $reverso['qr'] }}" alt="QR de verificación" style="left: 13pt; top: 104pt; width: 41pt; height: 41pt;">
     @endif
     <div class="abs" style="left: 56pt; top: 112pt; width: 80pt;">
         <div class="gris" style="height: 4.6pt; font-size: 3.6pt; font-weight: bold;">CÓDIGO DEL CARNET</div>

@@ -421,34 +421,18 @@
         <tr><td class="dato">{{ $observaciones }}</td></tr>
     </table>
 
-    {{-- EL QR VA ARRIBA Y A LA DERECHA, a pedido: al lado del renglón de los
-         firmantes y no en el pie, así queda a la vista sin tener que llegar al
-         final de la hoja. Va SIN el código escrito —también a pedido—, igual
-         que el recibo y la autorización.
-
-         ⚠️ Sin el código, este papel SOLO se verifica escaneando: con la hoja
-         gastada o poca luz no queda alternativa. El carnet y el permiso de
-         faena sí lo siguen llevando. --}}
+    {{-- El QR y su código comparten fila con la declaración de los firmantes. --}}
     <table width="100%" cellspacing="0" cellpadding="0">
         <tr>
             <td valign="top">
                 <div class="fe">Los firmantes dan fe de los datos de su competencia y se responsabilizan de los mismos</div>
             </td>
 
-            {{-- 66 pt y no 52: el QR de esta guía sale de una URL larga, así
-                 que su matriz es de 37 módulos y con margen son 45. A 52 pt
-                 cada módulo medía 0,41 mm —al borde de lo que engancha una
-                 cámara, y con los bordes irregulares que deja reescalar 45
-                 módulos a una grilla que no los divide—. A 66 son 0,52 mm,
-                 en línea con los otros cuatro documentos. --}}
-            {{-- El relleno de arriba es lo que lo sube o lo baja. El tope es
-                 0: ahí queda a 0,3 pt del recuadro de observaciones, pegado.
-                 Lo que se le saque acá hay que sumárselo al pie, o las firmas
-                 se mueven con él. --}}
-            <td width="80" align="right" valign="top" style="padding-top: 12pt;">
+            {{-- El QR crece hacia arriba para conservar el espacio de las firmas. --}}
+            <td width="80" align="right" valign="top" style="padding-top: 5pt;">
                 @include('documentos.partes.qr-verificacion', [
                     'verificacion' => $verificacion,
-                    'lado' => 66,
+                    'lado' => 73,
                     'vertical' => true,
                 ])
             </td>

@@ -1,12 +1,10 @@
 // El código de un documento: 16 caracteres en grupos de cuatro, igual que va impreso: «EFGT-96R4-CJ42-AHYJ».
 export const LARGO_CODIGO = 16;
 
-/**
- * Deja solo letras y números, en mayúsculas, y pone el guion cada cuatro. Sirve también al pegar.
- * Si llega la dirección del QR (el lector la escribe como texto), se queda con el código del final.
- */
+/** En el QR con liquidación el último valor pertenece a SIREB. El trámite va en el camino. */
 export function formatearCodigo(valor: string): string {
-    const delQr = /[/=]/.test(valor) ? (valor.split(/[/=]/).pop() ?? '') : valor;
+    const tramite = valor.match(/(?:^|\/)([a-z0-9]{16})\/verificar\/?(?:\?|$)/i)?.[1];
+    const delQr = tramite ?? valor.split(/[/=]/).pop() ?? '';
     const limpio = delQr
         .toUpperCase()
         .replace(/[^A-Z0-9]/g, '')

@@ -2,25 +2,17 @@
 
 namespace App\Support;
 
+use App\Models\Recibo;
 use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
-/**
- *  El bloque de verificación de un documento impreso
- *
- *  Lo usan los cuatro PDF que se entregan. Vivía privado adentro de
- *  CarnetImpresionController; se sacó acá el 22/09/2026 cuando el recibo, la
- *  autorización y el permiso de faena pasaron a llevar QR.
- */
+/** Verificación de los cinco documentos y del recibo digital de BeniDigital. */
 class QrVerificacion
 {
     /**
-     * El QR, el código legible y la dirección que va adentro.
+     * Null si el documento todavía no tiene código: el papel sale sin el bloque.
      *
-     * Null si el documento todavía no tiene código: ahí no hay nada que
-     * verificar y el papel sale sin el bloque.
-     *
-     * @return array{qr: string, codigo: string, url: string}|null
+     * @return array{qr: string, codigo: string, url: string, liquidacion: ?string}|null
      */
     public static function de(Model $documento): ?array
     {
@@ -30,25 +22,51 @@ class QrVerificacion
             return null;
         }
 
-        $url = self::url($codigo);
+        $liquidacion = self::liquidacion($documento);
+        $url = self::url($codigo, $liquidacion);
 
         return [
             'qr' => self::png($url),
             'codigo' => (string) $documento->codigo_legible,
             'url' => $url,
+            'liquidacion' => $liquidacion,
         ];
     }
 
-    /**
-     * La dirección pública que verifica un código: la que va dentro del QR impreso
-     * y la que la app dibuja en el recibo digital (25/11/2026), para que sean la misma.
-     */
-    public static function url(string $codigo): string
+    /** El recibo tiene código propio, pero la liquidación es la del trámite pagado. */
+    public static function liquidacion(Model $documento): ?string
     {
-        // Ruta relativa + APP_URL: `route()` absoluta usaría el host de la petición
-        // y el QR saldría impreso con la IP del operador. Ver «Trampas» en CLAUDE.md.
-        // `/verificar?code=X` (25/11/2026); `/verificar/X`, la de lo ya impreso, sigue andando.
-        return rtrim((string) config('app.url'), '/').'/verificar?code='.$codigo;
+        $tramite = $documento instanceof Recibo ? $documento->recibible : $documento;
+
+        return $tramite?->sireb_codigo_publico;
+    }
+
+    private static function normalizarLiquidacion(string $liquidacion): string
+    {
+        return strtoupper(str_replace('-', '', $liquidacion));
+    }
+
+    public static function coincideLiquidacion(Model $documento, string $liquidacion): bool
+    {
+        $liquidacion = self::normalizarLiquidacion($liquidacion);
+        if (! preg_match('/^[0-9A-Z]{11}$/D', $liquidacion)) {
+            return false;
+        }
+
+        $registrada = self::liquidacion($documento);
+
+        return $registrada !== null && self::normalizarLiquidacion($registrada) === $liquidacion;
+    }
+
+    public static function url(string $codigo, ?string $liquidacion = null): string
+    {
+        // El operador puede entrar por una IP local. El papel siempre lleva el dominio público.
+        $dominio = rtrim((string) config('app.url'), '/');
+        $codigo = strtoupper(str_replace('-', '', $codigo));
+
+        return $liquidacion === null
+            ? $dominio.'/verificar?code='.$codigo
+            : $dominio.'/'.$codigo.'/verificar?code='.self::normalizarLiquidacion($liquidacion);
     }
 
     /**

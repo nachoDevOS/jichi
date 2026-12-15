@@ -41,6 +41,7 @@ class BuscarPorCodigoTest extends TestCase
         $plano = str_replace('-', '', $codigo);
 
         foreach ([$codigo, $plano, mb_strtolower($codigo), " {$codigo} ", "https://jichi.beni.gob.bo/verificar/{$plano}",
+            "https://jichi.beni.gob.bo/{$plano}/verificar?code=7ZQKP4M29AX",
             "https://jichi.beni.gob.bo/verificar?code={$plano}", "https://jichi.beni.gob.bo/verificar?code={$codigo}"] as $termino) {
             $r = $this->buscar($termino);
 
@@ -80,6 +81,13 @@ class BuscarPorCodigoTest extends TestCase
     public function test_un_codigo_incompleto_no_encuentra_nada(): void
     {
         $this->assertSame([], $this->buscar(substr(str_replace('-', '', $this->vigente->codigo_legible), 0, 10)));
+    }
+
+    public function test_el_panel_no_busca_por_liquidacion_sola(): void
+    {
+        $this->vigente->update(['sireb_codigo_publico' => '7ZQK-P4M2-9AX']);
+
+        $this->assertSame([], $this->buscar('7ZQKP4M29AX'));
     }
 
     public function test_los_otros_buscadores_no_buscan_por_codigo(): void

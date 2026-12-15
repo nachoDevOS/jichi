@@ -349,7 +349,9 @@ class BeneficiarioController extends Controller
         // En «Procedencia del pescado» también vale el código de la autorización (o la URL de su QR);
         // con `solo_codigo` (la pestaña «Por código», 04/12/2026) no cae a buscar por nombre.
         $soloCodigo = $request->boolean('solo_codigo');
-        $porCodigo = $request->boolean('autorizacion') || $soloCodigo ? AprovechamientoPesq::porCodigo($termino) : null;
+        $porCodigo = $request->boolean('autorizacion') || $soloCodigo
+            ? AprovechamientoPesq::porCodigo($termino, admitirLiquidacion: false)
+            : null;
 
         if ($soloCodigo && $porCodigo === null) {
             return [];

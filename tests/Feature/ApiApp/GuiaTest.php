@@ -95,9 +95,70 @@ class GuiaTest extends TestCase
                 // 01/12/2026: el nombre completo, ya no «Juan Carlos P. R.».
                 ->assertJsonPath('autorizacion.pescador', 'JUAN CARLOS PÉREZ RIVERO')
                 ->assertJsonPath('autorizacion.kilos_disponibles', 1000)
+                ->assertJsonStructure(['autorizacion' => ['liquidacion']])
+                ->assertJsonPath('autorizacion.liquidacion', null)
                 ->assertJsonPath('autorizacion.vendible', true)
                 ->assertJsonMissingPath('autorizacion.id');
         }
+    }
+
+    public function test_la_url_completa_del_qr_encuentra_la_autorizacion_y_su_liquidacion(): void
+    {
+        $this->autJuan->update(['sireb_codigo_publico' => '7ZQK-P4M2-9AX']);
+        $codigo = $this->autJuan->codigo->codigo;
+        $dominio = 'https://pescador.beni.gob.bo';
+
+        foreach (["{$dominio}/{$codigo}/verificar?code=7ZQKP4M29AX", "{$dominio}/verificar?code={$codigo}", "{$dominio}/verificar/{$codigo}", $codigo] as $termino) {
+            $this->api('get', '/autorizaciones/'.rawurlencode($termino))
+                ->assertOk()
+                ->assertJsonPath('autorizacion.numero', $this->autJuan->numeroLegible())
+                ->assertJsonPath('autorizacion.liquidacion', '7ZQK-P4M2-9AX');
+        }
+    }
+
+    public function test_la_app_instalada_puede_buscar_con_solo_la_liquidacion(): void
+    {
+        $this->autJuan->update(['sireb_codigo_publico' => '7ZQK-P4M2-9AX']);
+
+        foreach (['verificar?code=7ZQKP4M29AX', '7ZQK-P4M2-9AX', '7zqkp4m29ax', '7zqk-p4m2-9ax'] as $termino) {
+            $this->api('get', '/autorizaciones/'.rawurlencode($termino))
+                ->assertOk()
+                ->assertJsonPath('autorizacion.numero', $this->autJuan->numeroLegible())
+                ->assertJsonPath('autorizacion.liquidacion', '7ZQK-P4M2-9AX');
+        }
+    }
+
+    public function test_cada_liquidacion_encuentra_su_autorizacion_y_el_tramite_tiene_prioridad(): void
+    {
+        $this->autJuan->update(['sireb_codigo_publico' => '7ZQK-P4M2-9AX']);
+        $otra = $this->autorizacionDe(Beneficiario::factory()->create());
+        $otra->asignarCodigo();
+        $otra->update(['sireb_codigo_publico' => '0123-4567-89A']);
+
+        $this->api('get', '/autorizaciones/0123456789A')->assertOk()
+            ->assertJsonPath('autorizacion.numero', $otra->numeroLegible());
+
+        $url = "https://pescador.beni.gob.bo/{$this->autJuan->codigo->codigo}/verificar?code=0123456789A";
+        $this->api('get', '/autorizaciones/'.rawurlencode($url))->assertOk()
+            ->assertJsonPath('autorizacion.numero', $this->autJuan->numeroLegible());
+
+        $desconocido = 'https://pescador.beni.gob.bo/AAAABBBBCCCCDDDD/verificar?code=0123456789A';
+        $this->api('get', '/autorizaciones/'.rawurlencode($desconocido))->assertNotFound();
+    }
+
+    public function test_una_liquidacion_inexistente_anterior_o_mal_formada_da_404(): void
+    {
+        $this->autJuan->update([
+            'sireb_codigo_publico' => '7ZQK-P4M2-9AX',
+            'sireb_historial' => [['codigo_publico' => '0123-4567-89A']],
+        ]);
+
+        foreach (['2B3V5F89D29', '0123-4567-89A', '7ZQKP4M29A', '7ZQKP4M29AXX', '7ZQK.P4M2.9AX'] as $termino) {
+            $this->api('get', '/autorizaciones/'.$termino)->assertNotFound();
+        }
+
+        $this->autJuan->update(['sireb_codigo_publico' => '7ZQK-P4M2-9AI']);
+        $this->api('get', '/autorizaciones/7ZQKP4M29AI')->assertNotFound();
     }
 
     //  La foto del pescador (27/11/2026)
@@ -113,10 +174,12 @@ class GuiaTest extends TestCase
         $this->api('get', '/autorizaciones/'.$codigo)
             ->assertJsonPath('autorizacion.tiene_foto', true)
             ->assertJsonMissingPath('autorizacion.foto_url');
-        $this->withToken($this->token)
-            ->get('/api/v1/portal/autorizaciones/'.$codigo.'/foto', ['Accept' => 'application/json'])
-            ->assertOk()
-            ->assertHeader('Content-Type', 'image/png');
+        $this->autJuan->update(['sireb_codigo_publico' => '7ZQK-P4M2-9AX']);
+        $url = "https://pescador.beni.gob.bo/{$this->autJuan->codigo->codigo}/verificar?code=7ZQKP4M29AX";
+        foreach ([$codigo, $url, 'verificar?code=7ZQKP4M29AX', '7ZQK-P4M2-9AX'] as $termino) {
+            $this->api('get', '/autorizaciones/'.rawurlencode($termino).'/foto')
+                ->assertOk()->assertHeader('Content-Type', 'image/png')->assertContent($png);
+        }
     }
 
     public function test_sin_foto_o_con_un_codigo_que_no_existe_da_404(): void
@@ -161,7 +224,7 @@ class GuiaTest extends TestCase
 
     public function test_pedirla_la_registra_pendiente_y_descuenta_los_kilos_del_pescador(): void
     {
-        $respuesta = $this->api('post', '/guias', $this->guia(300))
+        $respuesta = $this->api('post', '/guias', [...$this->guia(300), 'autorizacion_codigo' => $this->autJuan->codigo->codigo])
             ->assertCreated()
             ->assertJsonPath('guia.clase', 'guia')
             ->assertJsonPath('guia.en_tramite', true)
@@ -178,6 +241,31 @@ class GuiaTest extends TestCase
         $this->assertNotNull($guia->sireb_liquidacion_id, 'la liquidación se registró en SIREB');
         $respuesta->assertJsonPath('guia.codigo_pago', $guia->sireb_codigo_publico);
         // Paso 5: se descuenta al registrar, aunque todavía no esté pagada.
+        $this->assertSame(700.0, (float) $this->autJuan->refresh()->kilos_disponibles);
+    }
+
+    public function test_la_guia_por_liquidacion_descuenta_solo_de_la_autorizacion_correcta(): void
+    {
+        $this->autJuan->update(['sireb_codigo_publico' => '7ZQK-P4M2-9AX']);
+        $otra = $this->autorizacionDe(Beneficiario::factory()->create());
+        $otra->asignarCodigo();
+        $otra->update(['sireb_codigo_publico' => '0123-4567-89A']);
+        $this->faenaPagadaDe($otra);
+
+        $this->api('post', '/guias', [...$this->guia(250), 'autorizacion_codigo' => '0123-4567-89A'])
+            ->assertCreated()->assertJsonPath('guia.autorizacion_numero', $otra->numeroLegible());
+        $this->assertSame($otra->id, GuiaMovimiento::query()->sole()->aprovechamiento_id);
+        $this->assertSame(750.0, (float) $otra->refresh()->kilos_disponibles);
+        $this->assertSame(1000.0, (float) $this->autJuan->refresh()->kilos_disponibles);
+    }
+
+    public function test_la_app_instalada_puede_pedir_guia_con_el_ultimo_tramo_del_qr(): void
+    {
+        $this->autJuan->update(['sireb_codigo_publico' => '7ZQK-P4M2-9AX']);
+        $this->api('post', '/guias', [...$this->guia(300), 'autorizacion_codigo' => 'verificar?code=7ZQKP4M29AX'])
+            ->assertCreated();
+
+        $this->assertSame($this->autJuan->id, GuiaMovimiento::query()->sole()->aprovechamiento_id);
         $this->assertSame(700.0, (float) $this->autJuan->refresh()->kilos_disponibles);
     }
 

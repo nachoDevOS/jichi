@@ -284,7 +284,7 @@ actual. Solo los suyos (`PagosTest::test_solo_ve_sus_recibos`).
         "fecha_pago": "2026-11-25",
         "emitido_en": "2026-11-25T14:30:37-04:00",
         "codigo": "R7KQ-2M9X-ABCD-EFGH",
-        "verificar": "https://pescador.beni.gob.bo/verificar?code=R7KQ2M9XABCDEFGH"
+        "verificar": "https://pescador.beni.gob.bo/R7KQ2M9XABCDEFGH/verificar?code=7ZQKP4M29AX"
       }
     ]
   }
@@ -294,7 +294,9 @@ actual. Solo los suyos (`PagosTest::test_solo_ve_sus_recibos`).
 - El más nuevo primero. `fecha_pago` es un **día** (el de la boleta), no un instante.
 - `clase`: `aprovechamiento`, `carnet`, `faena` o `guia` (de qué trámite es); `null` si es otro.
 - `codigo` y `verificar`: el código legible y la dirección del QR de verificación, **los mismos del
-  PDF** (`QrVerificacion::url`). La app dibuja con ellos el recibo digital.
+  PDF** (`QrVerificacion::url`). La app dibuja con ellos el recibo digital. El camino
+  lleva el código del recibo y `code` la liquidación del trámite pagado, ambos sin
+  guiones. Si falta la liquidación, se conserva `/verificar?code=<código del recibo>`.
 - No lleva `descargar`: la descarga del PDF pide sesión de navegador (`/mi-cuenta`).
 
 ## `GET /papeles/{codigo}/pdf` — bajar el PDF de un papel vigente (27/11/2026)
@@ -540,26 +542,57 @@ el mismo que la página web «Pedir guía de transporte»). **Reglas del panel**
 
 ## `GET /autorizaciones/{codigo}` — el pescador que le vendió
 
-`throttle:20,1` (el código es una llave: no se prueba al azar). Acepta el código como lo tipea
-el titular (con o sin guiones, minúsculas) o la URL de verificación que «tipea» un lector de QR
-(`AprovechamientoPesq::porCodigo()`, el mismo buscador del panel). **Solo el código completo.**
+El límite es de 20 consultas por minuto, compartido con la foto. La app nueva
+debe tomar los **16 caracteres del trámite** antes de `/verificar`. Se aceptan
+mayúsculas o minúsculas, con o sin guiones, y la URL completa del QR codificada
+como un solo segmento (`encodeURIComponent`).
+
+```text
+https://pescador.beni.gob.bo/K7MPXR2TQ9WCNH4D/verificar?code=7ZQKP4M29AX
+
+GET /api/v1/portal/autorizaciones/K7MPXR2TQ9WCNH4D
+GET /api/v1/portal/autorizaciones/https%3A%2F%2Fpescador.beni.gob.bo%2FK7MPXR2TQ9WCNH4D%2Fverificar%3Fcode%3D7ZQKP4M29AX
+```
+
+En `/verificar?code=<trámite>` y `/verificar/<trámite>` se lee el trámite como
+antes. Cuando viene el trámite completo se busca solo por él, incluso si no se
+encuentra. La [verificación pública](../ARQUITECTURA.md#la-verificación-pública)
+es la que compara ambos códigos y siempre requiere el trámite.
+
+**Compatibilidad con BeniDigital ya instalada (15/12/2026).** Al escanear un
+papel nuevo, esa versión lee `code` y puede enviar solo la liquidación. En ese
+caso `AprovechamientoPesq::porCodigo()` reconoce los 11 caracteres Crockford
+Base32, los pasa a mayúsculas y repone los guiones (`XXXX-XXXX-XXX`). Busca
+una coincidencia exacta en `sireb_codigo_publico` de la autorización. Solo cuenta la
+liquidación actual, sin consultar `sireb_historial`. La vigencia para vender se sigue
+evaluando por separado en `vendible`.
+
+```text
+GET /api/v1/portal/autorizaciones/verificar%3Fcode%3D7ZQKP4M29AX
+GET /api/v1/portal/autorizaciones/7ZQK-P4M2-9AX
+```
+
+El mismo criterio se aplica a `/foto` y a `autorizacion_codigo` al pedir la guía.
+La consulta devuelve la liquidación con guiones.
 
 ```json
 {
   "autorizacion": {
     "numero": "000123",
-    "pescador": "Juan Carlos P. R.",
+    "pescador": "JUAN CARLOS PÉREZ RIVERO",
     "kilos_disponibles": 1000,
     "vence": "2026-12-31",
     "vendible": true,
     "motivo": null,
-    "tiene_foto": true
+    "tiene_foto": true,
+    "liquidacion": "7ZQK-P4M2-9AX"
   }
 }
 ```
 
-- `pescador`: **abreviado** (`PedirGuiaService::nombreAbreviado()`): lo justo para reconocer a
-  quién le compró, sin entregar el nombre completo a quien tenga un código. Sin `id`.
+- `pescador`: nombre completo del titular, sin `id` (desde el 01/12/2026).
+- `liquidacion` (`string | null`, 15/12/2026): código público de la autorización tal como
+  lo entrega [SIREB](../modulos/SIREB.md), con guiones, o `null` si falta.
 - `vendible: false` trae `motivo` (`AprovechamientoPesq::motivoSinGuia()`: sin pagar, vencida, revocada, o
   `nunca pagó un permiso de faena` desde el 04/12/2026: el pescador tiene que haber pagado al menos una faena,
   aunque vencida o revocada). La app lo muestra tal cual; `POST /guias` responde 422 con el mismo motivo.
@@ -573,7 +606,7 @@ Decisión del responsable: el comercializador **ve la cara de quien le vende**, 
 `throttle:20,1,autorizaciones` (la misma cuenta que la búsqueda). Devuelve **los bytes** de la foto
 del carnet del pescador (`Content-Type` real, `Cache-Control: private`), nunca una URL pública.
 
-- Solo con el **código completo** de la autorización, el que está en el papel del pescador.
+- Acepta los mismos formatos que [la consulta de autorización](#get-autorizacionescodigo--el-pescador-que-le-vendió). Agregar `/foto` después del segmento codificado.
 - **403** `{ "message": PedirGuiaService::SIN_CARNET }` sin carnet de comercializador vigente.
 - **404** si el código no existe o el pescador no tiene foto.
 
@@ -595,6 +628,9 @@ del carnet del pescador (`Content-Type` real, `Cache-Control: private`), nunca u
 }
 ```
 
+- `autorizacion_codigo` acepta el trámite, la URL del QR o la liquidación vigente
+  que envía la app instalada. En el cuerpo JSON va el texto sin codificación de URL.
+  La guía descuenta kilos solo de la autorización encontrada.
 - **No viajan** `carnet_id`, `aprovechamiento_id` ni `es_piscicultura`: el carnet es el de
   comercializador vigente de la cuenta, la autorización sale del código y la piscicultura es
   `false` (como el panel). Si vienen, se ignoran. Tampoco `origen_tramite`: queda `app`

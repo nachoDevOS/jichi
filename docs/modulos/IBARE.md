@@ -4,7 +4,8 @@ Ibare es el servidor de autenticación centralizado del GAD Beni (OAuth2,
 repositorio [`sir-beni/ibare`](https://github.com/sir-beni/ibare)). Al ingresar,
 Ibare autentica y revisa el contrato vigente. El Pescador identifica la cuenta
 local por el `sub`. La consulta de [MAMORE](MAMORE.md) en Seguridad › Usuarios
-sirve para vincular esa cuenta al crearla o editarla.
+sirve para vincular esa cuenta al crearla o editarla. Su credencial de lectura
+y la de [SIREB](SIREB.md#cómo-se-conecta) son independientes del acceso al panel.
 
 Probado de punta a punta el 24/09/2026 con Ibare en Docker y El Pescador con
 `composer run dev`.
@@ -49,9 +50,9 @@ Con `IBARE_ACTIVO=false`, `/auth/ibare` y `/auth/ibare/callback` responden 404.
                                                                     └──────────────────────────┘
 ```
 
-**El código de El Pescador vive entero en `app/AuthIbare/`.** Afuera quedan solo la
-config, la columna `users.mamore_id`, la restricción de `LoginRequest` y el
-botón de la pantalla de login.
+**El ingreso por Ibare vive en `app/AuthIbare/`.** El buscador de personal de
+Seguridad › Usuarios vive en `app/Support/Mamore/`. Ambos se vinculan por
+`users.mamore_id`, que debe coincidir con el `sub` de una cuenta activa.
 
 | Archivo | Qué hace |
 | --- | --- |
@@ -248,8 +249,9 @@ docker compose exec backend php artisan tinker
 > exit
 ```
 
-Con `MAMORE_FAKE=true` (y `APP_DEBUG=true`, o Ibare no arranca) el contrato da
-siempre vigente, así que el `mamore_id` puede ser cualquier número.
+En aquella prueba local de **Ibare**, `MAMORE_FAKE=true` y `APP_DEBUG=true`
+simulaban el contrato vigente. Esas opciones pertenecen al servidor de Ibare.
+El [buscador de El Pescador](MAMORE.md#configuración) consulta siempre MAMORE.
 
 ### 7.2 En El Pescador
 

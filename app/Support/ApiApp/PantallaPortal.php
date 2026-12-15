@@ -101,7 +101,7 @@ class PantallaPortal
         $recibos = Recibo::query()
             ->where('beneficiario_id', $beneficiario->id)
             ->whereYear('created_at', $gestion)
-            ->with('codigo')
+            ->with(['codigo', 'recibible:id,sireb_codigo_publico'])
             ->orderByDesc('id')
             ->get();
 
@@ -122,7 +122,7 @@ class PantallaPortal
                 'emitido_en' => $r->created_at?->toIso8601String(),
                 // El código y la dirección de su QR de verificación: los mismos del PDF.
                 'codigo' => $r->codigo_legible,
-                'verificar' => $r->codigo?->codigo === null ? null : QrVerificacion::url($r->codigo->codigo),
+                'verificar' => $r->codigo?->codigo === null ? null : QrVerificacion::url($r->codigo->codigo, QrVerificacion::liquidacion($r)),
                 'descargar' => $r->codigo?->codigo === null
                     ? null
                     : route('portal.recibos.descargar', ['codigo' => $r->codigo->codigo], false),

@@ -8,11 +8,14 @@ use App\Models\Beneficiario;
 use App\Models\PermisoFaena;
 use App\Models\Recibo;
 use App\Services\CuentaPortalService;
+use App\Support\ApiApp\PantallaPortal;
+use App\Support\QrVerificacion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Testing\TestResponse;
 use Tests\Concerns\ConClaveDeApp;
+use Tests\Concerns\PescadorDePrueba;
 use Tests\Concerns\SirebFalso;
 use Tests\TestCase;
 
@@ -22,7 +25,7 @@ use Tests\TestCase;
  */
 class PagosTest extends TestCase
 {
-    use ConClaveDeApp, RefreshDatabase, SirebFalso;
+    use ConClaveDeApp, PescadorDePrueba, RefreshDatabase, SirebFalso;
 
     private Beneficiario $ignacio;
 
@@ -72,6 +75,33 @@ class PagosTest extends TestCase
             ->assertJsonPath('pagos.recibos.1.verificar', "https://pescador.beni.gob.bo/verificar?code={$codigo}")
             // La descarga pide sesión de navegador: no viaja a la app.
             ->assertJsonMissingPath('pagos.recibos.0.descargar');
+    }
+
+    public function test_el_recibo_digital_lleva_la_misma_liquidacion_y_direccion_que_el_pdf(): void
+    {
+        $a = $this->autorizacionDe($this->ignacio);
+        $a->update(['sireb_codigo_publico' => '7ZQK-P4M2-9AX']);
+        $recibo = $this->recibo($this->ignacio, AprovechamientoPesq::class, 660, 'Autorización', '2026-11-25', pagado: $a->id);
+        $url = QrVerificacion::de($recibo)['url'];
+
+        $this->assertSame("https://pescador.beni.gob.bo/{$recibo->codigo->codigo}/verificar?code=7ZQKP4M29AX", $url);
+        $this->pedir('/pagos')->assertOk()->assertJsonPath('pagos.recibos.0.verificar', $url);
+    }
+
+    public function test_mis_pagos_precarga_las_liquidaciones_por_tipo_de_documento(): void
+    {
+        $a = $this->autorizacionDe($this->ignacio);
+        foreach (['0123-4567-89A', '2B3V-5F89-D29'] as $liquidacion) {
+            $faena = $this->faenaPagadaDe($a);
+            $faena->update(['sireb_codigo_publico' => $liquidacion]);
+            $this->recibo($this->ignacio, PermisoFaena::class, 30, 'Faena', '2026-11-25', pagado: $faena->id);
+        }
+
+        // Gestiones, recibos, códigos y una sola consulta para las dos faenas.
+        $this->expectsDatabaseQueryCount(4);
+        $recibos = PantallaPortal::pagos($this->ignacio, null)['recibos'];
+        $this->assertStringEndsWith('/verificar?code=2B3V5F89D29', $recibos[0]['verificar']);
+        $this->assertStringEndsWith('/verificar?code=0123456789A', $recibos[1]['verificar']);
     }
 
     public function test_solo_ve_sus_recibos(): void
@@ -125,14 +155,14 @@ class PagosTest extends TestCase
         $this->getJson('/api/v1/portal/pagos')->assertUnauthorized();
     }
 
-    private function recibo(Beneficiario $de, string $clase, float $monto, string $concepto, string $fechaPago, ?Carbon $creado = null): Recibo
+    private function recibo(Beneficiario $de, string $clase, float $monto, string $concepto, string $fechaPago, ?Carbon $creado = null, ?int $pagado = null): Recibo
     {
         $this->siguiente++;
         $recibo = Recibo::query()->create([
             'beneficiario_id' => $de->id,
-            // El trámite no hace falta: «Mis pagos» lee el recibo, que congela lo cobrado.
+            // Los recibos sin trámite disponible conservan la URL anterior.
             'recibible_type' => (new $clase)->getMorphClass(),
-            'recibible_id' => $this->siguiente,
+            'recibible_id' => $pagado ?? $this->siguiente,
             'numero_recibo' => str_pad((string) $this->siguiente, 6, '0', STR_PAD_LEFT),
             'monto_total' => $monto,
             'concepto' => $concepto,

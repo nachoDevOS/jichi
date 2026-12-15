@@ -123,29 +123,8 @@
          * cuerpo. El QR va SOBRE BLANCO: necesita su zona de silencio clara, y
          * sobre el sello de agua las cámaras dejan de engancharlo.
          */
-        /*
-         * ABAJO A LA DERECHA, a pedido. Va absoluto y no en el flujo: el
-         * contenido de este papel cierra en y=745 de una hoja de 792, y apilado
-         * debajo del pie se salía de la página.
-         *
-         * OJO: SE POSICIONA DENTRO DE `.hoja`, que está en top 28 / left 34, así
-         * que lo declarado no es donde cae: hay que sumarle ese desfase. Con
-         * `top: 612 / left: 430` el bloque aterriza en x 464..580 y el QR de 62
-         * —centrado— en x 491..553, y 640..702.
-         *
-         * SIN EL CÓDIGO ESCRITO, a pedido, el bloque perdió su último renglón y
-         * sobraban 30 pt hasta el pie: bajó 20 y volvió a subir 10, que es
-         * donde quedó — 35 pt de aire arriba y 20 hasta «Trinidad - Beni…».
-         *
-         * LOS DOS TOPES, medidos en el PDF:
-         *   arriba  y=605  — ahí cierra la tabla de especies, cuyo borde
-         *                    derecho llega a x=510 y se le encimaría.
-         *   abajo   y=731  — el renglón «Trinidad - Beni…» del pie, cuya
-         *                    última línea punteada cierra en x=471; el código
-         *                    del QR arranca en 470,5 y la rozaba.
-         * Entre los dos la columna derecha está libre: el párrafo de redes
-         * cierra en x=487 y las viñetas en 439.
-         */
+        /* La hoja suma 34 pt a la izquierda y 28 arriba. El QR queda entre
+           la tabla de especies y la fecha, sin empujar el pie a otra página. */
         .qr-bloque {
             position: absolute;
             top: 612pt;
@@ -361,7 +340,7 @@
         </tr>
     </table>
 
-    @include('documentos.partes.qr-verificacion', ['lado' => 62, 'vertical' => true])
+    @include('documentos.partes.qr-verificacion', ['lado' => 69, 'vertical' => true])
 
 </div>
 

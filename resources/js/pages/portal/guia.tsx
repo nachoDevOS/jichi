@@ -3,6 +3,7 @@ import { AlertTriangle, ArrowLeft, LoaderCircle, Plus, Search, Send, Trash2, Tru
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { CampoPortal } from '@/components/portal/piezas';
 import LayoutPortal from '@/layouts/layout-portal';
+import { caracteresDeCodigo, formatearCodigo, LARGO_CODIGO } from '@/lib/codigo';
 import { bs, cn } from '@/lib/utils';
 import type { AutorizacionVendedor, OpcionPortal, PedidoGuia } from '@/types/portal';
 
@@ -63,7 +64,7 @@ export default function Guia(props: PedidoGuia) {
 
     const buscar = () => {
         const codigo = form.data.autorizacion_codigo.trim();
-        if (codigo.length < 16) {
+        if (caracteresDeCodigo(codigo) < LARGO_CODIGO) {
             setErrorBusqueda('El código tiene 16 caracteres: está debajo del QR del papel del pescador.');
             return;
         }
@@ -138,7 +139,7 @@ export default function Guia(props: PedidoGuia) {
                                     ayuda="Los 16 caracteres debajo del QR del papel del pescador."
                                     value={form.data.autorizacion_codigo}
                                     onChange={(e) => {
-                                        form.setData('autorizacion_codigo', e.target.value.toUpperCase());
+                                        form.setData('autorizacion_codigo', formatearCodigo(e.target.value));
                                         setVendedor(null);
                                     }}
                                     error={errores.autorizacion_codigo ?? errorBusqueda ?? undefined}

@@ -126,10 +126,7 @@
 
         .cierre { font-size: 8.5pt; padding-top: 16pt; }
 
-        /* 20 y no 118: el QR se mudó a este hueco, así que el resto del espacio
-           en blanco lo ocupa él. Los 118 originales se reparten entre el relleno
-           de arriba (8), el margen del bloque (10), el bloque apilado (~80) y lo
-           que queda acá para firmar a mano. Ver el cuerpo. */
+        /* El QR y la firma manuscrita comparten el hueco del talonario. */
         .firma { text-align: center; font-size: 8.5pt; padding-top: 20pt; }
 
         .nota { font-size: 7.5pt; line-height: 1.4; padding-top: 12pt; }
@@ -151,10 +148,8 @@
          * cuerpo. El QR va SOBRE BLANCO: necesita su zona de silencio clara, y
          * sobre el sello de agua las cámaras dejan de engancharlo.
          */
-        /* APILADO: el rótulo y el código van DEBAJO del QR, a pedido. Eso
-           libera el ancho, así que lo que manda el ancho del bloque pasa a ser
-           el código —103 pt a 8 pt monoespaciada— y no el QR. */
-        .qr-bloque { margin-top: 10pt; text-align: center; }
+        /* Al crecer el QR 7 pt se descuentan del margen para conservar la firma. */
+        .qr-bloque { margin-top: 3pt; text-align: center; }
         .qr-caja { background-color: #ffffff; }
         .qr-rotulo { font-size: 6pt; font-weight: bold; letter-spacing: 0.4pt; color: #1f3d13; }
         .qr-codigo {
@@ -380,7 +375,7 @@
                  marco, en 569. --}}
             <tr>
                 <td></td>
-                <td width="112">@include('documentos.partes.qr-verificacion', ['lado' => 62, 'vertical' => true])</td>
+                <td width="112">@include('documentos.partes.qr-verificacion', ['lado' => 69, 'vertical' => true])</td>
             </tr>
         </table>
 

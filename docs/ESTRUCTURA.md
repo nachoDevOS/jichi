@@ -48,9 +48,11 @@ app/
 │   │   │   ├── AprovechamientoController.php  Carnet, Faena, GuiaController.php
 │   │   │   ├── *ImpresionController.php, AutorizacionPescaController.php  los PDF
 │   │   │   ├── ReciboController.php, DashboardController.php, CuentaPortalController.php
+│   │   │   ├── UsuarioController.php    alta, edición y búsqueda en MAMORE
 │   │   │   └── Asociacion, ArancelSirebController.php   catálogos
 │   │   ├── Publico/               ← SIN SESIÓN: portada y verificación
-│   │   ├── Portal/                ← BENEFICIARIO: solo lectura
+│   │   ├── Portal/                ← BENEFICIARIO: cuenta y trámites en línea
+│   │   ├── ApiApp/                ← BENIDIGITAL: consultas y trámites de la app
 │   │   ├── Sireb/                 ← OTRO SISTEMA: el webhook de SIREB (firma, sin sesión)
 │   │   └── StorageController.php  el ÚNICO que escribe archivos
 │   ├── Requests/{Auth,Panel,Portal}/   las reglas de cada formulario
@@ -69,7 +71,9 @@ app/
 │   ├── CorrelativoService.php, CodigoService.php, CuentaPortalService.php
 ├── Sireb/                  El cliente de Recaudaciones (SirebService: la conexión; TarifarioSireb: tarifas y precios)
 ├── AuthIbare/              El login con Ibare, módulo cerrado
-├── Support/                Piezas sin estado: Sql, Archivos, CodigoQr… (lo de la app, en Support/ApiApp/)
+├── Support/                Sql, Archivos, QrVerificacion, CodigoQr…
+│   ├── ApiApp/             PantallaPortal, ResumenPortal y otros datos de la app y la web
+│   └── Mamore/             MamoreClient y MamoreException para Seguridad › Usuarios
 ├── Traits/                 Auditable, Codificable, LiquidableSireb, HistorialSireb
 └── Console/Commands/       pescador:verificar-pagos, pescador:sireb
 ```
@@ -96,7 +100,7 @@ app/
 ```
 routes/
 ├── web.php        Solo incluye a publico, auth, panel y portal. Laravel carga ESTE.
-├── publico.php    /  y  /verificar[/{codigo}] (?code=)      sin sesión
+├── publico.php    /, /verificar[/{codigo}] y /{codigo}/verificar?code=<liquidación>    sin sesión
 ├── auth.php       /login  /logout
 ├── panel.php      /panel/...           middleware funcionario + permiso: en cada ruta
 ├── portal.php     /mi-cuenta/...       middleware beneficiario, ninguna ruta recibe un id
@@ -134,6 +138,7 @@ resources/js/
 │   │   ├── aprovechamientos/       index · crear · editar · ver
 │   │   ├── carnets/  faenas/  guias/   index · crear · editar · ver
 │   │   ├── recibos/                index · ver
+│   │   ├── seguridad/              usuarios, usuarios-formulario, roles, roles-formulario
 │   │   └── catalogos/              asociaciones, aranceles (con -formulario e -historial)
 │   ├── publico/                ← SIN SESIÓN: inicio (portada), verificar
 │   └── portal/                 ← BENEFICIARIO: ingresar, inicio, en-curso,
@@ -151,7 +156,9 @@ resources/js/
 │   ├── panel/
 │   │   ├── layout/                 barra-lateral, barra-superior, navegacion.ts (el menú)
 │   │   ├── pagos/                  tarjeta-recaudaciones y sus ventanas (QR de SIREB, cargar boleta)
-│   │   ├── beneficiarios/  aprovechamientos/  guias/  catalogos/  dashboard/  comunes/
+│   │   ├── seguridad/              buscador-funcionario (MAMORE)
+│   │   ├── comunes/                selector-con-busqueda (local o remota)
+│   │   └── beneficiarios/  aprovechamientos/  guias/  catalogos/  dashboard/
 │   ├── portal/                 fila-papel, fila-tramite, visor-vista-previa, piezas
 │   └── publico/                hoja-oficial, ficha-documento, buscador-codigo,
 │                               splash-verificacion, institucional/ (la portada)
@@ -248,7 +255,7 @@ antes en una SQLite descartable. Ver la regla 12 de CLAUDE.md.
 
 ## Configuración (`config/`)
 
-- **`config/pescador.php`** — los ajustes del sistema: SIREB, Ibare,
+- **`config/pescador.php`** — los ajustes del sistema: SIREB, Ibare, MAMORE,
   la semilla de departamentos. Todo valor que venga
   del `.env` pasa por acá.
 
@@ -270,7 +277,7 @@ tests/
 │   ├── SirebFalso.php           SIREB e Ibare en memoria: catálogo, liquidaciones, pagos
 │   └── ArmaEscenarios.php       el camino de ventanilla con los servicios reales
 ├── Unit/                        reglas puras: enums, lector de kilos
-└── Feature/                     un archivo por trámite, más Panel/, Pagos/, Publico/, Sireb/
+└── Feature/                     por módulo, incluidos Panel/, Pagos/, Publico/, Portal/ y ApiApp/
 ```
 
 ```sh
@@ -299,7 +306,7 @@ docs/
 ├── INSTALACION.md, DOCKER-TECNICO.md   levantar el proyecto
 ├── PENDIENTES.md       qué falta y qué problemas siguen abiertos
 ├── NOTAS-CODIGO.md     el porqué largo de una decisión puntual, por archivo
-├── modulos/            SIREB, PAGOS, RECIBOS, CARNETS, PERMISOS-OPERATIVOS, PORTAL, IBARE
+├── modulos/            SIREB, PAGO-QR, DOCUMENTOS-EMITIDOS, CARNETS, PORTAL, IBARE, MAMORE…
 ├── api/               la API de la app BeniDigital: README (arquitectura, tokens, cómo agregar
 │                      un endpoint), portal.md (el contrato) y seguridad.md
 ├── diagramas/          los flujos del pescador y del comercializador (HTML)
