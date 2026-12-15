@@ -99,6 +99,13 @@ return [
         'timeout' => (int) env('IBARE_TIMEOUT', 10),
     ],
 
+    // El buscador usa la credencial del sistema, independiente del ingreso por Ibare.
+    'mamore' => [
+        'url' => rtrim((string) env('MAMORE_URL', 'https://mamore.beni.gob.bo'), '/'),
+        'token' => env('MAMORE_TOKEN'),
+        'origin' => env('MAMORE_ORIGIN') ?: config('app.url'),
+    ],
+
     // Recaudaciones (SIREB): la fuente de los precios. El Pescador guarda el código del
     // servicio y pide el monto al otorgar. Credencial de máquina aparte de la del
     // login; el token lo emite Ibare. Ver docs/modulos/SIREB.md.

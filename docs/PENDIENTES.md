@@ -398,14 +398,9 @@ quitó el 12/10/2026 por no usarse), que trae todas sus tarifas de una vez.
 - La clave `pagos.revisor_distinto` salió de `ConfiguracionSeeder` (ya no hay
   control de boletas en El Pescador). Si quedó en la tabla `configuraciones` de una base
   vieja, no la lee nadie.
-- **Roles: se crean desde el panel** en Seguridad › Roles (05/10/2026), pero **todavía
-  no se pueden asignar**: falta la pantalla de Usuarios. Mientras tanto, por tinker:
-  `User::find($id)->syncRoles(['Operador'])`.
-- **Seguridad › Usuarios lista hoy solo a los beneficiarios con cuenta** (05/10/2026).
-  **Los funcionarios** siguen creándose por consola (`php artisan tinker`), sin pantalla
-  para darles rol, activarlos ni vincularlos con Ibare (`pescador:vincular-ibare`).
-  El borrador `GuardarUsuarioRequest` se quitó el 28/09/2026 por no tener ruta
-  ni controlador; está en el historial de git (commit `8511537`).
+- **Resuelto en Seguridad › Usuarios.** El panel permite crear y editar funcionarios,
+  asignarles rol y vincularlos con Ibare. Desde el 15/12/2026 se elige a la persona
+  en el [buscador de MAMORE](modulos/MAMORE.md).
 
 ## ✅ Nada vence solo, y no hace falta — 03/10/2026
 
@@ -536,6 +531,12 @@ La fila de acciones de `BarraSuperior` tenía `shrink-0` y no se partía en
 renglones. Ahora se envuelve: en el celular los botones bajan debajo del título.
 Medido en la ficha de la autorización: a 390 px, `scrollWidth` = 390.
 
+## 🟠 Cabecera del panel en pantallas de 375 px — 15/12/2026
+
+En Chromium, la cabecera llega a 384 px de ancho en Nuevo usuario y Nuevo
+beneficiario. Revisar el menú de la cuenta en ese tamaño. El formulario de
+Usuarios y la lista de MAMORE caben dentro de los 375 px.
+
 ## 🟠 Login con Ibare: hecho del lado de El Pescador, falta cargar Ibare — 24/09/2026
 
 - **`users.mamore_id` es columna nueva** en la migración de campos institucionales:
@@ -545,7 +546,9 @@ Medido en la ficha de la autorización: a 390 px, `scrollWidth` = 390.
 - **Problemas de Ibare que El Pescador no puede arreglar:** su login de funcionarios no
   tiene `throttle`, y el refresh token no vuelve a consultar el contrato
   (El Pescador no usa refresh, así que no lo afecta).
-- No hay pantalla para vincular usuarios: se hace con `php artisan pescador:vincular-ibare`.
+- **MAMORE en producción:** la credencial de desarrollo anda (15/12/2026). En Coolify
+  falta cargar `MAMORE_TOKEN` y `MAMORE_ORIGIN` con el dominio de producción registrado.
+  Ver [MAMORE](modulos/MAMORE.md#credencial-y-origen).
 
 ## 🟠 Antes de imprimir un lote: `APP_URL`
 
@@ -661,7 +664,7 @@ Por dónde empezar: copiar el patrón de `BeneficiarioController::index()`
 
 Aparece en gris en el menú. La tabla `configuraciones` existe y está sembrada;
 falta la pantalla para editarla agrupada por `grupo`, subir el logo y el escudo
-(tipo `archivo`) y el alta de usuarios (ver arriba).
+(tipo `archivo`).
 
 > Al construir usuarios, se pensó exigir que el correo del funcionario termine en
 > el dominio de la Gobernación (`beniautonomo.gob.bo`). La clave de configuración
@@ -674,8 +677,8 @@ falta la pantalla para editarla agrupada por `grupo`, subir el logo y el escudo
 
 1. Rearmar la base, probar el pago en SIREB de punta a punta y dejar el cron de
    Laravel en el servidor.
-2. Separación de funciones: rol de ventanilla y pantalla mínima de usuarios —
-   antes de poner el sistema en manos de varias personas.
+2. Asignar el rol de ventanilla en Seguridad › Usuarios antes de poner el sistema
+   en manos de varias personas.
 3. Definir con Recaudaciones lo de la vencida con pago, la imagen del comprobante
    y mostrar el plazo de pago en la ficha.
 4. Confirmar los catálogos contra la resolución (los precios ya son plata).

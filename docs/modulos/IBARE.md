@@ -1,9 +1,10 @@
 # Autenticación con Ibare
 
 Ibare es el servidor de autenticación centralizado del GAD Beni (OAuth2,
-repositorio [`sir-beni/ibare`](https://github.com/sir-beni/ibare)). El Pescador es un **cliente** de Ibare: no guarda la
-contraseña del funcionario ni consulta mamoré. Ibare autentica y revisa el
-contrato vigente; El Pescador solo resuelve **qué usuario suyo** es.
+repositorio [`sir-beni/ibare`](https://github.com/sir-beni/ibare)). Al ingresar,
+Ibare autentica y revisa el contrato vigente. El Pescador identifica la cuenta
+local por el `sub`. La consulta de [MAMORE](MAMORE.md) en Seguridad › Usuarios
+sirve para vincular esa cuenta al crearla o editarla.
 
 Probado de punta a punta el 24/09/2026 con Ibare en Docker y El Pescador con
 `composer run dev`.
@@ -262,15 +263,26 @@ IBARE_CLIENT_ID=jichi
 IBARE_CLIENT_SECRET=<el que mostró registrar-cliente>
 ```
 
-Vincular el usuario de El Pescador con el funcionario:
+Después de cambiar la configuración, **cortar `composer run dev` entero (Ctrl+C)
+y volver a lanzarlo**. Entrar por `http://127.0.0.1:8000/login`.
+
+### 7.3 Alta y edición de usuarios
+
+En **Seguridad › Usuarios**, con Ibare activo, busque al funcionario por nombre
+o cédula en [MAMORE](MAMORE.md). Al elegirlo se completa el nombre, que se
+puede corregir, y queda seleccionado el id de Ibare. Elija un rol y guarde.
+En edición se muestra el id actual. «Quitar» permite desvincularlo para elegir otro.
+
+Se puede elegir a alguien sin contrato vigente o sin datos de contrato. Ibare
+decide el ingreso al iniciar sesión. Si falla la búsqueda, ingrese el id a mano.
+Con Ibare activo el id sigue siendo obligatorio y único.
+
+También se puede vincular una cuenta existente desde la consola.
 
 ```sh
 php artisan pescador:vincular-ibare admin@admin.com 43
 php artisan pescador:vincular-ibare admin@admin.com --quitar     # desvincular
 ```
-
-Después, **cortar `composer run dev` entero (Ctrl+C) y volver a lanzarlo**, y
-entrar siempre por `http://127.0.0.1:8000/login`.
 
 Quien entra por Ibare sin usuario vinculado —o con el usuario dado de baja— es
 **rechazado, no creado**: los roles los asigna un administrador.
@@ -316,12 +328,9 @@ Quien entra por Ibare sin usuario vinculado —o con el usuario dado de baja— 
 
 ## 9. Límites conocidos
 
-- **El contrato se revisa solo al entrar.** Un funcionario dado de baja en mamoré
+- **Ibare comprueba el contrato al entrar.** Un funcionario dado de baja en MAMORE
   sigue adentro de El Pescador hasta que venza su sesión (`SESSION_LIFETIME`, hoy 120
   minutos).
-- **Alta y edición en Seguridad › Usuarios** (09/10/2026), con el
-  `mamore_id` (obligatorio con Ibare encendido) y el rol. Vincular un usuario que
-  ya existe: el lápiz de su fila, o `pescador:vincular-ibare`.
 - **Problemas de Ibare que El Pescador no puede arreglar:** su login de funcionarios no
   tiene límite de intentos, y su refresh token no vuelve a consultar el contrato
   (El Pescador no usa refresh, así que no le afecta). Anotados en `PENDIENTES.md`.

@@ -46,7 +46,7 @@ blanca con el QR, el código escrito y la línea de firma.
   dirección de dos líneas—: el texto más bajo termina en 117,8 pt y la franja
   empieza en 124.
 - El PDF bajó de **1,86 MB a ~330 KB**: el escudo viejo pesaba 1,8 MB.
-- `partes/texto-perfilado.blade.php` quedó **sin uso** (solo lo usaba el carnet).
+- `partes/texto-perfilado.blade.php` quedó **sin uso** (solo lo usaba el carnet); se borró el 08/12/2026.
 
 ---
 
@@ -226,8 +226,8 @@ quedó en 0,4, y en 0,27 las dos líneas de 4,5 pt, que con 0,4 se llenarían.
 > que sacarle ancho a la tira del valor**, que es lo que no conviene.
 
 El perfilado de cinco copias sigue existiendo —lo usa el lockup del encabezado— y
-su regla es genérica: la aplica cualquier bloque con clase `perfil`. Ver
-[`documentos/partes/texto-perfilado.blade.php`](../../resources/views/documentos/partes/texto-perfilado.blade.php).
+su regla es genérica: la aplica cualquier bloque con clase `perfil`. (La plantilla
+`documentos/partes/texto-perfilado.blade.php` se borró el 08/12/2026; está en el historial de git.)
 
 ### El relleno de la tira suma al ancho, y estaba mal declarado
 
@@ -890,7 +890,6 @@ archivo.
 | --- | --- |
 | `app/Http/Controllers/Panel/CarnetImpresionController.php` | Arma el PDF y resuelve los renglones: `texto()` achica lo que no entra; `documento()` lo reusa el portal con la marca «NO VÁLIDO» |
 | `resources/views/documentos/carnet-pescador.blade.php` | La maqueta impresa, anverso y dorso |
-| `resources/views/documentos/partes/texto-perfilado.blade.php` | Las cinco copias del texto con contorno. Sin uso desde el 23/10/2026 |
 | `resources/views/documentos/partes/qr-verificacion.blade.php` | El QR y el código escrito |
 | `app/Support/CodigoQr.php`, `app/Support/QrVerificacion.php` | El QR del dorso: BaconQrCode + `gd` (ver §8), con la URL relativa + `APP_URL` |
 | `public/image/carnet-escudo-solo.png`, `carnet-beni.png`, `carnet-beni-blanco.png` | Escudo y logo «BENI» (verde para el frente, blanco para el dorso). `carnet-fondo.png` y `carnet-escudo.png` se borraron el 23/10/2026 |

@@ -4971,6 +4971,8 @@
 
 ## `resources/views/documentos/partes/texto-perfilado.blade.php`
 
+> **Borrado el 08/12/2026** (sin uso desde el 23/10/2026). La nota queda por el porqué.
+
 ### UN TEXTO CON CONTORNO, PARA DomPDF
 
    DomPDF NO TIENE `-webkit-text-stroke` NI `text-shadow`. Las dos son la forma

@@ -7,9 +7,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\GuardarUsuarioRequest;
 use App\Models\Rol;
 use App\Models\User;
+use App\Support\Mamore\MamoreClient;
+use App\Support\Mamore\MamoreException;
 use App\Support\Paginacion;
 use App\Support\Sql;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -92,6 +95,17 @@ class UsuarioController extends Controller
     public function create(): Response
     {
         return $this->formulario(null);
+    }
+
+    public function buscarFuncionario(Request $request, MamoreClient $mamore): JsonResponse
+    {
+        $datos = $request->validate(['q' => ['required', 'string', 'min:2']]);
+
+        try {
+            return response()->json($mamore->buscarFuncionarios($datos['q']));
+        } catch (MamoreException $e) {
+            return response()->json(['message' => $e->getMessage()], 503);
+        }
     }
 
     /**

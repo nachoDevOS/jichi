@@ -7,7 +7,6 @@ use App\Traits\Auditable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -45,11 +44,6 @@ class User extends Authenticatable
             'activo' => 'boolean',
             'debe_cambiar_password' => 'boolean',
         ];
-    }
-
-    public function accesos(): HasMany
-    {
-        return $this->hasMany(Acceso::class)->latest()->latest('id');
     }
 
     /** Solo en las cuentas del portal. */

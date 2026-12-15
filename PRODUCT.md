@@ -48,7 +48,7 @@ momento en que se registra cada guía de transporte (descuenta del pescador que 
 - **El papel es el documento que circula**: carnet (plástico), recibo oficial,
   permiso de faena y guía se imprimen en PDF (DomPDF) y el talonario es
   correlativo y auditado por Contabilidad.
-- El pago se hace y se valida en SIREB; Jichi solo pregunta y aprueba.
+- El pago se hace y se valida en SIREB; El Pescador solo pregunta y aprueba.
 
 ## Capabilities and Constraints
 
@@ -72,7 +72,7 @@ momento en que se registra cada guía de transporte (descuenta del pescador que 
 - Logo y sellos del SEDAG ya en uso (`public/image/sedag.png`,
   `recibo-sello.png`, `faena-sello.png`, `carnet-escudo.png`,
   `recibo-escudo.png`): se mantienen.
-- El nombre **Jichi** es visible: el sistema se presenta con nombre propio.
+- El nombre **El Pescador** es visible: el sistema se presenta con nombre propio.
 - Tono: oficial, claro, sin jerga técnica para el beneficiario.
 
 ## Evidence on Hand

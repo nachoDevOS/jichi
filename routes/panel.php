@@ -576,6 +576,8 @@ Route::middleware(['auth', 'funcionario'])->prefix('panel')->group(function () {
             ->middleware('permiso:usuarios.crear')->name('usuarios.create');
         Route::post('/usuarios', [UsuarioController::class, 'store'])
             ->middleware('permiso:usuarios.crear')->name('usuarios.store');
+        Route::get('/usuarios/buscar-funcionario', [UsuarioController::class, 'buscarFuncionario'])
+            ->middleware('permiso:usuarios.crear|usuarios.editar')->name('usuarios.buscar-funcionario');
         Route::get('/usuarios/{usuario}/editar', [UsuarioController::class, 'edit'])
             ->middleware('permiso:usuarios.editar')->name('usuarios.edit');
         Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])

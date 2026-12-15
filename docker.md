@@ -1,4 +1,4 @@
-# Levantar Jichi con Docker — paso a paso
+# Levantar El Pescador con Docker — paso a paso
 
 Guía para prender el sistema en **cualquier computadora** con Docker, sin
 instalar PHP, Node ni PostgreSQL. Todo eso viene adentro de los contenedores.
@@ -13,7 +13,7 @@ Al terminar, el sistema queda en **http://localhost:8090**.
 ## Resumen rápido (si ya lo hiciste antes)
 
 ```sh
-cd ~/Escritorio/GOBE/jichi
+cd ~/Escritorio/GOBE/pescador
 docker compose up -d
 ```
 
@@ -72,17 +72,23 @@ Tiene que mostrar un montón de datos sin ningún error. Si sale
 ```sh
 cd ~/Escritorio
 mkdir -p GOBE && cd GOBE
-git clone https://github.com/nachoDevOS/jichi.git
-cd jichi
+git clone https://github.com/nachoDevOS/surubiNet.git pescador
+cd pescador
 git checkout nachoDev
 ```
+
+> El nombre de la carpeta es el nombre del proyecto de Docker: da nombre a los
+> contenedores y a los volúmenes (`pescador_pgdata`, `pescador_adjuntos`). Si ya lo
+> tenías clonado en una carpeta `jichi`, seguí usándola: con otro nombre Docker
+> arma volúmenes nuevos y vacíos. La base, el usuario y la clave siguen siendo
+> `jichi` (`docker-compose.yml`) a propósito, por lo mismo.
 
 > ⚠️ **Los archivos de Docker tienen que estar subidos a GitHub.** `Dockerfile`,
 > `.dockerignore`, `docker-compose.yml` y esta guía se crearon en la PC de
 > desarrollo. Si al clonar no aparecen, primero hay que hacer commit y push
 > desde esa PC.
 >
-> Para comprobarlo, dentro de la carpeta `jichi`:
+> Para comprobarlo, dentro de la carpeta `pescador`:
 > ```sh
 > ls Dockerfile docker-compose.yml
 > ```
@@ -97,7 +103,7 @@ que el sistema cifra las sesiones.
 
 ### Opción A — Copiarlo de la PC de desarrollo (recomendada)
 
-Copiar el archivo `.env` de la otra PC a la carpeta `jichi` por pendrive, correo
+Copiar el archivo `.env` de la otra PC a la carpeta `pescador` por pendrive, correo
 o como sea. Con la misma `APP_KEY` las dos PCs quedan compatibles.
 
 ### Opción B — Generar uno nuevo
@@ -123,14 +129,14 @@ Se pueden agregar debajo de la `APP_KEY`:
 | Variable | Qué hace | Si no se pone |
 | --- | --- | --- |
 | `DOCKER_APP_PORT=8000` | Cambia el puerto de la página | `8090` |
-| `JICHI_SEED_PASSWORD=miClave` | Contraseña del administrador que se crea en el paso 5 | `password` |
+| `PESCADOR_SEED_PASSWORD=miClave` | Contraseña del administrador que se crea en el paso 5 | `password` |
 | `DOCKER_APP_DEBUG=false` | Oculta el detalle técnico de los errores | `true` (muestra el detalle) |
 
 ---
 
 ## 4. Construir y levantar
 
-Dentro de la carpeta `jichi`:
+Dentro de la carpeta `pescador`:
 
 ```sh
 docker compose up -d --build
@@ -140,8 +146,8 @@ docker compose up -d --build
   dependencias y compila la interfaz. Las siguientes veces tarda segundos.
 - Al terminar tiene que decir:
   ```
-  ✔ Container jichi-db-1   Healthy
-  ✔ Container jichi-app-1  Started
+  ✔ Container pescador-db-1   Healthy
+  ✔ Container pescador-app-1  Started
   ```
 - Al arrancar, el sistema **crea las tablas solo** (migraciones).
 
@@ -151,7 +157,7 @@ Esperar unos **20 segundos** y comprobar que está sano:
 docker compose ps
 ```
 
-La columna `STATUS` de `jichi-app-1` tiene que decir **(healthy)**. Si dice
+La columna `STATUS` de `pescador-app-1` tiene que decir **(healthy)**. Si dice
 `(health: starting)`, esperar un poco más.
 
 ---
@@ -188,7 +194,7 @@ Abrir **http://localhost:8090** (o el puerto que se haya puesto en
 
 | Usuario | Contraseña |
 | --- | --- |
-| `admin@admin.com` | `password` (o la de `JICHI_SEED_PASSWORD`) |
+| `admin@admin.com` | `password` (o la de `PESCADOR_SEED_PASSWORD`) |
 
 > ⚠️ **No es `127.0.0.1:8000`.** Esa era la dirección de `composer run dev`.
 > Con Docker es **localhost:8090**.
@@ -197,7 +203,7 @@ Abrir **http://localhost:8090** (o el puerto que se haya puesto en
 
 ## Uso diario
 
-Todos los comandos se escriben **dentro de la carpeta `jichi`**.
+Todos los comandos se escriben **dentro de la carpeta `pescador`**.
 
 | Quiero... | Comando |
 | --- | --- |
@@ -240,7 +246,7 @@ docker compose exec -T db psql -U jichi jichi < respaldo.sql
 ```
 
 Los archivos subidos (fotos, boletas) **no** viajan en ese respaldo: están en el
-volumen `jichi_adjuntos`.
+volumen `pescador_adjuntos`.
 
 ---
 

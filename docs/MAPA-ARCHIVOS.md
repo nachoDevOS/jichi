@@ -128,7 +128,7 @@ servicio pregunta y el controlador manda la respuesta en los `puede_*`.
 | `Panel/*ImpresionController.php`, `Panel/AutorizacionPescaController.php` | 160–516 | Devuelven bytes (DomPDF), no pantallas. `documento()` lo reusa el portal con la marca «NO VÁLIDO». `CarnetImpresionController::texto()` achica lo que no entra (una línea → dos → más chico) y `fotoRedonda()` recorta la foto en círculo con GD; carnet horizontal desde el 23/10/2026, ver CARNETS.md §0 |
 | `Panel/ReciboController.php` | 203 | Libro de recibos; `recibible` con `morphWith` |
 | `Panel/DashboardController.php` | 379 | El tablero: cifras, recaudación y kilos por mes (`serieMensual()`), pesca de las autorizaciones vigentes, cobro por trámite, casi agotadas, pagos observados por Tesorería (`avisos.pagos_observados`, 02/12/2026), ranking de pescadores, destinos y actividad. Componentes en `components/panel/dashboard/` (`portada-tablero`, `tarjetas-tablero`, `graficos-tablero` con recharts en carga diferida, `colores.ts`) |
-| `Panel/UsuarioController.php` | 125 | Seguridad › Usuarios: todas las cuentas, funcionarios y beneficiarios. Solo lista; las acciones del beneficiario siguen en `CuentaPortalController` (la ficha) |
+| `Panel/UsuarioController.php` | 228 | Seguridad › Usuarios lista las cuentas y permite crear y editar funcionarios. `buscarFuncionario()` devuelve el personal de MAMORE o un aviso 503. El acceso de beneficiarios sigue en `CuentaPortalController` |
 | `Panel/ReporteController.php` | 150 | Reportes por tipo de servicio (24/11/2026): `index()`, `excel()` (CSV) y `pdf()`. **Sin permiso propio**, a pedido. Ver modulos/REPORTES.md |
 | `Panel/ClaveAppController.php` | 89 | Seguridad › Claves de la app (04/12/2026): lista (vivas y revocadas, con motivo), generar (la clave por flash `clave_app`, una vez) y revocar con `MotivoRequest`. Las reglas, en `ClaveAppService` |
 | `Panel/RolController.php` | 175 | Seguridad › Roles: lista y CRUD de roles. Lee la base (lo que hace cumplir el middleware); los módulos, nombres y secciones salen de `RolSistema::CATALOGO`. Las reglas, en `GestionarRolService` |
@@ -156,10 +156,14 @@ Las excepciones de negocio (`CupoInvalidoException`, `CarnetInvalidoException`,
 `PermisoOperativoException`, `CuentaPortalException`, `RolInvalidoException`) traen el mensaje que ve el
 funcionario; el controlador lo pone en el campo o en el aviso.
 
+`Panel/GuardarUsuarioRequest.php` exige el id de Ibare cuando está activo y
+comprueba que sea único, tanto al elegir una persona como al ingresar el id a mano.
+
 ## `app/Support/`
 
 | Archivo | No obvio |
 | --- | --- |
+| `Mamore/MamoreClient.php`, `Mamore/MamoreException.php` | Cruzan personas y contratos por id. Si falla el listado de contratos, la vigencia queda en `null`. Configuración en `config/pescador.php` → `mamore`. Ver [MAMORE](modulos/MAMORE.md) y `tests/Feature/Panel/BuscarFuncionarioTest.php` |
 | `ExpedienteBeneficiario.php` | Las consultas del expediente compartidas por la ficha y el portal: los `with()` se escriben una vez |
 | `AvisoAprobacion.php` | El aviso «trámite aprobado» a partir del recibo: el texto (título, N°, titular, módulo y ruta) y a qué toca (`beneficiario_id`, `aprovechamiento_id`, `carnet_id`, en `deQueCuelga()`; la faena va por su carnet, la guía es la autorización del pescador que le vendió). Lo manda el evento de Reverb `TramiteAprobado` (03/12/2026). `deDepositoObservado()` arma el mismo aviso desde el trámite, para «Depósito observado por Recaudaciones» |
 | `../Events/TramiteAprobado.php` | El evento de Reverb: `ShouldBroadcastNow` (no hay trabajador de cola), canal `private-panel`. `anunciar()` va en un `try`: Reverb caído no rompe la aprobación. Lo llama `ConfirmarPagoService` con `DB::afterCommit`. Ver modulos/TIEMPO-REAL.md |
@@ -212,6 +216,7 @@ desconecta entero. Ver [modulos/IBARE.md](modulos/IBARE.md).
 | `pages/panel/catalogos/*` | Cada catálogo con su formulario e historial de tarifas de SIREB |
 | `pages/panel/seguridad/roles.tsx` | La lista: rol, descripción, cuántos permisos, usuarios, editar/eliminar |
 | `pages/panel/seguridad/usuarios.tsx` | La lista de usuarios, con filtro por estado y buscador |
+| `pages/panel/seguridad/usuarios-formulario.tsx`, `components/panel/seguridad/buscador-funcionario.tsx` | Alta y edición. Con Ibare activo, `usuarios.buscar-funcionario` permite elegir a cualquier persona de MAMORE. Completa id y nombre editable, muestra la vigencia y ofrece ingreso manual ante un error |
 | `pages/panel/seguridad/roles-formulario.tsx` | Alta y edición: casillas por módulo (la del módulo queda a medias con `indeterminate`) y «Copiar permisos de» |
 | `components/panel/pagos/tarjeta-recaudaciones.tsx` | **La tarjeta de pago de las cuatro fichas** (26/10/2026): barra de tres pasos (Por pagar → Por validar → Aprobado; ámbar si venció) y en cada paso solo lo que hace falta: monto y código grandes, las dos formas de pago, la boleta cargada o el recibo. «Revisar ahora» chico en el paso 1 y botón en el 2. El paso lo deduce de `recibo` / `sireb.pago`, solo para pintar. `AvisoPagoObservado` (02/12/2026): recuadro rojo si Tesorería observó el pago, verde si se regularizó; **sin botones** |
 | `components/panel/pagos/ventana-pago.tsx` | Armazón común de las ventanas de pago (`VentanaPago`: Escape, clic afuera, bloquea el fondo y no cierra mientras envía), `ResumenCobro` (monto, código y qué se paga) y `PasosNumerados`. Acá vive `DetallePago` |
@@ -226,7 +231,7 @@ desconecta entero. Ver [modulos/IBARE.md](modulos/IBARE.md).
 | `hooks/use-movimiento.ts` | `useConteo` (cifras que cuentan), `useMontado` (barras que se llenan), `useReducirMovimiento`: todo se apaga con «reducir movimiento» |
 | `components/panel/aprovechamientos/grafico-disponible.tsx` | «Cómo bajó el disponible», en escalón; la serie la arma `AprovechamientoController::show()` (`evolucion`) |
 | `lib/codigo.ts` | `formatearCodigo()`: el código de un documento como va impreso (`XXXX-XXXX-XXXX-XXXX`), también desde la URL del QR. La usan la verificación pública y «Por código» de la guía |
-| `components/panel/comunes/selector-con-busqueda.tsx` | Lista con buscador, tipo select2 (embarcación, asociación, domicilio). El panel va en un portal `fixed` y se abre hacia arriba si abajo no entra: dentro del formulario, el foco del buscador arrastraba la página y la lista quedaba cortada |
+| `components/panel/comunes/selector-con-busqueda.tsx` | Lista con filtro local (embarcación, asociación, domicilio) o búsqueda `remota` (MAMORE). Comparte teclado y panel en un portal `fixed` que se abre hacia arriba si abajo no entra |
 | `components/panel/comunes/enlace-permitido.tsx` | Enlace a otro módulo que solo es enlace si el rol tiene su `ver`; si no, queda el texto |
 | `components/comunes/texto-copiable.tsx` | Copiar con un clic; respaldo con `execCommand` fuera de HTTPS |
 | `components/panel/beneficiarios/*` | La ficha del beneficiario por pestañas: pescador, comercializador, pagos |

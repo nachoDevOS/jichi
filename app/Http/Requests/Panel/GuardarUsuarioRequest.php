@@ -65,7 +65,7 @@ class GuardarUsuarioRequest extends FormRequest
     {
         return [
             'nombre.required' => 'Indique el nombre del funcionario.',
-            'mamore_id.required' => 'Indique el id de funcionario de Ibare.',
+            'mamore_id.required' => 'Elija un funcionario de MAMORE o indique su id de Ibare si la búsqueda falla.',
             'mamore_id.unique' => 'Ese id de Ibare ya está vinculado a otro usuario.',
             'rol.required' => 'Elija un rol.',
             'rol.exists' => 'Ese rol no existe.',

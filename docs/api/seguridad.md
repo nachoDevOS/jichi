@@ -140,7 +140,56 @@ se escribe como mucho una vez por hora.
    que no actualizaron.
 4. Para obligar a actualizar: subir `PESCADOR_APP_VERSION_MINIMA` en Coolify.
 
-### 5.4 Lo que NO cubre
+### 5.4 Volver a cargar una clave que ya está dentro de un APK (08/12/2026)
+
+**Cuándo:** la app ya está compilada con una clave (`SEDAG_APP_KEY`) que el servidor no tiene. Pasa
+después de un `migrate:fresh` —borra `personal_access_tokens`— o cuando la clave se generó en otra
+base (por ejemplo, en local) y el APK apunta a `paiche-dev`. La app recibe `401 app_no_autorizada`.
+
+**Lo de siempre es rotar** (§ 5.3): generar una nueva y recompilar. Esto es para no recompilar un APK
+que ya se repartió, sobre todo en desarrollo.
+
+**Por qué se puede:** `findToken('2|secreto')` busca la fila con **id 2** de `personal_access_tokens`
+y compara su columna `token` con `hash('sha256', 'secreto')`. La base nunca guardó la clave en claro:
+alcanza con crear esa fila, con ese id y ese hash, colgada de un `ClienteApi`. El prefijo del secreto
+(`jichiapp_` o `pescadorapp_`) no se controla: el formato pide `id|[A-Za-z0-9_]{40,120}`.
+
+**1. El hash, en tu máquina** (así la clave en claro no viaja al servidor). Con la parte que va
+**después** del `|`:
+
+```sh
+php -r 'echo hash("sha256", "jichiapp_XXXXXXXX"), "\n";'
+```
+
+**2. En el servidor** (Coolify › Terminal del contenedor › `php artisan tinker`), cambiando el **id**
+(el número antes del `|`), el **hash** del paso 1 y, si hace falta, el correo del administrador:
+
+```php
+use App\Models\ClienteApi; use App\Models\User; use Illuminate\Support\Facades\DB; use Laravel\Sanctum\PersonalAccessToken;
+DB::transaction(function () {
+    if (PersonalAccessToken::find(2)) { throw new RuntimeException('Ya existe un token con id 2: no se toca.'); }
+    $cliente = ClienteApi::create(['user_id' => User::where('email', 'admin@admin.com')->firstOrFail()->id, 'nombre' => 'BeniDigital (APK ya compilado)']);
+    $cliente->tokens()->make(['name' => $cliente->nombre, 'token' => '<HASH DEL PASO 1>', 'abilities' => [ClienteApi::HABILIDAD]])->forceFill(['id' => 2])->save();
+});
+DB::statement("SELECT setval(pg_get_serial_sequence('personal_access_tokens', 'id'), (SELECT MAX(id) FROM personal_access_tokens))");
+```
+
+- **Si el id ya está ocupado** (otra clave o el token de una persona: comparten la tabla), no toca
+  nada y avisa. Ahí no se puede: se rota (§ 5.3).
+- **El `setval` es de PostgreSQL y no es opcional:** la fila entra con el id puesto a mano y el
+  contador de la tabla no se entera; la próxima clave o el próximo ingreso de la app saldría con ese
+  mismo id y reventaría por clave duplicada. En SQLite no hace falta (y no corre).
+- La clave aparece en Seguridad › Claves de la app con ese nombre, y se revoca desde ahí como
+  cualquier otra.
+- **Un `migrate:fresh` la vuelve a borrar**: si se rearma la base, se repite el paso 2.
+- Si la clave pasó por un chat, un correo o un repositorio, esto es solo un puente: compilar con una
+  nueva y revocar esta.
+
+Probado el 08/12/2026 contra `paiche-dev` con la clave del APK de desarrollo; en una base descartable,
+la clave cargada así pasa `findToken`, es de un `ClienteApi` con `cliente-app` y la siguiente clave
+generada sale con el id que sigue.
+
+### 5.5 Lo que NO cubre
 
 - **La clave va dentro del APK.** Quien desarma la app la puede sacar. Frena al que solo conoce la
   URL, a los scripts y a las apps viejas; si se filtra, se revoca y se rota. Lo único que prueba

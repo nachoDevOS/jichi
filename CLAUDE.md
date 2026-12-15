@@ -344,13 +344,13 @@ El procedimiento detallado está en
 ## Verificar antes de dar algo por terminado
 
 ```sh
-php artisan test        # las pruebas (374; SIREB simulado: ninguna sale a la red)
+php artisan test        # las pruebas (389; SIREB simulado: ninguna sale a la red)
 npx tsc --noEmit        # tipos de TypeScript
 ./vendor/bin/pint       # formato del PHP
 npm run build           # que el frontend compile
 ```
 
-> **Las pruebas de hoy son 374** (08/12/2026: Territorio con los nueve departamentos y la variable JICHI_ vieja suman dos; el 05/12 la ruta de la guía pasó a ids y `RutaObligatoriaTest` perdió 8). Empezaron el 13/10/2026 con 29, solo
+> **Las pruebas de hoy son 389** (15/12/2026: el buscador de MAMORE en Usuarios suma 15; 08/12/2026: Territorio con los nueve departamentos y la variable JICHI_ vieja suman dos; el 05/12 la ruta de la guía pasó a ids y `RutaObligatoriaTest` perdió 8). Empezaron el 13/10/2026 con 29, solo
 > de la guía; el pago por QR, el webhook y el pago observado están en `tests/Feature/Pagos/`. Las
 > 92 del 12/10/2026 **nunca se commitearon y se perdieron**: la carpeta `tests/`
 > no existía. **`tests/` va en el commit, siempre.** Corren sobre SQLite en
@@ -829,6 +829,9 @@ Los tres tienen que pasar.
   pedidos sin token pasa gratis, sin error. `ApiApp\ClienteApp` lleva el tope adentro y se registra
   con `prependToPriorityList(before: AuthenticatesRequests::class, …)`. Se comprueba el orden real
   con `app('router')->gatherRouteMiddleware($ruta)`, no leyendo la ruta.
+- **`migrate:fresh` borra las claves de la app, y el APK ya compilado recibe `401 app_no_autorizada`**
+  (08/12/2026). No hace falta recompilar: la clave se vuelve a cargar con su mismo id y el hash del
+  secreto, más un `setval` en PostgreSQL. Ver [docs/api/seguridad.md § 5.4](docs/api/seguridad.md).
 - **Una prueba que llama a `/api/v1/portal` necesita el trait `ConClaveDeApp`** (04/12/2026): sin
   él todo responde `401 app_no_autorizada` y parece que el token no anda. Y `flushHeaders()` borra
   también la clave: hay que volver a ponerla (`EstadoTramiteTest`).
@@ -981,10 +984,10 @@ Los tres tienen que pasar.
 - **DomPDF no dibuja contornos de texto.** No tiene `-webkit-text-stroke` ni
   `text-shadow`, y lo escrito con ellas se dibuja sin contorno y sin avisar. El
   perfilado se hace a mano dibujando el texto **cinco veces** —cuatro copias del
-  color del borde corridas hacia cada esquina, y la cara encima—. Vive en
-  `views/documentos/partes/texto-perfilado.blade.php`, que pone el andamio; el
-  color, el cuerpo y el corrimiento los pone la hoja de estilos de quien la
-  incluye. En el navegador alcanza con `text-shadow` en cuatro direcciones.
+  color del borde corridas hacia cada esquina, y la cara encima—. La plantilla
+  que lo hacía, `partes/texto-perfilado.blade.php`, se borró el 08/12/2026 (sin
+  uso desde el carnet horizontal): si vuelve a hacer falta, está en el historial
+  de git. En el navegador alcanza con `text-shadow` en cuatro direcciones.
 
   **El corrimiento se elige contra el CUERPO, no contra el gusto: más o menos un
   6%.** El título del carnet va a 11 pt corrido 0,5; los rótulos, a 4,6 corridos
@@ -1140,8 +1143,9 @@ Los tres tienen que pasar.
 
 ## Lo que falta
 
-Dos módulos: Configuración y Usuarios (hoy se crean por consola); el primero aparece en
-gris en el menú lateral. Los reportes por tipo de servicio están desde el 24/11/2026
+Configuración, que aparece en gris en el menú lateral. Los funcionarios se dan de alta en
+Seguridad › Usuarios, eligiendo a la persona en MAMORE (15/12/2026;
+[docs/modulos/MAMORE.md](docs/modulos/MAMORE.md)). Los reportes por tipo de servicio están desde el 24/11/2026
 ([docs/modulos/REPORTES.md](docs/modulos/REPORTES.md)), **sin permiso propio a pedido del
 responsable**: no agregarle `permiso:` sin que lo pidan. La lista completa, con los
 problemas conocidos que siguen abiertos, está en

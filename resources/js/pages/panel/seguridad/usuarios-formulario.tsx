@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from "@inertiajs/react";
 import { ArrowLeft, KeyRound, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { BuscadorFuncionario } from "@/components/panel/seguridad/buscador-funcionario";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Campo } from "@/components/ui/campo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -88,6 +89,21 @@ export default function UsuariosFormulario({
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4 sm:grid-cols-2">
+                        {ibareActivo && (
+                            <BuscadorFuncionario
+                                idIbare={form.data.mamore_id}
+                                error={form.errors.mamore_id}
+                                alCambiar={(id, nombre) => {
+                                    form.setData({
+                                        ...form.data,
+                                        mamore_id: id,
+                                        nombre: nombre ?? form.data.nombre,
+                                    });
+                                    form.clearErrors("mamore_id");
+                                    if (nombre) form.clearErrors("nombre");
+                                }}
+                            />
+                        )}
                         <Campo
                             etiqueta="Nombre completo"
                             htmlFor="nombre"
@@ -103,35 +119,9 @@ export default function UsuariosFormulario({
                                 }
                                 aria-invalid={Boolean(form.errors.nombre)}
                                 maxLength={255}
-                                autoFocus
+                                autoFocus={!ibareActivo}
                             />
                         </Campo>
-                        {ibareActivo && (
-                            <Campo
-                                etiqueta="Id de Ibare"
-                                htmlFor="mamore_id"
-                                error={form.errors.mamore_id}
-                                obligatorio
-                                ayuda="Su número de funcionario en Ibare. Si ya intentó entrar, queda anotado en el registro del sistema."
-                            >
-                                <Input
-                                    id="mamore_id"
-                                    inputMode="numeric"
-                                    value={form.data.mamore_id}
-                                    onChange={(e) =>
-                                        form.setData(
-                                            "mamore_id",
-                                            e.target.value,
-                                        )
-                                    }
-                                    aria-invalid={Boolean(
-                                        form.errors.mamore_id,
-                                    )}
-                                    maxLength={50}
-                                    placeholder="1002"
-                                />
-                            </Campo>
-                        )}
                         <Campo
                             etiqueta="Rol"
                             htmlFor="rol"

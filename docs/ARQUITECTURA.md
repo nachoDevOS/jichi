@@ -417,17 +417,22 @@ completa, los nombres y las secciones del formulario de roles. 62 permisos:
 | Seguridad | Usuarios · Roles | ver, crear, editar · ver, crear, editar, eliminar |
 
 **Un permiso por acción real**: si la pantalla tiene listar, crear y editar, son `ver`,
-`crear` y `editar`; nada de un `gestionar` que cubra varias. Reportes, auditoría,
-configuración, `usuarios.crear` y `usuarios.editar` están declarados sin ruta, a la espera
-de su módulo.
+`crear` y `editar`. Las rutas que comparten ambos formularios aceptan cualquiera
+de esos dos permisos.
 
 **Seguridad › Usuarios** (`/panel/seguridad/usuarios`, `usuarios.ver`, 05/10/2026): todas
 las cuentas —funcionarios primero, con su rol; después los beneficiarios, con rol
 «Beneficiario»—, con estado, último ingreso y desde cuándo, filtros por tipo y estado, y
-búsqueda por nombre, C.I. o correo. Solo consulta: al beneficiario se le da, resetea y
+búsqueda por nombre, C.I. o correo. Al beneficiario se le da, resetea y
 desactiva el acceso en su ficha (`beneficiarios.portal`). El estado (activa, clave temporal,
 desactivada) no es columna: sale de `activo` y `debe_cambiar_password` en
-`UsuarioController`. Crear y editar funcionarios todavía es por consola.
+`UsuarioController`.
+
+El alta (`usuarios.crear`) y la edición (`usuarios.editar`) permiten asignar un rol.
+Con Ibare activo, ambos formularios buscan en [MAMORE](modulos/MAMORE.md) y guardan
+el id de la persona en `users.mamore_id`. El contrato es informativo. Si la búsqueda
+falla se puede ingresar el id a mano. [Ibare](modulos/IBARE.md) controla el ingreso.
+
 `RolPermisoSeeder` borra de la base el permiso que sale del enum, y con él su asignación en
 los roles armados desde el panel.
 
@@ -444,8 +449,7 @@ queda en el motivo de la auditoría; los cambios de permisos se anotan a mano
 `RolSistema::ACCIONES`, o la pantalla muestra la clave cruda.
 
 > Aprobar no es de nadie: lo decide el pago validado en SIREB. Los demás perfiles
-> (ventanilla, supervisión) se arman desde el panel; falta la pantalla de Usuarios
-> para asignarlos.
+> (ventanilla, supervisión) se arman en Seguridad › Roles y se asignan en Usuarios.
 
 **Lo que un rol a medida necesita para no chocar con un 403** (auditoría del 05/10/2026):
 

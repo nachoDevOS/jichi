@@ -27,12 +27,6 @@ class Departamento extends Model
         return $this->hasMany(Provincia::class);
     }
 
-    /** Las personas con cédula expedida acá. */
-    public function beneficiarios(): HasMany
-    {
-        return $this->hasMany(Beneficiario::class);
-    }
-
     //  Lectura
 
     /** Cómo se lee en un desplegable: «BN — Beni». */
