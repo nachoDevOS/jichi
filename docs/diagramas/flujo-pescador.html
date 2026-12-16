@@ -169,13 +169,29 @@ figcaption { border-top: 1px solid var(--line); padding: 12px 16px; font-size: 0
 .caja.mal p { color: var(--ink); }
 
 footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+
+/* 16/12/2026: numeración de pasos para la mesa de ayuda y tablas de casos */
+.hoja > * { min-width: 0; }
+.bd { fill: var(--gold); }
+.bd-t { fill: var(--surface); font-size: 11px; font-weight: 700; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.id { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.78rem; font-weight: 600; background: var(--gold-soft); color: var(--gold-ink); padding: 1px 7px; border-radius: 6px; white-space: nowrap; }
+.tabla { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+.tabla table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 680px; }
+.tabla th, .tabla td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tabla th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.tabla tr:last-child td { border-bottom: 0; }
+.tabla td p { color: var(--muted); font-size: 0.86rem; margin-top: 2px; }
+.si-t { color: var(--ok); font-weight: 600; }
+.no-t { color: var(--bad); font-weight: 600; }
+.nota { background: var(--navy-soft); border-radius: 10px; padding: 12px 16px; font-size: 0.9rem; }
 </style>
 
 <main class="hoja">
     <header>
         <span class="eyebrow">El Pescador · GAD-Beni · SEDAG · Módulo 1 de 2</span>
         <h1>Flujo del pescador</h1>
-        <p>La rama de Aprovechamiento Pesquero: de la persona registrada a su Autorización de Pesca para Aprovechamiento Pesquero, su carnet y cada permiso de faena. Cómo se cobra cada paso, qué estados recorre y cómo se controlan los kilos. Actualizado al 27/09/2026.</p>
+        <p>La rama de Aprovechamiento Pesquero: de la persona registrada a su Autorización de Pesca para Aprovechamiento Pesquero, su carnet y cada permiso de faena. Cómo se paga cada paso en Recaudaciones (SIREB), qué estados recorre, cómo se mueven los kilos y qué probar en cada paso. Actualizado al 16/12/2026.</p>
+        <p class="nota">Cada paso lleva una clave (<span class="id">P-1</span>, <span class="id">P-2</span>…). Es la misma clave de la tabla «Qué probar», al final: el diagrama dice dónde está el paso y la tabla, qué hacer y qué tiene que pasar.</p>
     </header>
 
     <!-- 1. La cadena -->
@@ -183,223 +199,202 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <div class="intro">
             <span class="eyebrow">La cadena</span>
             <h2>De la persona a la salida de pesca</h2>
-            <p>El pescador necesita tres documentos, en este orden. La autorización fija cuántos kilos puede sacar en el año; el carnet es su credencial; cada faena autoriza una salida.</p>
+            <p>El pescador necesita tres documentos, en este orden. La autorización fija cuántos kilos puede vender en el año; el carnet es su credencial anual; cada permiso de faena autoriza una salida. Cada uno se paga en SIREB antes de valer.</p>
         </div>
         <figure>
             <div class="lienzo">
-                <svg viewBox="0 0 980 310" role="img" aria-label="El beneficiario pescador solicita una Autorización de Pesca para Aprovechamiento Pesquero, que respalda su carnet de pescador, que emite permisos de faena. Los tres se cobran con la misma tabla de pagos, y cada faena reserva y descuenta kilos de la autorización.">
+                <svg viewBox="0 0 980 340" role="img" aria-label="El beneficiario pide una Autorización de Pesca para Aprovechamiento Pesquero, paso P-1. Ya aprobada, respalda el carnet de pescador, paso P-3, que emite permisos de faena, paso P-5. Los tres se pagan en SIREB, pasos P-2, P-4 y P-6. La guía del comercializador descuenta los kilos de la autorización al registrarse.">
                     <defs>
                         <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker>
                         <marker id="fo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-oro" d="M0 0 L10 5 L0 10 z"/></marker>
                     </defs>
 
-                    <path class="e-oro" d="M870 80 C870 26, 355 26, 355 76" marker-end="url(#fo)"/>
-                    <text class="lab-oro" x="612" y="30" text-anchor="middle">kg: reserva al registrar · descuenta al aprobar</text>
+                    <rect class="nd-fin" x="700" y="14" width="260" height="40" rx="10"/>
+                    <text class="t-sm" x="830" y="31" text-anchor="middle">Guía del comercializador</text>
+                    <text class="s" x="830" y="47" text-anchor="middle">dice a qué pescador le compró</text>
+                    <path class="e-oro" d="M700 34 H315 V82" marker-end="url(#fo)"/>
+                    <text class="lab-oro" x="507" y="26" text-anchor="middle">descuenta los kilos al registrarse</text>
 
-                    <rect class="nd" x="20" y="88" width="150" height="80" rx="10"/>
-                    <text class="t" x="95" y="122" text-anchor="middle">Beneficiario</text>
-                    <text class="s" x="95" y="142" text-anchor="middle">Persona · C.I. único</text>
+                    <rect class="nd" x="20" y="108" width="140" height="80" rx="10"/>
+                    <text class="t" x="90" y="142" text-anchor="middle">Beneficiario</text>
+                    <text class="s" x="90" y="162" text-anchor="middle">Persona · C.I. único</text>
+                    <path class="e" d="M160 148 H196" marker-end="url(#f)"/>
 
-                    <path class="e" d="M170 128 H246" marker-end="url(#f)"/>
-                    <text class="lab" x="208" y="120" text-anchor="middle">solicita</text>
+                    <rect class="bd" x="200" y="60" width="44" height="20" rx="6"/>
+                    <text class="bd-t" x="222" y="74" text-anchor="middle">P-1</text>
+                    <rect class="nd-clave" x="200" y="86" width="230" height="124" rx="10"/>
+                    <text class="t-sm" x="315" y="114" text-anchor="middle">Autorización de Pesca para</text>
+                    <text class="t-sm" x="315" y="131" text-anchor="middle">Aprovechamiento Pesquero</text>
+                    <text class="s" x="315" y="154" text-anchor="middle">Kilos = tramo de la escala de SIREB</text>
+                    <text class="s" x="315" y="171" text-anchor="middle">Una en curso o vigente por persona</text>
+                    <text class="s" x="315" y="188" text-anchor="middle">Bolsa madre del cupo en kg</text>
 
-                    <rect class="nd-clave" x="250" y="80" width="210" height="96" rx="10"/>
-                    <text class="t-sm" x="355" y="108" text-anchor="middle">Autorización de Pesca para</text>
-                    <text class="t-sm" x="355" y="125" text-anchor="middle">Aprovechamiento Pesquero</text>
-                    <text class="s" x="355" y="148" text-anchor="middle">Bolsa madre: cupo en kg</text>
-                    <text class="s" x="355" y="164" text-anchor="middle">Una vigente por persona</text>
+                    <path class="e" d="M430 148 H476" marker-end="url(#f)"/>
+                    <text class="lab" x="453" y="140" text-anchor="middle">exige</text>
 
-                    <path class="e" d="M460 128 H526" marker-end="url(#f)"/>
-                    <text class="lab" x="493" y="120" text-anchor="middle">respalda</text>
+                    <rect class="bd" x="480" y="60" width="44" height="20" rx="6"/>
+                    <text class="bd-t" x="502" y="74" text-anchor="middle">P-3</text>
+                    <rect class="nd" x="480" y="86" width="200" height="124" rx="10"/>
+                    <text class="t" x="580" y="118" text-anchor="middle">Carnet de pescador</text>
+                    <text class="s" x="580" y="142" text-anchor="middle">Solo con la autorización</text>
+                    <text class="s" x="580" y="158" text-anchor="middle">ya APROBADA y en fecha</text>
+                    <text class="s" x="580" y="176" text-anchor="middle">Aval de una asociación</text>
+                    <text class="s" x="580" y="192" text-anchor="middle">Uno vigente por actividad</text>
 
-                    <rect class="nd" x="530" y="80" width="180" height="96" rx="10"/>
-                    <text class="t" x="620" y="112" text-anchor="middle">Carnet de pescador</text>
-                    <text class="s" x="620" y="134" text-anchor="middle">Anual · aval de asociación</text>
-                    <text class="s" x="620" y="150" text-anchor="middle">Uno vigente por actividad</text>
+                    <path class="e" d="M680 148 H726" marker-end="url(#f)"/>
+                    <text class="lab" x="703" y="140" text-anchor="middle">emite</text>
 
-                    <path class="e" d="M710 128 H776" marker-end="url(#f)"/>
-                    <text class="lab" x="743" y="120" text-anchor="middle">emite</text>
+                    <rect class="bd" x="730" y="60" width="44" height="20" rx="6"/>
+                    <text class="bd-t" x="752" y="74" text-anchor="middle">P-5</text>
+                    <rect class="nd" x="730" y="86" width="230" height="124" rx="10"/>
+                    <text class="t" x="845" y="118" text-anchor="middle">Permiso de faena</text>
+                    <text class="s" x="845" y="142" text-anchor="middle">Uno por salida · 30 días</text>
+                    <text class="s" x="845" y="158" text-anchor="middle">Sale con los kg disponibles</text>
+                    <text class="s" x="845" y="176" text-anchor="middle">de ese día: NO descuenta</text>
+                    <text class="s" x="845" y="192" text-anchor="middle">Fechas: las pone la aprobación</text>
 
-                    <rect class="nd" x="780" y="80" width="180" height="96" rx="10"/>
-                    <text class="t" x="870" y="112" text-anchor="middle">Permiso de faena</text>
-                    <text class="s" x="870" y="134" text-anchor="middle">Uno por salida de pesca</text>
-                    <text class="s" x="870" y="150" text-anchor="middle">30 días · 15 Bs</text>
-
-                    <path class="e-pago" d="M355 176 V216"/>
-                    <path class="e-pago" d="M620 176 V216"/>
-                    <path class="e-pago" d="M870 176 V216"/>
-                    <rect class="nd-hub" x="250" y="216" width="710" height="80" rx="10"/>
-                    <text class="t" x="605" y="245" text-anchor="middle">Pagos y recibo</text>
-                    <text class="s" x="605" y="265" text-anchor="middle">Una sola tabla de depósitos cobra la autorización, el carnet y cada faena; cada boleta se valida</text>
-                    <text class="s" x="605" y="282" text-anchor="middle">Un recibo por trámite, con número correlativo, al enviar a revisión (en Caja, en el acto)</text>
+                    <path class="e-pago" d="M315 210 V250"/>
+                    <path class="e-pago" d="M580 210 V250"/>
+                    <path class="e-pago" d="M845 210 V250"/>
+                    <rect class="nd-hub" x="200" y="250" width="760" height="78" rx="10"/>
+                    <text class="t" x="580" y="276" text-anchor="middle">Se paga en Recaudaciones (SIREB)</text>
+                    <text class="s" x="580" y="296" text-anchor="middle">Por QR o por depósito con boleta · al confirmarse el pago queda Aprobado y sale el recibo</text>
+                    <text class="s" x="580" y="314" text-anchor="middle">P-2 paga la autorización · P-4 el carnet · P-6 la faena</text>
                 </svg>
             </div>
-            <figcaption>La autorización y el carnet pueden cobrarse juntos en Caja con un solo recibo. El carnet se puede emitir con la autorización todavía en trámite, pero la faena exige la autorización ya aprobada. Cada documento lleva un código de 16 caracteres y su QR para verificarlo en <code>/verificar</code>.</figcaption>
+            <figcaption>El carnet ya no se puede sacar con la autorización pendiente de pago (desde el 26/10/2026): ventanilla ni la ofrece para elegir. Las vigencias (autorización y carnet hasta el 31/12, faena 30 días) se configuran en Administración › Vigencias. Cada documento lleva un código de 16 caracteres y su QR para verificarlo en <code>/verificar</code> (paso <span class="id">P-7</span>).</figcaption>
         </figure>
     </section>
 
     <!-- 2. El circuito -->
     <section>
         <div class="intro">
-            <span class="eyebrow">El circuito</span>
+            <span class="eyebrow">El circuito del pago</span>
             <h2>Los mismos pasos para los tres documentos</h2>
-            <p>Autorización, carnet y faena nacen pendientes, se cobran, se presentan y alguien los firma. Recién aprobados valen y se imprimen.</p>
+            <p>Autorización, carnet y faena nacen pendientes, con su cobro (la «liquidación») ya registrado en SIREB. Se aprueban solos cuando SIREB da el cobro por pagado. No hay Caja, ni «en revisión», ni firma.</p>
         </div>
         <figure>
             <div class="lienzo">
-                <svg viewBox="0 0 980 300" role="img" aria-label="Circuito de estados: pendiente, se envía con el monto cubierto y sale el recibo, en revisión, se aprueba con las boletas validadas, aprobado. Desde pendiente se elimina; desde en revisión se rechaza y vuelve a pendiente; desde aprobado se pasa a vencido, revocado o agotado.">
+                <svg viewBox="0 0 880 330" role="img" aria-label="Circuito: pendiente pasa a aprobado cuando SIREB da la liquidación por pagada, y sale el recibo. Si vence el plazo de pago sigue pendiente y se genera una nueva liquidación. Una pendiente se elimina anulando la liquidación, salvo que tenga un pago cargado. Un aprobado puede revocarse, tener un pago observado por Tesorería sin dejar de estar aprobado, o pasar su fecha y dejar de valer sin cambiar de estado.">
                     <defs>
                         <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker>
                         <marker id="gm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-mal" d="M0 0 L10 5 L0 10 z"/></marker>
                     </defs>
 
-                    <rect class="nd" x="30" y="100" width="150" height="44" rx="22"/>
-                    <text class="t" x="105" y="127" text-anchor="middle">Pendiente</text>
+                    <text class="lab" x="30" y="40">venció el plazo de pago (5 días):</text>
+                    <text class="s" x="30" y="56">sigue pendiente · «Generar nueva liquidación»</text>
+                    <path class="e" d="M80 140 C80 78, 150 78, 150 136" marker-end="url(#g)"/>
 
-                    <path class="e" d="M180 122 H326" marker-end="url(#g)"/>
-                    <text class="lab" x="253" y="112" text-anchor="middle">enviar</text>
-                    <text class="s" x="253" y="140" text-anchor="middle">monto cubierto</text>
-                    <text class="lab-oro" x="253" y="156" text-anchor="middle">sale el recibo</text>
+                    <rect class="nd" x="30" y="140" width="170" height="48" rx="24"/>
+                    <text class="t" x="115" y="169" text-anchor="middle">Pendiente</text>
 
-                    <rect class="nd" x="330" y="100" width="150" height="44" rx="22"/>
-                    <text class="t" x="405" y="127" text-anchor="middle">En revisión</text>
+                    <path class="e" d="M200 164 H396" marker-end="url(#g)"/>
+                    <text class="lab" x="298" y="154" text-anchor="middle">SIREB: «pagada»</text>
+                    <text class="s" x="298" y="182" text-anchor="middle">QR pagado o boleta validada</text>
+                    <text class="lab-oro" x="298" y="200" text-anchor="middle">sale el recibo</text>
 
-                    <path class="e" d="M480 122 H626" marker-end="url(#g)"/>
-                    <text class="lab" x="553" y="112" text-anchor="middle">aprobar (firma)</text>
-                    <text class="s" x="553" y="140" text-anchor="middle">boletas validadas</text>
+                    <rect class="nd-on" x="400" y="140" width="170" height="48" rx="24"/>
+                    <text class="t-on" x="485" y="169" text-anchor="middle">Aprobado</text>
 
-                    <rect class="nd-on" x="630" y="100" width="150" height="44" rx="22"/>
-                    <text class="t-on" x="705" y="127" text-anchor="middle">Aprobado</text>
+                    <path class="e" d="M115 188 V266" marker-end="url(#g)"/>
+                    <text class="lab" x="127" y="222">eliminar · con motivo</text>
+                    <text class="s" x="127" y="238">anula la liquidación;</text>
+                    <text class="s" x="127" y="254">no, si tiene un pago cargado</text>
+                    <rect class="nd-fin" x="30" y="270" width="170" height="44" rx="22"/>
+                    <text class="t" x="115" y="297" text-anchor="middle">Eliminado</text>
 
-                    <path class="e-mal" d="M400 144 C400 215, 160 215, 160 148" marker-end="url(#gm)"/>
-                    <text class="lab" x="280" y="226" text-anchor="middle">rechazar · con motivo</text>
+                    <path class="e-mal" d="M570 152 L646 84" marker-end="url(#gm)"/>
+                    <path class="e" d="M570 164 H646" marker-end="url(#g)"/>
+                    <path class="e" d="M570 176 L646 244" marker-end="url(#g)"/>
 
-                    <path class="e" d="M105 144 V236" marker-end="url(#g)"/>
-                    <text class="lab" x="97" y="186" text-anchor="end">eliminar</text>
-                    <text class="s" x="97" y="201" text-anchor="end">con motivo</text>
-                    <rect class="nd-fin" x="30" y="240" width="150" height="44" rx="22"/>
-                    <text class="t" x="105" y="267" text-anchor="middle">Eliminado</text>
+                    <rect class="nd-mal" x="650" y="52" width="210" height="56" rx="12"/>
+                    <text class="t-sm" x="755" y="76" text-anchor="middle">Revocado</text>
+                    <text class="s" x="755" y="95" text-anchor="middle">supervisión · motivo · no vuelve</text>
 
-                    <path class="e" d="M780 116 L826 62" marker-end="url(#g)"/>
-                    <path class="e" d="M780 122 H826" marker-end="url(#g)"/>
-                    <path class="e" d="M780 128 L826 182" marker-end="url(#g)"/>
+                    <rect class="nd-clave" x="650" y="136" width="210" height="56" rx="12"/>
+                    <text class="t-sm" x="755" y="160" text-anchor="middle">Pago observado</text>
+                    <text class="s" x="755" y="179" text-anchor="middle">sigue aprobado · aviso en el panel</text>
 
-                    <rect class="nd-fin" x="830" y="40" width="140" height="44" rx="12"/>
-                    <text class="t-sm" x="900" y="58" text-anchor="middle">Vencido</text>
-                    <text class="s" x="900" y="74" text-anchor="middle">pasó la fecha</text>
-
-                    <rect class="nd-mal" x="830" y="100" width="140" height="44" rx="12"/>
-                    <text class="t-sm" x="900" y="118" text-anchor="middle">Revocado</text>
-                    <text class="s" x="900" y="134" text-anchor="middle">con motivo · sin vuelta</text>
-
-                    <rect class="nd-fin" x="830" y="160" width="140" height="44" rx="12"/>
-                    <text class="t-sm" x="900" y="178" text-anchor="middle">Agotado</text>
-                    <text class="s" x="900" y="194" text-anchor="middle">0 kg · autorización</text>
+                    <rect class="nd-fin" x="650" y="220" width="210" height="56" rx="12"/>
+                    <text class="t-sm" x="755" y="244" text-anchor="middle">Pasa su fecha</text>
+                    <text class="s" x="755" y="263" text-anchor="middle">sigue «aprobado», pero ya no vale</text>
                 </svg>
             </div>
-            <figcaption>Pendiente es un borrador: se edita y se elimina, siempre que no tenga depósitos cargados. En revisión ya salió el recibo, así que no se edita: se rechaza. «Agotado» solo existe en la autorización; la faena no registra la vuelta y termina en aprobado.</figcaption>
+            <figcaption>Los estados son solo tres: pendiente, aprobado y revocado. «Vencido» no es un estado: un aprobado sigue aprobado y si vale hoy lo dicen sus fechas. Una pendiente se corrige o se elimina; no se revoca. Un pago observado por Tesorería no cambia nada del trámite ni del papel: la corrección es de Recaudaciones.</figcaption>
         </figure>
 
-        <figure>
-            <div class="lienzo chico">
-                <svg viewBox="0 0 640 170" role="img" aria-label="Control de cada depósito: pendiente pasa a validado si la boleta cuadra con el banco, o a observado si no; un observado se corrige y vuelve a pendiente.">
-                    <defs>
-                        <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker>
-                        <marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-mal" d="M0 0 L10 5 L0 10 z"/></marker>
-                    </defs>
-                    <text class="lab" x="20" y="24">Control de cada depósito (en revisión)</text>
-                    <rect class="nd" x="20" y="64" width="140" height="40" rx="20"/>
-                    <text class="t" x="90" y="89" text-anchor="middle">Pendiente</text>
-                    <path class="e" d="M160 76 L326 50" marker-end="url(#h)"/>
-                    <text class="s" x="236" y="50" text-anchor="middle">cuadra con el banco</text>
-                    <path class="e" d="M160 92 L326 118" marker-end="url(#h)"/>
-                    <text class="s" x="236" y="128" text-anchor="middle">no cuadra</text>
-                    <rect class="nd-bien" x="330" y="28" width="140" height="40" rx="20"/>
-                    <text class="t" x="400" y="53" text-anchor="middle">Validado</text>
-                    <rect class="nd-mal" x="330" y="98" width="140" height="40" rx="20"/>
-                    <text class="t" x="400" y="123" text-anchor="middle">Observado</text>
-                    <path class="e-mal" d="M400 138 C400 168, 90 168, 90 108" marker-end="url(#hm)"/>
-                    <text class="lab" x="500" y="123">corregir</text>
-                    <text class="s" x="500" y="139">vuelve a pendiente</text>
-                </svg>
+        <div class="grilla">
+            <div class="regla">
+                <h3>Pagar por QR</h3>
+                <p>La ficha muestra el QR que genera SIREB. El titular lo paga desde la app de su banco y el trámite se aprueba solo. En el ambiente de prueba el QR es simulado y se paga con «Simular pago».</p>
+                <div class="dato"><span class="chip">se aprueba al instante</span></div>
             </div>
-            <figcaption>Sin todas las boletas validadas no se aprueba. Un observado no se valida directo: primero se corrige. Quién cargó y quién validó quedan registrados.</figcaption>
-        </figure>
+            <div class="regla">
+                <h3>Pagar por depósito</h3>
+                <p>El titular deposita con el código del cobro. Ventanilla usa «Cargar boleta del banco»: N° de transacción, banco (de la lista de SIREB, o «Otro»), fecha y la foto o PDF de la boleta. Recaudaciones la valida en SIREB.</p>
+                <div class="dato"><span class="chip">espera la validación</span><span class="chip">lista de bancos en vivo</span></div>
+            </div>
+            <div class="regla">
+                <h3>Cómo se entera El Pescador</h3>
+                <p>Con el botón «Verificar pago» de la ficha, con la revisión automática cada 10 minutos y con el aviso que manda SIREB. Las tres hacen la misma consulta.</p>
+                <div class="dato"><span class="chip">Verificar pago</span><span class="chip">cada 10 min</span></div>
+            </div>
+        </div>
     </section>
 
     <!-- 3. Kilos -->
     <section>
         <div class="intro">
             <span class="eyebrow">Los kilos de pesca</span>
-            <h2>Consumido, reservado y libre</h2>
-            <p>La autorización fija un cupo en kilos. Cada faena lo usa en dos momentos: al registrarla <strong>reserva</strong> sus kilos y al aprobarla los <strong>descuenta</strong>. Una faena nueva solo puede pedir lo libre.</p>
-            <p class="mono">libre = otorgado − consumido − reservado</p>
+            <h2>La guía descuenta; la faena no</h2>
+            <p>La autorización guarda un saldo: los <strong>kilos disponibles</strong>. Lo baja la <strong>guía del comercializador</strong> que le compró al pescador, al registrarse. La faena solo copia los disponibles de ese día y no toca el saldo.</p>
         </div>
 
         <div class="kilos">
             <div class="leyenda">
-                <span><i class="mu c"></i>Consumido (faenas aprobadas)</span>
-                <span><i class="mu r"></i>Reservado (pendientes y en revisión)</span>
-                <span><i class="mu l"></i>Libre para una faena nueva</span>
-                <span>Ejemplo: autorización de 750 kg</span>
+                <span><i class="mu c"></i>Descontado por guías</span>
+                <span><i class="mu l"></i>Disponible</span>
+                <span>Ejemplo: Juan, autorización de 1000 kg</span>
             </div>
             <ol class="pasos">
                 <li class="paso">
-                    <span class="que">Situación inicial</span>
-                    <div><div class="b"><span class="c" style="width:80%"></span><span class="l" style="width:20%"></span></div><div class="cifras">600 consumido · 0 reservado · 150 libre</div></div>
-                    <span class="res nada">Dos faenas ya aprobadas</span>
+                    <span class="que">Autorización aprobada</span>
+                    <div><div class="b"><span class="l" style="width:100%"></span></div><div class="cifras">0 descontado · 1000 disponibles</div></div>
+                    <span class="res nada">Los kilos son el tramo elegido</span>
                 </li>
                 <li class="paso">
-                    <span class="que">Registrar faena A de 150 kg</span>
-                    <div><div class="b"><span class="c" style="width:80%"></span><span class="r" style="width:20%"></span></div><div class="cifras">600 consumido · 150 reservado · 0 libre</div></div>
-                    <span class="res si">Queda pendiente y reserva los 150 kg</span>
+                    <span class="que">Faena de Juan aprobada</span>
+                    <div><div class="b"><span class="l" style="width:100%"></span></div><div class="cifras">0 descontado · 1000 disponibles</div></div>
+                    <span class="res si">Sale con 1000 kg y no descuenta</span>
                 </li>
                 <li class="paso">
-                    <span class="que">Registrar faena B de 100 kg</span>
-                    <div><div class="b"><span class="c" style="width:80%"></span><span class="r" style="width:20%"></span></div><div class="cifras">600 consumido · 150 reservado · 0 libre</div></div>
-                    <span class="res no">No se registra: 150 kg reservados</span>
+                    <span class="que">Guía de Nacho por 300 kg</span>
+                    <div><div class="b"><span class="c" style="width:30%"></span><span class="l" style="width:70%"></span></div><div class="cifras">300 descontado · 700 disponibles</div></div>
+                    <span class="res si">Descuenta al registrarse, aunque no esté pagada</span>
                 </li>
                 <li class="paso">
-                    <span class="que">Eliminar la faena A</span>
-                    <div><div class="b"><span class="c" style="width:80%"></span><span class="l" style="width:20%"></span></div><div class="cifras">600 consumido · 0 reservado · 150 libre</div></div>
-                    <span class="res si">Se liberan los 150 kg</span>
+                    <span class="que">Guía de Pedro por 500 kg</span>
+                    <div><div class="b"><span class="c" style="width:80%"></span><span class="l" style="width:20%"></span></div><div class="cifras">800 descontado · 200 disponibles</div></div>
+                    <span class="res si">Quedan 200 kg</span>
                 </li>
                 <li class="paso">
-                    <span class="que">Registrar faena B de 100 kg</span>
-                    <div><div class="b"><span class="c" style="width:80%"></span><span class="r" style="width:13.333%"></span><span class="l" style="width:6.667%"></span></div><div class="cifras">600 consumido · 100 reservado · 50 libre</div></div>
-                    <span class="res si">Solo quedan 50 kg para reservar</span>
+                    <span class="que">Otra guía por 800 kg</span>
+                    <div><div class="b"><span class="c" style="width:80%"></span><span class="l" style="width:20%"></span></div><div class="cifras">800 descontado · 200 disponibles</div></div>
+                    <span class="res no">No se registra: solo hay 200 kg</span>
                 </li>
                 <li class="paso">
-                    <span class="que">Aprobar la faena B</span>
-                    <div><div class="b"><span class="c" style="width:93.333%"></span><span class="l" style="width:6.667%"></span></div><div class="cifras">700 consumido · 0 reservado · 50 libre</div></div>
-                    <span class="res si">Recién ahí descuenta</span>
+                    <span class="que">Se elimina la guía de Pedro (pendiente)</span>
+                    <div><div class="b"><span class="c" style="width:30%"></span><span class="l" style="width:70%"></span></div><div class="cifras">300 descontado · 700 disponibles</div></div>
+                    <span class="res si">Devuelve los 500 kg</span>
+                </li>
+                <li class="paso">
+                    <span class="que">Se revoca la guía de Nacho (aprobada)</span>
+                    <div><div class="b"><span class="c" style="width:30%"></span><span class="l" style="width:70%"></span></div><div class="cifras">300 descontado · 700 disponibles</div></div>
+                    <span class="res nada">No devuelve: el pescado ya viajó</span>
                 </li>
             </ol>
         </div>
-
-        <p>Para usar kilos reservados se elimina la faena que los aparta. Si está en revisión, primero se rechaza (vuelve a pendiente) y después se elimina. Una reserva no deja la autorización agotada; solo lo aprobado la agota.</p>
-
-        <div class="modos">
-            <div class="modo activo">
-                <span class="env">APROVECHAMIENTO_ESTRICTO=true · hoy</span>
-                <h3>Modo estricto: el cupo es un límite</h3>
-                <ul>
-                    <li>La faena que pide más que lo libre no se registra.</li>
-                    <li>Se vuelve a medir al aprobarla.</li>
-                    <li>Cuando lo consumido llega al total, la autorización pasa a agotada y no emite más.</li>
-                </ul>
-            </div>
-            <div class="modo">
-                <span class="env">APROVECHAMIENTO_ESTRICTO=false</span>
-                <h3>Modo flexible: el cupo es una referencia</h3>
-                <ul>
-                    <li>La faena se emite aunque pase el cupo; la reserva se muestra pero no frena.</li>
-                    <li>El exceso queda registrado en kilos.</li>
-                    <li>Sirve para poner al día un padrón donde el papel ya fue más allá.</li>
-                </ul>
-            </div>
-        </div>
-        <p>En los dos modos una autorización vencida, revocada o sin firmar no emite faenas: el modo flexible afloja los kilos, no el calendario ni una baja.</p>
+        <p>Además, al pescador solo se le compra si <strong>pagó al menos un permiso de faena</strong> (aprobado alguna vez, esté vigente, vencido o revocado; uno pendiente no cuenta) y su autorización está aprobada y en fecha. El detalle está en el flujo del comercializador.</p>
     </section>
 
     <!-- 4. Revocación -->
@@ -407,63 +402,74 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <div class="intro">
             <span class="eyebrow">La revocación</span>
             <h2>Revocar la autorización deja todo sin efecto, sin tocarlo</h2>
-            <p>Supervisión revoca una autorización aprobada o agotada antes de que venza, con motivo escrito de al menos 10 caracteres. No se revierte. Cambia una sola fila, la de la autorización: sus carnets y faenas conservan su estado, pero dejan de valer porque el sistema mira a su bolsa madre.</p>
+            <p>Supervisión revoca una autorización aprobada antes de que venza, con un motivo escrito de al menos 10 caracteres. No se revierte. Cambia una sola fila, la de la autorización: sus carnets y faenas conservan su estado, pero dejan de valer porque el sistema mira a su bolsa madre.</p>
         </div>
         <div class="cascada">
             <div class="caja mal">
                 <h3>Quedan «Sin efecto»</h3>
-                <p>Los carnets y faenas aprobados siguen diciendo «aprobado», pero figuran sin efecto: el QR dice que no están vigentes porque su autorización fue revocada, no se imprimen y no emiten nada.</p>
+                <p>Los carnets y faenas aprobados siguen diciendo «aprobado», pero figuran «Sin efecto» en rojo: el QR dice que no están vigentes porque su autorización fue revocada, no se imprimen y no emiten nada.</p>
             </div>
             <div class="caja">
-                <h3>Quedan trabados</h3>
-                <p>Carnets y faenas pendientes o en revisión: ya no se pueden aprobar. Ventanilla los elimina o los rechaza.</p>
+                <h3>Los pendientes no se aprueban</h3>
+                <p>Un carnet o una faena que esperaba el pago ya no se aprueba, aunque se pague en SIREB. Ventanilla los elimina.</p>
             </div>
             <div class="caja gris">
                 <h3>Para volver a pescar</h3>
-                <p>Una autorización nueva y un carnet nuevo. El carnet sin efecto no ocupa el lugar, así que el nuevo se emite sin problema. Los pagos quedan como estaban.</p>
+                <p>Una autorización nueva y un carnet nuevo sobre ella. El carnet sin efecto no ocupa el lugar, así que el nuevo se emite sin problema.</p>
             </div>
         </div>
-        <p>Revocar solo el <strong>carnet</strong> es distinto, y es la reposición de un carnet perdido: se revoca el viejo y se emite otro con la misma autorización. Mientras el nuevo no esté <strong>aprobado</strong>, sus faenas figuran «Sin efecto»; aprobado el nuevo, vuelven a valer solas hasta su fecha. Sin carnet nuevo, no valen.</p>
+        <p>Revocar solo el <strong>carnet</strong> es otra cosa: es la reposición de un carnet perdido o dañado (paso <span class="id">P-10</span>). Se revoca el viejo y se emite otro con la misma autorización. Mientras el nuevo no esté <strong>aprobado</strong>, sus faenas figuran «Sin efecto»; aprobado el nuevo, vuelven a valer solas hasta su fecha.</p>
     </section>
 
-    <!-- 5. Reglas -->
+    <!-- 5. Dónde se pide -->
     <section>
         <div class="intro">
-            <span class="eyebrow">Reglas que no se cruzan</span>
-            <h2>Lo que el sistema hace cumplir</h2>
+            <span class="eyebrow">Dónde se pide</span>
+            <h2>Ventanilla, portal web y app</h2>
+            <p>Lo pedido en línea sigue el mismo circuito y las mismas reglas que en ventanilla. Cada trámite queda marcado con su origen: Ventanilla SEDAG, Portal web o App BeniDigital.</p>
         </div>
-        <div class="grilla">
-            <div class="regla">
-                <h3>Beneficiario</h3>
-                <p>Se identifica por su C.I., con complemento y lugar de expedición. Nada se borra de verdad: la baja es lógica y queda para auditoría.</p>
-            </div>
-            <div class="regla">
-                <h3>Autorización de Pesca para Aprovechamiento Pesquero</h3>
-                <p>Una a la vez por persona. Hereda el volumen y el valor de la escala elegida y vence el 31/12. Libera el lugar cuando vence, se agota o se revoca.</p>
-                <div class="dato"><span class="chip">cupo en kg</span><span class="chip">valor de la escala</span></div>
-            </div>
-            <div class="regla">
-                <h3>Carnet de pescador</h3>
-                <p>Exige una autorización. Uno vigente por actividad, con el aval de una asociación. Vence el 31/12 de la gestión.</p>
-                <div class="dato"><span class="chip">anual</span><span class="chip">precio del tipo de carnet</span></div>
-            </div>
-            <div class="regla">
-                <h3>Permiso de faena</h3>
-                <p>Solo desde un carnet de pescador vigente y con la autorización aprobada. Las fechas las pone la firma: sale ese día y desembarca 30 días después. No se registra la vuelta.</p>
-                <div class="dato"><span class="chip">30 días</span><span class="chip">15 Bs</span><span class="chip">N° correlativo</span></div>
-            </div>
-            <div class="regla">
-                <h3>Recibo</h3>
-                <p>Uno por trámite, con número correlativo continuo que Contabilidad audita. Monto y concepto quedan congelados al emitirse.</p>
-                <div class="dato"><span class="chip">talonario continuo</span></div>
-            </div>
-            <div class="regla">
-                <h3>Verificación pública</h3>
-                <p>Autorización, carnet, faena y recibo llevan un código de 16 caracteres y su QR. Se consulta sin sesión y muestra la cédula enmascarada y el estado de hoy.</p>
-                <div class="dato"><span class="chip">/verificar</span></div>
-            </div>
+        <div class="tabla">
+            <table>
+                <thead><tr><th>Trámite</th><th>Ventanilla (panel)</th><th>Portal web (/mi-cuenta)</th><th>App BeniDigital</th></tr></thead>
+                <tbody>
+                    <tr><td>Autorización de Pesca para Aprovechamiento Pesquero</td><td class="si-t">Sí</td><td class="no-t">No</td><td class="no-t">No</td></tr>
+                    <tr><td>Carnet de pescador</td><td class="si-t">Sí</td><td class="no-t">No</td><td class="no-t">No</td></tr>
+                    <tr><td>Permiso de faena</td><td class="si-t">Sí, sin tope</td><td class="si-t">Sí, de a uno<p>No pide otro con uno pendiente de pago o vigente</p></td><td class="si-t">Sí, de a uno<p>Misma regla que el portal</p></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>El titular puede <strong>anular</strong> desde el portal o la app lo que pidió en línea, si sigue pendiente y no tiene un pago cargado. Lo registrado en ventanilla lo elimina el panel.</p>
+    </section>
+
+    <!-- 6. Qué probar -->
+    <section>
+        <div class="intro">
+            <span class="eyebrow">Para la mesa de ayuda</span>
+            <h2>Qué probar en cada paso</h2>
+            <p>Los casos con «·b» son las pruebas de lo que el sistema tiene que <strong>impedir</strong>: suelen encontrar más errores que las otras.</p>
+        </div>
+        <div class="tabla">
+            <table>
+                <thead><tr><th>Paso</th><th>Qué hacer</th><th>Qué tiene que pasar</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="id">P-1</span></td><td>Otorgar una autorización: elegir al beneficiario, el tramo de la escala y el tipo de embarcación.</td><td>Queda <strong>pendiente</strong>, con el código para pagar en SIREB. Los kilos son los del tramo y no se escriben a mano.</td></tr>
+                    <tr><td><span class="id">P-1·b</span></td><td>Otorgarle otra a quien ya tiene una pendiente, o una aprobada que sigue en fecha.</td><td class="no-t">No se otorga: ya tiene una en curso o vigente.</td></tr>
+                    <tr><td><span class="id">P-2</span></td><td>Pagarla por QR («Simular pago» en prueba), o cargar la boleta del banco y validarla en SIREB. Después, «Verificar pago».</td><td>Queda <strong>aprobada</strong> y sale el recibo, con número correlativo. Con boleta, espera hasta que Recaudaciones la valide.</td></tr>
+                    <tr><td><span class="id">P-2·b</span></td><td>Cargar la boleta eligiendo «Otro» y escribiendo el banco; o dejar vencer el plazo de pago.</td><td>Con «Otro» se carga igual. Con el plazo vencido sigue <strong>pendiente</strong> y ofrece «Generar nueva liquidación».</td></tr>
+                    <tr><td><span class="id">P-3</span></td><td>Registrar el carnet de pescador con la autorización aprobada: asociación que avala, foto y cédula.</td><td>Queda pendiente, colgado de esa autorización.</td></tr>
+                    <tr><td><span class="id">P-3·b</span></td><td>Intentarlo con la autorización todavía pendiente de pago, o con un carnet de pescador ya vigente.</td><td class="no-t">No deja: la autorización no aparece para elegir, o ya tiene un carnet vigente de la actividad.</td></tr>
+                    <tr><td><span class="id">P-4</span></td><td>Pagar el carnet y verificar el pago.</td><td>Aprobado, con su número de registro. Recién ahí se imprime.</td></tr>
+                    <tr><td><span class="id">P-5</span></td><td>Registrar una faena desde el carnet aprobado: embarcación, propietario, comandante, matrícula, kardex y región.</td><td>Los kilos son los disponibles de ese día y no se editan. Las fechas quedan vacías hasta aprobarse.</td></tr>
+                    <tr><td><span class="id">P-5·b</span></td><td>Desde el portal o la app, pedir una segunda faena teniendo una pendiente de pago o vigente.</td><td class="no-t">No deja: hay que pagar la anterior, o esperar a que venza.</td></tr>
+                    <tr><td><span class="id">P-6</span></td><td>Pagar la faena y verificar el pago.</td><td>Aprobada: sale hoy y desembarca a los 30 días. Los kilos disponibles de la autorización <strong>no cambian</strong>.</td></tr>
+                    <tr><td><span class="id">P-7</span></td><td>Escanear el QR de la autorización, el carnet, la faena o el recibo.</td><td>La página pública muestra el titular, la cédula enmascarada y si vale hoy. Nunca la dirección ni el teléfono.</td></tr>
+                    <tr><td><span class="id">P-8</span></td><td>Revocar la autorización (usuario de supervisión, motivo de 10 caracteres o más).</td><td>El carnet y las faenas figuran «Sin efecto», el QR dice no vigente y no se imprimen. Se le puede otorgar una autorización nueva.</td></tr>
+                    <tr><td><span class="id">P-9</span></td><td>Eliminar un trámite pendiente que ya tiene una boleta cargada.</td><td class="no-t">No se elimina: tiene un pago en revisión. Si el pago ya fue validado, se aprueba en ese momento.</td></tr>
+                    <tr><td><span class="id">P-10</span></td><td>Reposición: revocar el carnet y registrar otro con la misma autorización.</td><td>Las faenas quedan «Sin efecto» hasta que el carnet nuevo se apruebe; después vuelven a valer solas.</td></tr>
+                </tbody>
+            </table>
         </div>
     </section>
 
-    <footer>Fuente: <code>docs/REGLAS-NEGOCIO.md</code> del proyecto El Pescador, pasos 1 a 4, 6 y 7. La rama del comercializador está en su propio diagrama.</footer>
+    <footer>Fuente: <code>docs/REGLAS-NEGOCIO.md</code> del proyecto El Pescador, pasos 1 a 4 y 6 a 8. La rama del comercializador está en <code>flujo-comercializador.html</code>; el detalle técnico del cobro en SIREB, en <code>flujo-aprovechamiento-sireb.html</code>.</footer>
 </main>

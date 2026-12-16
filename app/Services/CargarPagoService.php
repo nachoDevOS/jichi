@@ -17,6 +17,8 @@ use Illuminate\Support\Carbon;
  */
 class CargarPagoService
 {
+    private const BANCO_NO_HABILITADO = 'ese banco ya no está habilitado en Recaudaciones. Elija otro de la lista.';
+
     public function __construct(
         private readonly SirebService $sireb,
         private readonly ConfirmarPagoService $pagos,
@@ -27,19 +29,33 @@ class CargarPagoService
      * @param  UploadedFile  $comprobante  Obligatorio desde HU-104: va a SIREB y se guarda copia.
      * @return array{cargado: bool, mensaje: string}
      */
-    public function cargar(Model $documento, string $numeroTransaccion, string $banco, string $fechaDeposito, UploadedFile $comprobante): array
-    {
+    public function cargar(
+        Model $documento,
+        string $numeroTransaccion,
+        ?string $entidadBancariaId,
+        ?string $banco,
+        string $fechaDeposito,
+        UploadedFile $comprobante,
+    ): array {
         if (! $documento->estado->estaAbierto() || ! $documento->registradoEnSireb()) {
             return $this->no('el trámite ya no está pendiente de pago, o su cobro todavía no llegó a Recaudaciones.');
         }
 
         try {
             $liquidacion = $this->sireb->liquidacion($documento->sireb_liquidacion_id);
+            $motivo = $this->motivoParaNoCargar($liquidacion ?? [], $fechaDeposito);
+
+            if ($motivo === null && $entidadBancariaId !== null) {
+                $entidad = $this->sireb->entidadBancaria($entidadBancariaId);
+                if (($entidad['estado'] ?? null) !== 'activo') {
+                    return $this->no(self::BANCO_NO_HABILITADO);
+                }
+            }
         } catch (SirebException) {
             return $this->no('Recaudaciones no responde en este momento. Espere unos minutos y vuelva a intentarlo.');
         }
 
-        if (($motivo = $this->motivoParaNoCargar($liquidacion, $fechaDeposito)) !== null) {
+        if ($motivo !== null) {
             // Se pone al día la ficha: muestra el pago, aprueba si está pagada, ofrece generar otra si venció.
             $this->pagos->verificar($documento);
 
@@ -50,13 +66,15 @@ class CargarPagoService
         $ruta = app(StorageController::class)->file($comprobante, 'pagos', maxKb: (int) config('pescador.archivos.comprobante_pago_max_kb'));
 
         try {
-            $registrado = $this->sireb->registrarPagoManual($documento->sireb_liquidacion_id, $numeroTransaccion, $banco, $fechaDeposito, [$comprobante]);
+            $registrado = $this->sireb->registrarPagoManual(
+                $documento->sireb_liquidacion_id, $numeroTransaccion, $entidadBancariaId, $banco, $fechaDeposito, [$comprobante],
+            );
         } catch (SirebException $e) {
             Archivos::borrar($ruta);
             // Pudo quedar cargado igual (timeout) o lo cargaron en el medio: se consulta y la ficha muestra lo que haya.
             $this->pagos->verificar($documento);
 
-            return $this->no(self::motivoDeSireb($e->codigo));
+            return $this->no(self::motivoDeSireb($e));
         }
 
         $documento->update(['sireb_envio' => [...($documento->sireb_envio ?? []), 'pago' => $registrado, 'comprobante' => $ruta]]);
@@ -105,15 +123,20 @@ class CargarPagoService
     }
 
     /** Qué contestó SIREB, dicho para ventanilla. Null: no respondió. */
-    private static function motivoDeSireb(?string $codigo): string
+    private static function motivoDeSireb(SirebException $error): string
     {
-        return match ($codigo) {
+        // El banco pudo quedar inactivo entre la consulta y el envío de la boleta.
+        if (array_key_exists('entidad_bancaria_id', $error->detalles)) {
+            return self::BANCO_NO_HABILITADO;
+        }
+
+        return match ($error->codigo) {
             null => 'Recaudaciones no respondió. Revise el pago en la ficha antes de volver a cargarlo.',
             'BOLETA_REPETIDA' => 'ese N° de transacción ya está cargado en otro pago de Recaudaciones. Revise la boleta.',
             'PAGO_YA_EXISTE' => 'ya tiene un pago cargado en Recaudaciones.',
             'LIQUIDACION_NO_PAGABLE' => 'el cobro ya no admite pagos. Si venció, el depósito tiene que ser de hasta el día del vencimiento.',
             'SOLICITUD_INVALIDA' => 'Recaudaciones no aceptó los datos. Revise la fecha del depósito y que el comprobante sea una foto JPG o PNG, o un PDF.',
-            default => "Recaudaciones no lo aceptó ({$codigo}).",
+            default => "Recaudaciones no lo aceptó ({$error->codigo}).",
         };
     }
 

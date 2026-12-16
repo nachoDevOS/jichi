@@ -12,6 +12,8 @@ class SirebException extends RuntimeException
     /** El código de error de SIREB, si lo hubo. */
     public ?string $codigo = null;
 
+    public array $detalles = [];
+
     /** No es de SIREB: lo pone El Pescador al ver la liquidación ya pagada. */
     public const PAGADA = 'LIQUIDACION_PAGADA';
 
@@ -30,10 +32,11 @@ class SirebException extends RuntimeException
     }
 
     /** 404/422 de una liquidación; el código (`TARIFA_NO_VIGENTE`, `PAGO_ACTIVO`…) queda para quien llama. */
-    public static function liquidacionRechazada(string $codigo): self
+    public static function liquidacionRechazada(string $codigo, array $detalles = []): self
     {
         $e = new self("Recaudaciones (SIREB) no aceptó la liquidación ({$codigo}).");
         $e->codigo = $codigo;
+        $e->detalles = $detalles;
 
         return $e;
     }

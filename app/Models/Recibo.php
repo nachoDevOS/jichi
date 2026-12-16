@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'concepto',
     'numero_boleta',
     'entidad_bancaria',
+    'entidad_bancaria_id',
     'fecha_pago',
 ])]
 class Recibo extends Model

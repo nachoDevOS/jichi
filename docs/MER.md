@@ -795,7 +795,10 @@ inventa una identidad que el talonario no tiene.
 | `numero_recibo` | string(40), único | Correlativo **continuo**: `000016` |
 | `monto_total` | decimal(12,2) | Lo pagado en SIREB, **congelado** |
 | `concepto` | text | Tal como se imprime |
-| `numero_boleta`, `entidad_bancaria`, `fecha_pago` | null | La boleta tal como la validó SIREB, copiada: es lo que el papel imprime |
+| `numero_boleta` | string(60), nullable | Número de boleta o transacción QR |
+| `entidad_bancaria` | string(120), nullable | Nombre del banco informado por SIREB al confirmar el pago, incluido «Otro», o la leyenda del pago por QR |
+| `entidad_bancaria_id` | uuid, nullable | Identificador del banco en el pago confirmado por SIREB. Queda en `null` para «Otro» o QR |
+| `fecha_pago` | date, nullable | Día del depósito o del pago informado por SIREB |
 
 **Por qué el recibo es una tabla y no se arma al vuelo.** Porque `numero_recibo`
 es un CORRELATIVO DE CAJA, y un correlativo es justamente el dato que no se puede

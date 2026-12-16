@@ -32,6 +32,7 @@ return new class extends Migration
             // El pago tal como lo validó SIREB, copiado: es lo que el papel imprime.
             $table->string('numero_boleta', 60)->nullable();
             $table->string('entidad_bancaria', 120)->nullable();
+            $table->uuid('entidad_bancaria_id')->nullable()->comment('Banco en SIREB; null si «Otro» o QR');
             $table->date('fecha_pago')->nullable()->comment('El día de la boleta');
 
             $table->unique(['recibible_type', 'recibible_id']);

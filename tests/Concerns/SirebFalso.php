@@ -33,6 +33,21 @@ trait SirebFalso
 
     protected const TARIFA_ESCALA_1000 = '01a0f40b-0000-7000-8000-00000000a002';
 
+    protected const BANCO_GANADERO = '01a0f40b-0000-7000-8000-00000000b001';
+
+    protected const BANCO_UNION = '01a0f40b-0000-7000-8000-00000000b002';
+
+    protected const BANCO_INACTIVO = '01a0f40b-0000-7000-8000-00000000b003';
+
+    /** Null simula una caída de las consultas de bancos, sin afectar las liquidaciones. */
+    protected ?array $bancosSireb = [
+        self::BANCO_GANADERO => ['nombre' => 'Banco Ganadero', 'estado' => 'activo'],
+        self::BANCO_UNION => ['nombre' => 'Banco Unión', 'estado' => 'activo'],
+        self::BANCO_INACTIVO => ['nombre' => 'Banco de baja', 'estado' => 'inactivo'],
+    ];
+
+    protected bool $inactivarBancoTrasConsulta = false;
+
     /** @var array<string, array<string, mixed>> Las liquidaciones de SIREB, por id. */
     protected array $liquidaciones = [];
 
@@ -53,6 +68,8 @@ trait SirebFalso
 
     protected function simularSireb(): void
     {
+        Http::preventStrayRequests();
+
         ArancelSireb::query()->create(['nombre' => 'Guía de transporte', 'concepto' => ConceptoArancel::Guia->value, 'servicio_sireb' => self::SERVICIO_GUIA]);
         ArancelSireb::query()->create(['nombre' => 'Permiso de faena', 'concepto' => ConceptoArancel::Faena->value, 'servicio_sireb' => self::SERVICIO_FAENA]);
         $carnet = ArancelSireb::query()->create(['nombre' => 'Carnet', 'concepto' => ConceptoArancel::Carnet->value, 'servicio_sireb' => self::SERVICIO_CARNET]);
@@ -85,6 +102,10 @@ trait SirebFalso
 
             if (str_ends_with($ruta, '/catalogo/servicios')) {
                 return Http::response(['data' => $servicios, 'meta' => ['total_paginas' => 1]]);
+            }
+
+            if ($request->method() === 'GET' && preg_match('#/entidades-bancarias(?:/([^/]+))?$#', $ruta, $m)) {
+                return $this->bancosFalsos($m[1] ?? null);
             }
 
             if ($request->method() === 'GET' && str_ends_with($ruta, '/liquidaciones')) {
@@ -131,6 +152,31 @@ trait SirebFalso
         });
     }
 
+    private function bancosFalsos(?string $id)
+    {
+        if ($this->bancosSireb === null) {
+            return Http::response([], 503);
+        }
+
+        if ($id === null) {
+            $activos = collect($this->bancosSireb)->where('estado', 'activo')->sortBy('nombre')
+                ->map(fn (array $banco, string $id) => ['id' => $id, ...$banco])->values();
+
+            return Http::response(['data' => $activos]);
+        }
+
+        $banco = $this->bancosSireb[$id] ?? null;
+        if ($banco === null) {
+            return Http::response(['codigo' => 'ENTIDAD_BANCARIA_NO_ENCONTRADO'], 404);
+        }
+
+        if ($this->inactivarBancoTrasConsulta) {
+            $this->bancosSireb[$id]['estado'] = 'inactivo';
+        }
+
+        return Http::response(['data' => ['id' => $id, ...$banco]]);
+    }
+
     /**
      * `POST …/pago-manual` como desde HU-104 (03/12/2026): multipart con `archivos[]` obligatorio,
      * un pago por liquidación, la boleta no se repite y una vencida solo con depósito hasta su vencimiento.
@@ -142,9 +188,12 @@ trait SirebFalso
         $archivos = $partes->where('name', 'archivos[]')->pluck('filename')->values()->all();
         $liquidacion = $this->liquidaciones[$id] ?? null;
         $boleta = (string) $campo('numero_boleta');
-        $error = fn (string $codigo) => Http::response(['codigo' => $codigo, 'mensaje' => $codigo], 422);
+        $bancoId = $campo('entidad_bancaria_id');
+        $banco = $this->bancosSireb[$bancoId] ?? null;
+        $error = fn (string $codigo, array $detalles = []) => Http::response(['codigo' => $codigo, 'mensaje' => $codigo, 'detalles' => $detalles], 422);
 
-        $this->pagosCargados[] = ['liquidacion' => $id, 'numero_boleta' => $boleta, 'entidad_bancaria' => $campo('entidad_bancaria'),
+        $this->pagosCargados[] = ['liquidacion' => $id, 'numero_boleta' => $boleta,
+            ...$partes->whereIn('name', ['entidad_bancaria_id', 'entidad_bancaria'])->pluck('contents', 'name')->all(),
             'fecha_deposito' => $campo('fecha_deposito'), 'archivos' => $archivos, 'multipart' => $request->isMultipart()];
 
         if ($liquidacion === null) {
@@ -155,13 +204,18 @@ trait SirebFalso
 
         return match (true) {
             ! $request->isMultipart() || $archivos === [] => $error('SOLICITUD_INVALIDA'),
+            blank($bancoId) && blank($campo('entidad_bancaria')) => $error('SOLICITUD_INVALIDA'),
+            $bancoId !== null && ($banco['estado'] ?? null) !== 'activo' => $error('SOLICITUD_INVALIDA', [
+                'entidad_bancaria_id' => ['La entidad bancaria no está habilitada.'],
+            ]),
             $liquidacion['pago'] !== null => $error('PAGO_YA_EXISTE'),
             collect($this->liquidaciones)->contains(fn ($l) => ($l['pago']['numero_boleta'] ?? null) === $boleta) => $error('BOLETA_REPETIDA'),
             $liquidacion['estado'] === 'vencida' && ($vence === null || $campo('fecha_deposito') > $vence),
             ! in_array($liquidacion['estado'], ['pendiente', 'vencida'], true) => $error('LIQUIDACION_NO_PAGABLE'),
             default => Http::response(['data' => $this->liquidaciones[$id]['pago'] = [
                 'id' => (string) Str::uuid(), 'tipo_pago' => 'manual', 'monto_pagado' => $liquidacion['monto'], 'estado' => 'pendiente',
-                'fecha_pago' => now()->toIso8601String(), 'numero_boleta' => $boleta, 'entidad_bancaria' => $campo('entidad_bancaria'),
+                'fecha_pago' => now()->toIso8601String(), 'numero_boleta' => $boleta,
+                'entidad_bancaria' => $banco['nombre'] ?? $campo('entidad_bancaria'), 'entidad_bancaria_id' => $bancoId,
                 'fecha_deposito' => $campo('fecha_deposito'), 'fecha_validacion' => null, 'medio' => null, 'transaccion_id' => null, 'simulado' => false,
             ]], 201),
         };
@@ -186,13 +240,15 @@ trait SirebFalso
     }
 
     /** Lo que hace la pasarela o un encargado de SIREB al confirmar un pago: la liquidación queda pagada. */
-    protected function confirmarPagoEnSireb(string $id, string $boleta = '88123', string $banco = 'Banco Unión'): void
+    protected function confirmarPagoEnSireb(string $id, ?string $boleta = null, ?string $banco = null): void
     {
+        $pago = $this->liquidaciones[$id]['pago'] ?? [];
         $this->liquidaciones[$id]['estado'] = 'pagada';
         $this->liquidaciones[$id]['pago'] = [
             'tipo_pago' => 'manual', 'monto_pagado' => $this->liquidaciones[$id]['monto'], 'estado' => 'confirmado',
-            'fecha_pago' => now()->toIso8601String(), 'numero_boleta' => $boleta, 'entidad_bancaria' => $banco,
-            'fecha_deposito' => now()->toDateString(), 'fecha_validacion' => now()->toIso8601String(),
+            'fecha_pago' => now()->toIso8601String(), 'numero_boleta' => $boleta ?? $pago['numero_boleta'] ?? '88123',
+            'entidad_bancaria' => $banco ?? $pago['entidad_bancaria'] ?? 'Banco Unión', 'entidad_bancaria_id' => $pago['entidad_bancaria_id'] ?? null,
+            'fecha_deposito' => $pago['fecha_deposito'] ?? now()->toDateString(), 'fecha_validacion' => now()->toIso8601String(),
             'medio' => 'deposito', 'transaccion_id' => null, 'simulado' => false,
         ];
     }
@@ -264,7 +320,7 @@ trait SirebFalso
         $this->liquidaciones[$id]['estado'] = 'pagada';
         $this->liquidaciones[$id]['pago'] = [
             'tipo_pago' => 'electronico', 'monto_pagado' => $liquidacion['monto'], 'estado' => 'confirmado',
-            'fecha_pago' => now()->toIso8601String(), 'numero_boleta' => null, 'entidad_bancaria' => null,
+            'fecha_pago' => now()->toIso8601String(), 'numero_boleta' => null, 'entidad_bancaria' => null, 'entidad_bancaria_id' => null,
             'fecha_deposito' => null, 'fecha_validacion' => now()->toIso8601String(),
             'medio' => 'QR', 'transaccion_id' => $transaccionId, 'simulado' => true,
         ];

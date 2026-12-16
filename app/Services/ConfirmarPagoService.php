@@ -241,6 +241,7 @@ class ConfirmarPagoService
             // Un pago QR no tiene boleta ni banco: va su transacción y «Pago por QR» (ver PAGO-QR.md).
             'numero_boleta' => self::comprobante($pago),
             'entidad_bancaria' => self::medio($pago),
+            'entidad_bancaria_id' => $pago['entidad_bancaria_id'] ?? null,
             'fecha_pago' => self::diaDelPago($pago),
         ]);
 

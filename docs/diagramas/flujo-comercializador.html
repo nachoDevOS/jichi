@@ -169,13 +169,29 @@ figcaption { border-top: 1px solid var(--line); padding: 12px 16px; font-size: 0
 .caja.mal p { color: var(--ink); }
 
 footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+
+/* 16/12/2026: numeración de pasos para la mesa de ayuda y tablas de casos */
+.hoja > * { min-width: 0; }
+.bd { fill: var(--gold); }
+.bd-t { fill: var(--surface); font-size: 11px; font-weight: 700; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.id { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.78rem; font-weight: 600; background: var(--gold-soft); color: var(--gold-ink); padding: 1px 7px; border-radius: 6px; white-space: nowrap; }
+.tabla { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+.tabla table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 680px; }
+.tabla th, .tabla td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tabla th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.tabla tr:last-child td { border-bottom: 0; }
+.tabla td p { color: var(--muted); font-size: 0.86rem; margin-top: 2px; }
+.si-t { color: var(--ok); font-weight: 600; }
+.no-t { color: var(--bad); font-weight: 600; }
+.nota { background: var(--navy-soft); border-radius: 10px; padding: 12px 16px; font-size: 0.9rem; }
 </style>
 
 <main class="hoja">
     <header>
         <span class="eyebrow">El Pescador · GAD-Beni · SEDAG · Módulo 2 de 2</span>
         <h1>Flujo del comercializador</h1>
-        <p>La rama de comercialización: de la persona registrada a su carnet de comercializador y cada guía única de transporte que ampara un traslado de pescado. Cómo se cobra, qué estados recorre y qué lleva la guía. Actualizado al 27/09/2026.</p>
+        <p>La rama de comercialización: de la persona registrada a su carnet de comercializador y cada Guía Única de Transporte que ampara un traslado de pescado. Cómo se paga en Recaudaciones (SIREB), a qué pescador se le puede comprar, qué lleva la guía y qué probar en cada paso. Actualizado al 16/12/2026.</p>
+        <p class="nota">Cada paso lleva una clave (<span class="id">C-1</span>, <span class="id">C-2</span>…). Es la misma clave de la tabla «Qué probar», al final: el diagrama dice dónde está el paso y la tabla, qué hacer y qué tiene que pasar.</p>
     </header>
 
     <!-- 1. La cadena -->
@@ -183,228 +199,226 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <div class="intro">
             <span class="eyebrow">La cadena</span>
             <h2>De la persona al traslado de la carga</h2>
-            <p>El comercializador no pesca, así que no lleva Autorización de Pesca para Aprovechamiento Pesquero ni controla kilos contra un cupo. Saca su carnet y, con él vigente, pide una guía por cada traslado.</p>
+            <p>El comercializador no lleva autorización de pesca: le alcanza su carnet. Cada traslado de pescado necesita su guía, que dice a qué pescador se le compró y le descuenta esos kilos.</p>
         </div>
         <figure>
             <div class="lienzo">
-                <svg viewBox="0 64 980 246" role="img" aria-label="El beneficiario comercializador solicita un carnet de comercializador, que emite guías únicas de transporte; cada guía lleva el detalle de la carga especie por especie. Carnet y guía se cobran con la misma tabla de pagos.">
+                <svg viewBox="0 0 980 340" role="img" aria-label="El beneficiario saca el carnet de comercializador, paso C-1, que emite guías únicas de transporte, paso C-3. Cada guía declara a qué pescador le compró y descuenta los kilos disponibles de su autorización. Carnet y guía se pagan en SIREB, pasos C-2 y C-4.">
                     <defs>
                         <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker>
+                        <marker id="fo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-oro" d="M0 0 L10 5 L0 10 z"/></marker>
                     </defs>
 
-                    <rect class="nd" x="20" y="88" width="150" height="80" rx="10"/>
-                    <text class="t" x="95" y="122" text-anchor="middle">Beneficiario</text>
-                    <text class="s" x="95" y="142" text-anchor="middle">Persona · C.I. único</text>
+                    <rect class="nd" x="20" y="108" width="140" height="80" rx="10"/>
+                    <text class="t" x="90" y="142" text-anchor="middle">Beneficiario</text>
+                    <text class="s" x="90" y="162" text-anchor="middle">Persona · C.I. único</text>
+                    <path class="e" d="M160 148 H196" marker-end="url(#f)"/>
 
-                    <path class="e" d="M170 128 H246" marker-end="url(#f)"/>
-                    <text class="lab" x="208" y="120" text-anchor="middle">solicita</text>
+                    <rect class="bd" x="200" y="60" width="44" height="20" rx="6"/>
+                    <text class="bd-t" x="222" y="74" text-anchor="middle">C-1</text>
+                    <rect class="nd" x="200" y="86" width="230" height="124" rx="10"/>
+                    <text class="t" x="315" y="118" text-anchor="middle">Carnet de comercializador</text>
+                    <text class="s" x="315" y="142" text-anchor="middle">Sin autorización de pesca</text>
+                    <text class="s" x="315" y="158" text-anchor="middle">Aval de una asociación</text>
+                    <text class="s" x="315" y="176" text-anchor="middle">Uno vigente por actividad</text>
+                    <text class="s" x="315" y="192" text-anchor="middle">Vale hasta el 31/12</text>
 
-                    <rect class="nd-clave" x="250" y="80" width="200" height="96" rx="10"/>
-                    <text class="t-sm" x="350" y="112" text-anchor="middle">Carnet comercializador</text>
-                    <text class="s" x="350" y="134" text-anchor="middle">Anual · aval de asociación</text>
-                    <text class="s" x="350" y="150" text-anchor="middle">Sin autorización de pesca</text>
+                    <path class="e" d="M430 148 H476" marker-end="url(#f)"/>
+                    <text class="lab" x="453" y="140" text-anchor="middle">emite</text>
 
-                    <path class="e" d="M450 128 H526" marker-end="url(#f)"/>
-                    <text class="lab" x="488" y="120" text-anchor="middle">emite</text>
+                    <rect class="bd" x="480" y="60" width="44" height="20" rx="6"/>
+                    <text class="bd-t" x="502" y="74" text-anchor="middle">C-3</text>
+                    <rect class="nd-clave" x="480" y="86" width="230" height="124" rx="10"/>
+                    <text class="t-sm" x="595" y="114" text-anchor="middle">Guía Única de Transporte</text>
+                    <text class="s" x="595" y="138" text-anchor="middle">Una por traslado · 5 días</text>
+                    <text class="s" x="595" y="155" text-anchor="middle">Ruta, transporte y productos</text>
+                    <text class="s" x="595" y="172" text-anchor="middle">Cobra kg × precio de cada producto</text>
+                    <text class="s" x="595" y="189" text-anchor="middle">Un solo pescador por guía</text>
 
-                    <rect class="nd" x="530" y="80" width="200" height="96" rx="10"/>
-                    <text class="t-sm" x="630" y="112" text-anchor="middle">Guía única de transporte</text>
-                    <text class="s" x="630" y="134" text-anchor="middle">Una por traslado</text>
-                    <text class="s" x="630" y="150" text-anchor="middle">5 días · cobra su cuadro D</text>
+                    <path class="e-oro" d="M710 148 H776" marker-end="url(#fo)"/>
+                    <text class="lab-oro" x="743" y="138" text-anchor="middle">compró a</text>
 
-                    <path class="e" d="M730 128 H806" marker-end="url(#f)"/>
-                    <text class="lab" x="768" y="120" text-anchor="middle">lleva</text>
+                    <rect class="nd-fin" x="780" y="86" width="180" height="124" rx="10"/>
+                    <text class="t-sm" x="870" y="114" text-anchor="middle">Autorización del pescador</text>
+                    <text class="s" x="870" y="138" text-anchor="middle">aprobada y en fecha</text>
+                    <text class="s" x="870" y="155" text-anchor="middle">con una faena ya pagada</text>
+                    <text class="lab-oro" x="870" y="180" text-anchor="middle">bajan sus kg disponibles</text>
+                    <text class="s" x="870" y="196" text-anchor="middle">al registrar la guía</text>
 
-                    <rect class="nd" x="810" y="80" width="150" height="96" rx="10"/>
-                    <text class="t-sm" x="885" y="112" text-anchor="middle">Detalle de carga</text>
-                    <text class="s" x="885" y="134" text-anchor="middle">Una fila por especie</text>
-                    <text class="s" x="885" y="150" text-anchor="middle">Condición y kilos</text>
-
-                    <path class="e-pago" d="M350 176 V216"/>
-                    <path class="e-pago" d="M630 176 V216"/>
-                    <rect class="nd-hub" x="250" y="216" width="480" height="80" rx="10"/>
-                    <text class="t" x="490" y="245" text-anchor="middle">Pagos y recibo</text>
-                    <text class="s" x="490" y="265" text-anchor="middle">Una tabla de depósitos cobra el carnet y cada guía</text>
-                    <text class="s" x="490" y="282" text-anchor="middle">Un recibo por trámite, al enviar a revisión</text>
+                    <path class="e-pago" d="M315 210 V250"/>
+                    <path class="e-pago" d="M595 210 V250"/>
+                    <rect class="nd-hub" x="200" y="250" width="760" height="78" rx="10"/>
+                    <text class="t" x="580" y="276" text-anchor="middle">Se paga en Recaudaciones (SIREB)</text>
+                    <text class="s" x="580" y="296" text-anchor="middle">Por QR o por depósito con boleta · al confirmarse el pago queda Aprobado y sale el recibo</text>
+                    <text class="s" x="580" y="314" text-anchor="middle">C-2 paga el carnet · C-4 la guía</text>
                 </svg>
             </div>
-            <figcaption>La guía cobra el total de su cuadro D; si el pescado es de piscicultura, la mitad, porque no sale del río. Carnet, guía y recibo llevan un código de 16 caracteres y su QR para verificarlos en <code>/verificar</code>.</figcaption>
+            <figcaption>La vigencia del carnet (31/12) y de la guía (5 días, contados con hora) se configura en Administración › Vigencias. Una guía aprobada el lunes a las 18:00 vence el sábado a las 18:00. No se registra la llegada de la carga: la guía vale hasta que vence. Cada papel lleva su código de 16 caracteres y su QR para <code>/verificar</code> (paso <span class="id">C-9</span>).</figcaption>
         </figure>
     </section>
 
     <!-- 2. El circuito -->
     <section>
         <div class="intro">
-            <span class="eyebrow">El circuito</span>
+            <span class="eyebrow">El circuito del pago</span>
             <h2>Los mismos pasos para el carnet y la guía</h2>
-            <p>Los dos nacen pendientes, se cobran, se presentan y alguien los firma. Recién aprobados valen y se imprimen. Lo que cambia es cómo terminan.</p>
+            <p>Los dos nacen pendientes, con su cobro (la «liquidación») ya registrado en SIREB, y se aprueban solos cuando SIREB lo da por pagado. Es el mismo circuito que en la rama del pescador.</p>
         </div>
         <figure>
             <div class="lienzo">
-                <svg viewBox="0 0 980 300" role="img" aria-label="Circuito de estados: pendiente, se envía con el monto cubierto y sale el recibo, en revisión, se aprueba con las boletas validadas, aprobado. Desde pendiente se elimina; desde en revisión se rechaza y vuelve a pendiente. La guía aprobada se cierra al llegar la carga o se anula; el carnet aprobado vence o se revoca.">
+                <svg viewBox="0 0 880 330" role="img" aria-label="Circuito: pendiente pasa a aprobado cuando SIREB da la liquidación por pagada, y sale el recibo. Si vence el plazo de pago sigue pendiente y se genera una nueva liquidación. Una pendiente se elimina anulando la liquidación, salvo que tenga un pago cargado; si es una guía, devuelve los kilos al pescador. Un aprobado puede revocarse, tener un pago observado sin dejar de estar aprobado, o pasar su fecha y dejar de valer sin cambiar de estado.">
                     <defs>
                         <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker>
                         <marker id="gm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-mal" d="M0 0 L10 5 L0 10 z"/></marker>
                     </defs>
 
-                    <rect class="nd" x="30" y="100" width="150" height="44" rx="22"/>
-                    <text class="t" x="105" y="127" text-anchor="middle">Pendiente</text>
+                    <text class="lab" x="30" y="40">venció el plazo de pago (5 días):</text>
+                    <text class="s" x="30" y="56">sigue pendiente · «Generar nueva liquidación»</text>
+                    <path class="e" d="M80 140 C80 78, 150 78, 150 136" marker-end="url(#g)"/>
 
-                    <path class="e" d="M180 122 H326" marker-end="url(#g)"/>
-                    <text class="lab" x="253" y="112" text-anchor="middle">enviar</text>
-                    <text class="s" x="253" y="140" text-anchor="middle">monto cubierto</text>
-                    <text class="lab-oro" x="253" y="156" text-anchor="middle">sale el recibo</text>
+                    <rect class="nd" x="30" y="140" width="170" height="48" rx="24"/>
+                    <text class="t" x="115" y="169" text-anchor="middle">Pendiente</text>
 
-                    <rect class="nd" x="330" y="100" width="150" height="44" rx="22"/>
-                    <text class="t" x="405" y="127" text-anchor="middle">En revisión</text>
+                    <path class="e" d="M200 164 H396" marker-end="url(#g)"/>
+                    <text class="lab" x="298" y="154" text-anchor="middle">SIREB: «pagada»</text>
+                    <text class="s" x="298" y="182" text-anchor="middle">QR pagado o boleta validada</text>
+                    <text class="lab-oro" x="298" y="200" text-anchor="middle">sale el recibo</text>
 
-                    <path class="e" d="M480 122 H626" marker-end="url(#g)"/>
-                    <text class="lab" x="553" y="112" text-anchor="middle">aprobar (firma)</text>
-                    <text class="s" x="553" y="140" text-anchor="middle">boletas validadas</text>
+                    <rect class="nd-on" x="400" y="140" width="170" height="48" rx="24"/>
+                    <text class="t-on" x="485" y="169" text-anchor="middle">Aprobado</text>
 
-                    <rect class="nd-on" x="630" y="100" width="150" height="44" rx="22"/>
-                    <text class="t-on" x="705" y="127" text-anchor="middle">Aprobado</text>
+                    <path class="e" d="M115 188 V266" marker-end="url(#g)"/>
+                    <text class="lab" x="127" y="222">eliminar · con motivo</text>
+                    <text class="s" x="127" y="238">anula la liquidación; la guía</text>
+                    <text class="s" x="127" y="254">devuelve los kilos al pescador</text>
+                    <rect class="nd-fin" x="30" y="270" width="170" height="44" rx="22"/>
+                    <text class="t" x="115" y="297" text-anchor="middle">Eliminado</text>
 
-                    <path class="e-mal" d="M400 144 C400 215, 160 215, 160 148" marker-end="url(#gm)"/>
-                    <text class="lab" x="280" y="226" text-anchor="middle">rechazar · con motivo</text>
+                    <path class="e-mal" d="M570 152 L646 84" marker-end="url(#gm)"/>
+                    <path class="e" d="M570 164 H646" marker-end="url(#g)"/>
+                    <path class="e" d="M570 176 L646 244" marker-end="url(#g)"/>
 
-                    <path class="e" d="M105 144 V236" marker-end="url(#g)"/>
-                    <text class="lab" x="97" y="186" text-anchor="end">eliminar</text>
-                    <text class="s" x="97" y="201" text-anchor="end">con motivo</text>
-                    <rect class="nd-fin" x="30" y="240" width="150" height="44" rx="22"/>
-                    <text class="t" x="105" y="267" text-anchor="middle">Eliminado</text>
+                    <rect class="nd-mal" x="650" y="52" width="210" height="56" rx="12"/>
+                    <text class="t-sm" x="755" y="76" text-anchor="middle">Revocado</text>
+                    <text class="s" x="755" y="95" text-anchor="middle">motivo · la guía NO devuelve kilos</text>
 
-                    <path class="e" d="M780 116 L826 62" marker-end="url(#g)"/>
-                    <path class="e" d="M780 122 H826" marker-end="url(#g)"/>
-                    <path class="e" d="M780 128 L826 182" marker-end="url(#g)"/>
+                    <rect class="nd-clave" x="650" y="136" width="210" height="56" rx="12"/>
+                    <text class="t-sm" x="755" y="160" text-anchor="middle">Pago observado</text>
+                    <text class="s" x="755" y="179" text-anchor="middle">sigue aprobado · aviso en el panel</text>
 
-                    <rect class="nd-bien" x="830" y="40" width="140" height="44" rx="12"/>
-                    <text class="t-sm" x="900" y="58" text-anchor="middle">Cerrada · guía</text>
-                    <text class="s" x="900" y="74" text-anchor="middle">llegó la carga</text>
-
-                    <rect class="nd-mal" x="830" y="100" width="140" height="44" rx="12"/>
-                    <text class="t-sm" x="900" y="118" text-anchor="middle">Anulada · guía</text>
-                    <text class="s" x="900" y="134" text-anchor="middle">con motivo · sin vuelta</text>
-
-                    <rect class="nd-fin" x="830" y="160" width="140" height="44" rx="12"/>
-                    <text class="t-sm" x="900" y="178" text-anchor="middle">Vencido / revocado</text>
-                    <text class="s" x="900" y="194" text-anchor="middle">carnet</text>
+                    <rect class="nd-fin" x="650" y="220" width="210" height="56" rx="12"/>
+                    <text class="t-sm" x="755" y="244" text-anchor="middle">Pasa su fecha</text>
+                    <text class="s" x="755" y="263" text-anchor="middle">sigue «aprobado», pero ya no vale</text>
                 </svg>
             </div>
-            <figcaption>Pendiente es un borrador: se edita y se elimina, siempre que no tenga depósitos cargados. Eliminar es sobre el borrador, donde nunca hubo papel; anular es sobre una guía ya firmada, cuyo papel está en la calle. Las dos queman el número del talonario.</figcaption>
-        </figure>
-
-        <figure>
-            <div class="lienzo chico">
-                <svg viewBox="0 0 640 170" role="img" aria-label="Control de cada depósito: pendiente pasa a validado si la boleta cuadra con el banco, o a observado si no; un observado se corrige y vuelve a pendiente.">
-                    <defs>
-                        <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker>
-                        <marker id="hm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-mal" d="M0 0 L10 5 L0 10 z"/></marker>
-                    </defs>
-                    <text class="lab" x="20" y="24">Control de cada depósito (en revisión)</text>
-                    <rect class="nd" x="20" y="64" width="140" height="40" rx="20"/>
-                    <text class="t" x="90" y="89" text-anchor="middle">Pendiente</text>
-                    <path class="e" d="M160 76 L326 50" marker-end="url(#h)"/>
-                    <text class="s" x="236" y="50" text-anchor="middle">cuadra con el banco</text>
-                    <path class="e" d="M160 92 L326 118" marker-end="url(#h)"/>
-                    <text class="s" x="236" y="128" text-anchor="middle">no cuadra</text>
-                    <rect class="nd-bien" x="330" y="28" width="140" height="40" rx="20"/>
-                    <text class="t" x="400" y="53" text-anchor="middle">Validado</text>
-                    <rect class="nd-mal" x="330" y="98" width="140" height="40" rx="20"/>
-                    <text class="t" x="400" y="123" text-anchor="middle">Observado</text>
-                    <path class="e-mal" d="M400 138 C400 168, 90 168, 90 108" marker-end="url(#hm)"/>
-                    <text class="lab" x="500" y="123">corregir</text>
-                    <text class="s" x="500" y="139">vuelve a pendiente</text>
-                </svg>
-            </div>
-            <figcaption>Sin todas las boletas validadas no se aprueba. Un observado no se valida directo: primero se corrige. Quién cargó y quién validó quedan registrados.</figcaption>
+            <figcaption>Una pendiente con una boleta cargada no se elimina mientras Recaudaciones la revisa. Revocar una guía no toca el carnet. Se paga por QR o por depósito: ventanilla carga la boleta con el banco elegido de la lista de SIREB (o «Otro») y la valida Recaudaciones.</figcaption>
         </figure>
     </section>
 
-    <!-- 3. La guía por dentro -->
+    <!-- 3. A quién se le compra -->
+    <section>
+        <div class="intro">
+            <span class="eyebrow">A quién se le compra</span>
+            <h2>El pescador de la guía tiene que estar habilitado</h2>
+            <p>La guía declara a qué pescador le compró el pescado y de qué autorización. Se controla igual en el panel, el portal web y la app.</p>
+        </div>
+        <div class="tabla">
+            <table>
+                <thead><tr><th>El pescador…</th><th>¿Se le compra?</th><th>Por qué</th></tr></thead>
+                <tbody>
+                    <tr><td>Tiene la autorización aprobada y en fecha, y pagó al menos un permiso de faena</td><td class="si-t">Sí</td><td>Cumple todo.</td></tr>
+                    <tr><td>Su única faena pagada ya venció, o fue revocada</td><td class="si-t">Sí</td><td>Cuenta toda faena que llegó a pagarse, esté como esté hoy.</td></tr>
+                    <tr><td>Solo tiene faenas pendientes de pago, o ninguna</td><td class="no-t">No</td><td>«Nunca pagó un permiso de faena».</td></tr>
+                    <tr><td>Tiene la autorización pendiente, vencida o revocada</td><td class="no-t">No</td><td>La autorización sigue mandando, aunque tenga faenas pagadas.</td></tr>
+                    <tr><td>Tiene menos kilos disponibles que los de la guía</td><td class="no-t">No</td><td>Se frena: «solo tiene N kg disponibles».</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Los kilos <strong>se descuentan al registrar</strong> la guía, aunque todavía no esté pagada. Eliminar una guía pendiente los devuelve; revocar una aprobada, no (el pescado ya viajó). Corregirla devuelve los kilos viejos y descuenta los nuevos. El ejemplo, paso a paso, está en el flujo del pescador.</p>
+    </section>
+
+    <!-- 4. La guía por dentro -->
     <section>
         <div class="intro">
             <span class="eyebrow">La guía por dentro</span>
             <h2>Lo que ampara cada traslado</h2>
-            <p>La guía calca el talonario del SEDAG bloque por bloque. Todo lo carga ventanilla, menos el número y las fechas, que los pone el sistema.</p>
         </div>
         <div class="grilla">
             <div class="regla">
                 <h3>Ruta</h3>
-                <p>Origen y destino, cada uno con departamento, provincia y distrito o cuenca.</p>
+                <p>Origen y destino se eligen de Territorio: departamento → provincia → municipio → localidad, cada uno del de arriba, más el lugar escrito (puerto, mercado o comunidad). Se piden los cuatro niveles en todo el país.</p>
+                <div class="dato"><span class="chip">obligatorio</span><span class="chip">se imprime</span></div>
             </div>
             <div class="regla">
                 <h3>Transporte</h3>
-                <p>El medio (fluvial, aéreo o terrestre), el vehículo con su placa y la capacidad máxima.</p>
+                <p>Medio, vehículo, nombre, placa y capacidad (mayor que 0). Solo las observaciones son opcionales.</p>
+                <div class="dato"><span class="chip">obligatorio</span></div>
             </div>
             <div class="regla">
-                <h3>Carga</h3>
-                <p>Una fila por producto, elegido del catálogo de productos hidrobiológicos, con su condición (fresco, congelado, seco, sal preso, vivos…) y los kilos. El peso total de la guía es la suma de esas filas.</p>
+                <h3>Productos (cuadro D)</h3>
+                <p>Cada renglón elige un producto, que es una tarifa de SIREB con su precio por kilo (desde 0,20 Bs). Lo que se cobra es la suma: 200 kg de surubí a 0,50 + 100 kg de sábalo a 0,20 = 120 Bs.</p>
+                <div class="dato"><span class="chip">kg × precio</span><span class="chip">precio congelado</span></div>
             </div>
             <div class="regla">
-                <h3>Lo que se cobra</h3>
-                <p>Cada producto tiene su tasa por kilo en el catálogo (desde 0,20 Bs). La guía cobra la suma de kilos × precio de su cuadro D. Ejemplo: 200 kg de surubí a 0,50 más 100 kg de sábalo a 0,20 son 120 Bs.</p>
-                <div class="dato"><span class="chip">total del cuadro D</span></div>
+                <h3>Lo entregado no cambia</h3>
+                <p>Nombre, precio y monto de cada producto se copian a la guía al registrarla: cambiar el catálogo después no mueve lo cobrado ni el papel. Corregir una guía pendiente sí recalcula.</p>
+            </div>
+            <div class="regla">
+                <h3>Validez</h3>
+                <p>Una guía aprobada vale si está en fecha y el titular tiene un carnet de comercializador vigente: el suyo o el que lo reemplazó. Sin carnet vigente, figura «Sin efecto».</p>
             </div>
             <div class="regla">
                 <h3>Piscicultura</h3>
-                <p>Si el pescado viene de criadero, se cobra la mitad del total. El monto queda guardado en la guía: cambiar el catálogo después no mueve lo que se cobró.</p>
-                <div class="dato"><span class="chip">120 Bs → 60 Bs</span></div>
-            </div>
-            <div class="regla">
-                <h3>Vigencia</h3>
-                <p>La firma escribe las fechas: vale 5 días contados con hora. Firmada el lunes a las 18:00, vence el sábado a las 18:00.</p>
-                <div class="dato"><span class="chip">5 días</span></div>
-            </div>
-            <div class="regla">
-                <h3>Cierre</h3>
-                <p>Cuando la carga llega a destino, la guía se cierra. Al cerrarla se puede corregir el peso con el de la balanza.</p>
-            </div>
-            <div class="regla">
-                <h3>Catálogo de productos</h3>
-                <p>Nombre, precio por kilo y estado, en Catálogos → Productos. Un producto inactivo no se elige en una guía nueva; cambiar el catálogo no toca las guías ya emitidas.</p>
-                <div class="dato"><span class="chip">parametrizado</span></div>
+                <p>Una guía de criadero no lleva pescador ni descuenta kilos, y cobra la mitad. Hoy la casilla está oculta: toda guía pide pescador.</p>
             </div>
         </div>
     </section>
 
-    <!-- 4. Reglas -->
+    <!-- 5. Dónde se pide -->
     <section>
         <div class="intro">
-            <span class="eyebrow">Reglas que no se cruzan</span>
-            <h2>Lo que el sistema hace cumplir</h2>
+            <span class="eyebrow">Dónde se pide</span>
+            <h2>Ventanilla, portal web y app</h2>
+            <p>Lo pedido en línea sigue el mismo circuito y las mismas reglas que en ventanilla. Cada trámite queda marcado con su origen: Ventanilla SEDAG, Portal web o App BeniDigital.</p>
         </div>
-        <div class="grilla">
-            <div class="regla">
-                <h3>Beneficiario</h3>
-                <p>Se identifica por su C.I., con complemento y lugar de expedición. La misma persona puede ser además pescador: son dos carnets distintos.</p>
-            </div>
-            <div class="regla">
-                <h3>Carnet de comercializador</h3>
-                <p>Nunca lleva autorización de pesca. Uno vigente por actividad, con el aval de una asociación. Vence el 31/12 de la gestión.</p>
-                <div class="dato"><span class="chip">anual</span><span class="chip">precio del tipo de carnet</span></div>
-            </div>
-            <div class="regla">
-                <h3>Guía única de transporte</h3>
-                <p>Solo desde un carnet de comercializador vigente, y vale mientras el titular tenga uno. El número lo pone el sistema, continuo como el talonario. No controla kilos contra ningún cupo. Anular es solo para la guía aprobada, y no toca el carnet.</p>
-                <div class="dato"><span class="chip">N° correlativo</span></div>
-            </div>
-            <div class="regla">
-                <h3>Revocar el carnet</h3>
-                <p>Da de baja la credencial, con motivo, sin reescribir sus guías. Pero una guía vale solo si el titular tiene un carnet vigente: hasta que se apruebe el carnet nuevo, figura «Sin efecto». Aprobado el nuevo, vuelve a valer sola hasta su fecha.</p>
-            </div>
-            <div class="regla">
-                <h3>Recibo</h3>
-                <p>Uno por trámite, con número correlativo continuo que Contabilidad audita. Monto y concepto quedan congelados al emitirse.</p>
-                <div class="dato"><span class="chip">talonario continuo</span></div>
-            </div>
-            <div class="regla">
-                <h3>Verificación pública</h3>
-                <p>Carnet, guía y recibo se consultan sin sesión con su código. Muestra la cédula enmascarada y el estado de hoy.</p>
-                <div class="dato"><span class="chip">/verificar</span></div>
-            </div>
+        <div class="tabla">
+            <table>
+                <thead><tr><th>Trámite</th><th>Ventanilla (panel)</th><th>Portal web (/mi-cuenta)</th><th>App BeniDigital</th></tr></thead>
+                <tbody>
+                    <tr><td>Carnet de comercializador</td><td class="si-t">Sí</td><td class="no-t">No</td><td class="no-t">No</td></tr>
+                    <tr><td>Guía Única de Transporte</td><td class="si-t">Sí</td><td class="si-t">Sí, sin tope</td><td class="si-t">Sí, sin tope</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>El titular puede <strong>anular</strong> desde el portal o la app la guía que pidió en línea, si sigue pendiente y no tiene un pago cargado: los kilos vuelven al pescador. Lo registrado en ventanilla lo elimina el panel.</p>
+    </section>
+
+    <!-- 6. Qué probar -->
+    <section>
+        <div class="intro">
+            <span class="eyebrow">Para la mesa de ayuda</span>
+            <h2>Qué probar en cada paso</h2>
+            <p>Los casos con «·b» son las pruebas de lo que el sistema tiene que <strong>impedir</strong>. Para las guías hace falta un pescador con la autorización aprobada y al menos una faena pagada (ver el flujo del pescador, pasos <span class="id">P-1</span> a <span class="id">P-6</span>).</p>
+        </div>
+        <div class="tabla">
+            <table>
+                <thead><tr><th>Paso</th><th>Qué hacer</th><th>Qué tiene que pasar</th></tr></thead>
+                <tbody>
+                    <tr><td><span class="id">C-1</span></td><td>Registrar el carnet de comercializador: asociación que avala, foto y cédula.</td><td>Queda pendiente, sin autorización de pesca, con el código para pagar en SIREB.</td></tr>
+                    <tr><td><span class="id">C-1·b</span></td><td>Registrarle otro a quien ya tiene uno de comercializador vigente.</td><td class="no-t">No deja: ya tiene un carnet vigente de la actividad.</td></tr>
+                    <tr><td><span class="id">C-2</span></td><td>Pagarlo por QR («Simular pago» en prueba) o con boleta, y verificar el pago.</td><td>Aprobado, con su número de registro y su recibo. Recién ahí se imprime.</td></tr>
+                    <tr><td><span class="id">C-3</span></td><td>Registrar una guía: pescador y su autorización, ruta, transporte y productos.</td><td>Queda pendiente. El monto es la suma de kg × precio, y los kilos disponibles del pescador bajan en ese momento.</td></tr>
+                    <tr><td><span class="id">C-3·b</span></td><td>Elegir a un pescador sin ninguna faena pagada; pedir más kilos de los que tiene; poner un municipio que no es de la provincia elegida.</td><td class="no-t">No deja, en cada caso con su aviso: «nunca pagó un permiso de faena», «solo tiene N kg disponibles», «el municipio no es de la provincia elegida».</td></tr>
+                    <tr><td><span class="id">C-4</span></td><td>Pagar la guía y verificar el pago.</td><td>Aprobada: vale 5 días desde la hora de aprobación. Se imprime con el pescador y su N° de autorización.</td></tr>
+                    <tr><td><span class="id">C-5</span></td><td>Eliminar una guía pendiente; revocar una aprobada.</td><td>Eliminarla <strong>devuelve</strong> los kilos al pescador; revocarla <strong>no</strong>.</td></tr>
+                    <tr><td><span class="id">C-6</span></td><td>Corregir una guía pendiente cambiando los kilos.</td><td>Devuelve los kilos viejos, descuenta los nuevos y recalcula el monto.</td></tr>
+                    <tr><td><span class="id">C-7</span></td><td>Revocar el carnet del comercializador y registrar uno nuevo.</td><td>Sus guías aprobadas figuran «Sin efecto» hasta que el carnet nuevo se apruebe; después vuelven a valer solas.</td></tr>
+                    <tr><td><span class="id">C-8</span></td><td>Desde el portal o la app, pedir una guía y anularla antes de pagar.</td><td>Se anula y los kilos vuelven. Una guía registrada en ventanilla, o con pago cargado, no se puede anular desde ahí.</td></tr>
+                    <tr><td><span class="id">C-9</span></td><td>Escanear el QR del carnet, la guía o el recibo.</td><td>La página pública muestra el titular, la cédula enmascarada y si vale hoy.</td></tr>
+                </tbody>
+            </table>
         </div>
     </section>
 
-    <footer>Fuente: <code>docs/REGLAS-NEGOCIO.md</code> del proyecto El Pescador, pasos 1, 3, 5, 6 y 7. La rama del pescador está en su propio diagrama.</footer>
+    <footer>Fuente: <code>docs/REGLAS-NEGOCIO.md</code> del proyecto El Pescador, pasos 1, 3 y 5 a 8, y <code>docs/modulos/GUIA-DESCUENTA-CUPO.md</code>. La rama del pescador está en <code>flujo-pescador.html</code>.</footer>
 </main>

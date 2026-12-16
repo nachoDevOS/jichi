@@ -11,6 +11,7 @@ use App\Http\Controllers\Panel\CarnetImpresionController;
 use App\Http\Controllers\Panel\ClaveAppController;
 use App\Http\Controllers\Panel\CuentaPortalController;
 use App\Http\Controllers\Panel\DashboardController;
+use App\Http\Controllers\Panel\EntidadBancariaController;
 use App\Http\Controllers\Panel\FaenaController;
 use App\Http\Controllers\Panel\GuiaController;
 use App\Http\Controllers\Panel\GuiaImpresionController;
@@ -40,6 +41,10 @@ Route::middleware(['auth', 'funcionario'])->prefix('panel')->group(function () {
     Route::get('/dashboard', DashboardController::class)
         ->middleware('permiso:dashboard.ver')
         ->name('dashboard');
+
+    Route::get('/sireb/entidades-bancarias', EntidadBancariaController::class)
+        ->middleware('permiso:aprovechamientos.cargar-pago|carnets.cargar-pago|faenas.cargar-pago|guias.cargar-pago')
+        ->name('sireb.entidades-bancarias');
 
     /*
     | 1. Beneficiarios — la persona, UNA SOLA VEZ

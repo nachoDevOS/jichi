@@ -1,13 +1,16 @@
 import { useForm } from '@inertiajs/react';
 import { AlertTriangle, Banknote, Info, LoaderCircle } from 'lucide-react';
-import { type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { PasosNumerados, ResumenCobro, VentanaPago, type DetallePago } from '@/components/panel/pagos/ventana-pago';
 import { Button } from '@/components/ui/button';
 import { Campo } from '@/components/ui/campo';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { SelectorArchivo } from '@/components/ui/selector-archivo';
 import { useArchivos } from '@/hooks/use-archivos';
-import { bs, cn, fecha, fechaInput } from '@/lib/utils';
+import { bs, fecha, fechaInput } from '@/lib/utils';
+
+type ListaBancos = { bancos: { id: string; nombre: string }[]; disponible: boolean };
 
 /** Lo que acepta SIREB en `archivos[]` (HU-104): sin WEBP. El peso: `comprobantePago`. */
 const TIPOS_COMPROBANTE = { mimes: 'image/jpeg,image/png,application/pdf', mensaje: 'El comprobante tiene que ser una foto JPG o PNG, o un PDF.' };
@@ -35,14 +38,58 @@ export function ModalCargarPago({
     onCerrar: () => void;
 }) {
     const { comprobantePago } = useArchivos();
-    const carga = useForm<{ numero_transaccion: string; banco: string; fecha_deposito: string; comprobante: File | null }>({
+    const [lista, setLista] = useState<ListaBancos | null>(null);
+    const [otro, setOtro] = useState(false);
+    const carga = useForm<{
+        numero_transaccion: string;
+        entidad_bancaria_id: string;
+        banco: string;
+        fecha_deposito: string;
+        comprobante: File | null;
+    }>({
         numero_transaccion: '',
+        entidad_bancaria_id: '',
         banco: '',
         fecha_deposito: fechaInput(new Date()),
         comprobante: null,
     });
 
+    useEffect(() => {
+        if (!abierto) return;
+
+        // Una respuesta tardía de la apertura anterior no debe reemplazar la lista nueva.
+        const consulta = new AbortController();
+        async function pedirBancos() {
+            try {
+                const respuesta = await fetch(route('sireb.entidades-bancarias'), {
+                    headers: { Accept: 'application/json' },
+                    cache: 'no-store',
+                    signal: consulta.signal,
+                });
+                if (!respuesta.ok) throw new Error();
+                const datos: ListaBancos = await respuesta.json();
+                if (!consulta.signal.aborted) setLista(datos);
+            } catch {
+                if (!consulta.signal.aborted) setLista({ bancos: [], disponible: false });
+            }
+        }
+
+        void pedirBancos();
+        return () => consulta.abort();
+    }, [abierto]);
+
+    const escribirBanco = otro || lista?.disponible === false;
+    const errorLista = carga.errors.entidad_bancaria_id ?? (!escribirBanco ? carga.errors.banco : undefined);
+
+    function elegirBanco(valor: string) {
+        setOtro(valor === 'otro');
+        carga.setData({ ...carga.data, entidad_bancaria_id: valor === 'otro' ? '' : valor, banco: '' });
+        carga.clearErrors('entidad_bancaria_id', 'banco');
+    }
+
     function cerrar() {
+        setLista(null);
+        setOtro(false);
         carga.reset();
         carga.clearErrors();
         onCerrar();
@@ -50,6 +97,7 @@ export function ModalCargarPago({
 
     function cargar(e: FormEvent) {
         e.preventDefault();
+        if (!lista || carga.processing) return;
         carga.post(rutaCargar, {
             preserveScroll: true,
             forceFormData: true,
@@ -77,7 +125,7 @@ export function ModalCargarPago({
                     >
                         Cancelar
                     </Button>
-                    <Button key="enviar-carga" type="submit" form="form-cargar-pago" disabled={carga.processing}>
+                    <Button key="enviar-carga" type="submit" form="form-cargar-pago" disabled={!lista || carga.processing}>
                         {carga.processing && <LoaderCircle className="size-4 animate-spin" />}
                         {carga.processing ? 'Cargando…' : 'Cargar boleta'}
                     </Button>
@@ -129,40 +177,40 @@ export function ModalCargarPago({
                         />
                     </Campo>
 
-                    <Campo etiqueta="Banco" htmlFor="banco" error={carga.errors.banco} obligatorio>
-                        {/* Los más usados a un clic; los demás se escriben con sugerencias. */}
-                        <div className="flex flex-wrap gap-1.5">
-                            {BANCOS_FRECUENTES.map((b) => (
-                                <button
-                                    key={b}
-                                    type="button"
-                                    onClick={() => carga.setData('banco', b)}
-                                    aria-pressed={carga.data.banco === b}
-                                    className={cn(
-                                        'rounded-full border px-2.5 py-1 text-xs transition-colors hover:bg-muted',
-                                        carga.data.banco === b &&
-                                            'border-emerald-500 bg-emerald-50 text-emerald-900 hover:bg-emerald-50 dark:bg-emerald-500/15 dark:text-emerald-100',
-                                    )}
-                                >
-                                    {b}
-                                </button>
-                            ))}
-                        </div>
-                        <Input
-                            id="banco"
-                            list="bancos-bolivia"
-                            value={carga.data.banco}
-                            onChange={(e) => carga.setData('banco', e.target.value)}
-                            aria-invalid={Boolean(carga.errors.banco)}
-                            placeholder="O escriba otro banco"
-                            maxLength={100}
-                        />
-                        <datalist id="bancos-bolivia">
-                            {BANCOS.map((b) => (
-                                <option key={b} value={b} />
-                            ))}
-                        </datalist>
-                    </Campo>
+                    {lista?.disponible === false ? (
+                        <p role="status" className="flex items-start gap-2 rounded-lg bg-amber-50 p-2 text-[13px] text-amber-900 dark:bg-amber-500/10 dark:text-amber-100">
+                            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                            No se pudo consultar la lista de bancos de Recaudaciones. Escriba el nombre que figura en la boleta.
+                        </p>
+                    ) : (
+                        <Campo etiqueta="Banco" htmlFor="entidad_bancaria_id" error={errorLista} obligatorio>
+                            <Select
+                                id="entidad_bancaria_id"
+                                value={otro ? 'otro' : carga.data.entidad_bancaria_id}
+                                onChange={(e) => elegirBanco(e.target.value)}
+                                disabled={!lista}
+                                aria-invalid={Boolean(errorLista)}
+                            >
+                                <option value="" disabled>{lista ? 'Elija el banco' : 'Consultando bancos…'}</option>
+                                {lista?.bancos.map((banco) => (
+                                    <option key={banco.id} value={banco.id}>{banco.nombre}</option>
+                                ))}
+                                {lista && <option value="otro">Otro</option>}
+                            </Select>
+                        </Campo>
+                    )}
+
+                    {escribirBanco && (
+                        <Campo etiqueta="Nombre del banco" htmlFor="banco" error={carga.errors.banco} obligatorio>
+                            <Input
+                                id="banco"
+                                value={carga.data.banco}
+                                onChange={(e) => carga.setData('banco', e.target.value)}
+                                aria-invalid={Boolean(carga.errors.banco)}
+                                maxLength={100}
+                            />
+                        </Campo>
+                    )}
 
                     <Campo
                         etiqueta="Fecha del depósito"
@@ -216,26 +264,3 @@ export function ModalCargarPago({
         </VentanaPago>
     );
 }
-
-const BANCOS_FRECUENTES = [
-    'Banco Unión',
-    'Banco Nacional de Bolivia (BNB)',
-    'Banco Mercantil Santa Cruz',
-    'Banco Ganadero',
-];
-
-/** Sugerencias para el campo Banco: se puede escribir otro. */
-const BANCOS = [
-    'Banco Unión',
-    'Banco Nacional de Bolivia (BNB)',
-    'Banco Mercantil Santa Cruz',
-    'Banco de Crédito de Bolivia (BCP)',
-    'Banco Bisa',
-    'Banco Ganadero',
-    'Banco Económico',
-    'Banco Sol',
-    'Banco FIE',
-    'Banco Fortaleza',
-    'Banco Prodem',
-    'Banco PYME de la Comunidad',
-];

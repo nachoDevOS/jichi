@@ -107,6 +107,22 @@ aprobó y emitió el recibo 000015 en el mismo segundo.
 | `TramiteAprobado` (evento de Reverb) + hook `useAprobaciones()` | El aviso flotante de aprobación en todo el panel (ver abajo) |
 | `TramiteAprobadoPortal` + hook `useAprobacionesPortal()` | La escena «¡Su trámite fue aprobado!» en el portal web del titular (ver abajo) |
 
+### Banco del pago manual (16/12/2026)
+
+En autorización, carnet, faena y guía, cada vez que se abre «Cargar pago» se pide
+a Recaudaciones la lista de bancos activos, sin caché. Elija el banco de la boleta
+o seleccione **«Otro»** y escriba el nombre. Si la lista no está disponible, aparece
+un aviso y queda el campo de texto. El envío del pago sigue requiriendo que SIREB responda.
+
+Una vez revisada la liquidación, El Pescador verifica el banco elegido **antes de
+subir el comprobante**. Si ya no existe o está inactivo, pide elegir otro. Si SIREB
+lo rechaza por ese motivo al recibir la boleta, se borra la copia y se muestra el
+mismo aviso. Con «Otro» se envía solo el nombre y se omite la consulta del banco.
+
+Al aprobar, el recibo conserva el nombre y el identificador que devuelve SIREB
+en el pago confirmado. `recibos.entidad_bancaria_id` queda en `null` con «Otro» o QR.
+El identificador es interno y en la ficha se sigue viendo el nombre.
+
 ### Aviso de aprobación en todo el panel (03/12/2026)
 
 Cuando un trámite queda **aprobado**, todos los funcionarios con el panel abierto ven una
@@ -159,5 +175,5 @@ El detalle —contrato con SIREB, reintentos, idempotencia— está en
 
 - **No valida pagos**: lo aprobado es lo que SIREB dio por pagado, con las reglas
   propias de cada documento, que siguen valiendo al aprobar.
-- No guarda la imagen del comprobante: la API de SIREB no la expone.
+- No descarga comprobantes desde SIREB. Conserva una copia de los que ventanilla carga desde El Pescador y SIREB acepta.
 - No cobra en efectivo ni por QR.

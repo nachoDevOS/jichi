@@ -23,6 +23,8 @@ class SirebService
 
     private const RUTA_SERVICIOS = '/api/v1/catalogo/servicios';
 
+    private const RUTA_ENTIDADES_BANCARIAS = '/api/v1/entidades-bancarias';
+
     private const RUTA_LIQUIDACIONES = '/api/v1/liquidaciones';
 
     /** Reintentos de una escritura ante red, timeout o 5xx, siempre con la misma clave. */
@@ -169,6 +171,39 @@ class SirebService
         ];
     }
 
+    /** @return list<array{id: string, nombre: string}> Bancos activos en este momento, sin caché. */
+    public function entidadesBancarias(): array
+    {
+        $datos = $this->get(self::RUTA_ENTIDADES_BANCARIAS)['data'] ?? null;
+
+        if (! is_array($datos) || ! array_is_list($datos)) {
+            throw SirebException::noResponde();
+        }
+
+        $bancos = [];
+        foreach ($datos as $banco) {
+            if (! is_string($banco['id'] ?? null) || ! is_string($banco['nombre'] ?? null)) {
+                throw SirebException::noResponde();
+            }
+
+            $bancos[] = ['id' => $banco['id'], 'nombre' => $banco['nombre']];
+        }
+
+        return $bancos;
+    }
+
+    /** El banco puede haberse inactivado desde que se abrió la lista. Null solo en un 404. */
+    public function entidadBancaria(string $id): ?array
+    {
+        $respuesta = $this->get(self::RUTA_ENTIDADES_BANCARIAS.'/'.$this->id($id));
+
+        if ($respuesta === null) {
+            return null;
+        }
+
+        return is_array($respuesta['data'] ?? null) ? $respuesta['data'] : throw SirebException::noResponde();
+    }
+
     /**
      * Carga la boleta con que se pagó. Queda `pendiente` hasta que la valida un encargado
      * de SIREB. Sin Idempotency-Key, pero reintentar es seguro: un segundo pago da `PAGO_YA_EXISTE`.
@@ -178,17 +213,29 @@ class SirebService
      *
      * @throws SirebException
      */
-    public function registrarPagoManual(string $liquidacionId, string $numeroBoleta, string $entidadBancaria, string $fechaDeposito, array $archivos): array
-    {
+    public function registrarPagoManual(
+        string $liquidacionId,
+        string $numeroBoleta,
+        ?string $entidadBancariaId,
+        ?string $entidadBancaria,
+        string $fechaDeposito,
+        array $archivos,
+    ): array {
         $ruta = self::RUTA_LIQUIDACIONES.'/'.$this->id($liquidacionId).'/pago-manual';
+        $banco = $entidadBancariaId !== null
+            ? ['entidad_bancaria_id' => $entidadBancariaId]
+            : ['entidad_bancaria' => mb_substr((string) $entidadBancaria, 0, 100)];
         $respuesta = $this->enviar('post', $ruta, [
             'numero_boleta' => mb_substr($numeroBoleta, 0, 50),
-            'entidad_bancaria' => mb_substr($entidadBancaria, 0, 100),
+            ...$banco,
             'fecha_deposito' => $fechaDeposito,
         ], reintentos: self::REINTENTOS, archivos: $archivos);
 
         if (in_array($respuesta->status(), [404, 422], true)) {
-            throw SirebException::liquidacionRechazada((string) $respuesta->json('codigo'));
+            throw SirebException::liquidacionRechazada(
+                (string) $respuesta->json('codigo'),
+                $respuesta->status() === 422 ? (array) $respuesta->json('detalles') : [],
+            );
         }
 
         return $this->cuerpo($respuesta, $ruta)['data'] ?? [];

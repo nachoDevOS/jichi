@@ -60,6 +60,8 @@ llegan servicios del SEDAG**, nunca los de otras dependencias.
 | `catalogoCrudo($pagina)` | `GET /api/v1/catalogo/servicios?pagina=N&por_pagina=100&tarifas=todas` | **Una página**, tal cual: `data` + `meta` | No | `SirebException` |
 | `servicios($refrescar)` | El mismo, **una llamada por página** | **Todos** los servicios con sus tarifas, en una lista | 2 min | `SirebException` |
 | `serviciosSiResponde()` | Igual que `servicios()` | La lista, o `null` | 2 min | `null` |
+| `entidadesBancarias()` | `GET /api/v1/entidades-bancarias` | Bancos activos, ordenados por nombre y sin paginar. Solo `id` y `nombre` | No | `SirebException` |
+| `entidadBancaria($id)` | `GET /api/v1/entidades-bancarias/{id}` | Banco con su estado actual o `null` en un 404 | No | `SirebException` |
 | `tarifa($servicio, $tarifa)` | `GET /api/v1/catalogo/servicios/{servicio}/tarifas/{tarifa}` | **Una** tarifa con su `estado`, `monto` y el `servicio` adentro, o `null` si SIREB responde 404 | No: estado y precio de ahora | `SirebException` |
 | `qrDePago($liquidacion)` | `POST /api/v1/liquidaciones/{id}/qr` | El QR (`imagen`, `transaccion_id`, `vence_en`, `simulado`), o `null` con `503 PAGO_QR_NO_DISPONIBLE` | No (SIREB devuelve el mismo mientras vale) | `SirebException` |
 | `simularPagoQr($liquidacion, $transaccion)` | `POST …/qr/simular-pago` | La liquidación `pagada`. Solo en test | No | `SirebException` |
@@ -370,13 +372,25 @@ El [QR para pagar](PAGO-QR.md) sigue a cargo de SIREB.
 `CargarPagoService::cargar()` **solo carga**: valida un encargado de SIREB y
 aprueba `ConfirmarPagoService`, como siempre.
 
+**Banco del pago manual (16/12/2026).** Cada apertura consulta
+`GET /panel/sireb/entidades-bancarias` con cualquiera de los cuatro permisos de carga.
+El panel pide a SIREB la lista de bancos activos en ese instante, sin caché.
+«Otro» permite escribir el nombre de la boleta. Si la lista falla, el panel responde
+200 con `{"bancos":[],"disponible":false}` y la ventana muestra un aviso y el campo de texto.
+
+Al guardar, el servicio sigue este orden.
+
 1. Consulta `GET /liquidaciones/{id}`. Se carga **solo** sin ningún pago y con la
    liquidación `pendiente`, o **`vencida` si el depósito se hizo hasta el día de su
    vencimiento** (03/12/2026; el día de Bolivia, de `fecha_vencimiento`). Ni pagada ni
    anulada. Si no, no carga y corre `verificar()` para poner la ficha al día.
-2. `POST /liquidaciones/{id}/pago-manual` en **`multipart/form-data`** (HU-104 de SIREB,
+2. Con un banco de la lista consulta `GET /api/v1/entidades-bancarias/{id}` **antes de subir el
+   comprobante**. Un 404 o cualquier estado distinto de `activo` detiene la carga y pide elegir
+   otro banco. Si falla la consulta, avisa que Recaudaciones no responde. «Otro» omite esta consulta.
+3. `POST /liquidaciones/{id}/pago-manual` en **`multipart/form-data`** (HU-104 de SIREB,
    03/12/2026; antes JSON) con `numero_boleta` (el «N° de transacción», 50),
-   `entidad_bancaria` (100), `fecha_deposito` (el día de la boleta, no futuro) y el
+   **solo uno** de `entidad_bancaria_id` (UUID, tiene prioridad) o `entidad_bancaria`
+   (nombre escrito en «Otro», hasta 100 caracteres), `fecha_deposito` (el día de la boleta, no futuro) y el
    **comprobante obligatorio** en `archivos[]`: **uno solo** (SIREB acepta hasta 5; acá se
    pidió uno, 04/12/2026), JPG, PNG o PDF —**sin WEBP**—. Su peso lo dice
    `PESCADOR_COMPROBANTE_PAGO_MAX_KB` (5120 = 5 MB; `archivos.comprobante_pago_max_kb`): **se
@@ -389,17 +403,25 @@ aprueba `ConfirmarPagoService`, como siempre.
    a `pagos/`; la ruta queda en `sireb_envio.comprobante` y se borra si SIREB no lo
    toma. (El viejo `comprobante_url` nunca estuvo en el contrato: SIREB lo ignoraba.) Sin
    `Idempotency-Key`: reintentar es seguro porque un segundo pago da `422 PAGO_YA_EXISTE`.
-3. 201 → guarda el pago en `sireb_envio.pago` y la ficha lo muestra «Por validar».
+4. 201 → guarda el pago en `sireb_envio.pago` y la ficha lo muestra «Por validar».
    422 → un mensaje por código (`BOLETA_REPETIDA`: «ese N° ya está en otro pago»;
    `PAGO_YA_EXISTE`, `LIQUIDACION_NO_PAGABLE`, `SOLICITUD_INVALIDA`). Sin respuesta → no
-   carga y vuelve a consultar.
+   carga y vuelve a consultar. Si llega un 422 con `detalles.entidad_bancaria_id`,
+   el servicio borra la copia y muestra el mismo aviso que en el paso 2.
+
+> No se cargó el pago: ese banco ya no está habilitado en Recaudaciones. Elija otro de la lista.
+
+Al aprobar, `ConfirmarPagoService` copia del pago confirmado de `GET /liquidaciones/{id}`
+el nombre en `recibos.entidad_bancaria` y el UUID en `recibos.entidad_bancaria_id`.
+Así queda el banco informado por SIREB aunque cambie el catálogo. El UUID queda en
+`null` para «Otro» y QR.
 
 **Vencida con un depósito cargado no está «caída»** (`liquidacionCaida()` devuelve null):
 el comando y el portal la siguen consultando, no se ofrece «Generar nueva liquidación» y,
 cuando SIREB la valida, se aprueba como siempre. La ficha muestra hasta qué día vale el
 depósito (`sireb.vence`) y el botón «Ya depositó a tiempo: cargar la boleta».
 
-Pruebas: `tests/Feature/Pagos/CargarPagoTest.php` (7).
+Las pruebas están en `tests/Feature/Pagos/CargarPagoTest.php` y `EntidadesBancariasTest.php`.
 
 `puede_cargar_pago` (`LiquidableSireb::puedeCargarPago()`) mira la última consulta
 guardada; la que manda es la del paso 1.
@@ -440,8 +462,8 @@ preguntó (`pago_consultado`: la clave `pago` existe en `sireb_envio`) o «Sin
 verificar» si nunca; con recibo suma «Validado el». **La imagen del comprobante
 NO se puede mostrar:** el contrato de SIREB (`/docs/api/openapi.yaml`) no la
 expone; el `Pago` trae solo `tipo_pago`, `monto_pagado`, `estado`, `fecha_pago`,
-`numero_boleta`, `entidad_bancaria` y `fecha_validacion`; desde noviembre de 2026,
-además, `fecha_deposito` (el día de la boleta: es la que va al recibo) y, en un pago
+`numero_boleta`, `entidad_bancaria`, `entidad_bancaria_id`, `fecha_validacion`,
+`fecha_deposito` (el día de la boleta que va al recibo) y, en un pago
 QR, `medio`, `transaccion_id` y `simulado` (ver [PAGO-QR.md](PAGO-QR.md)).
 
 Si una regla de El Pescador lo frena al aprobar (autorización revocada, kilos), queda

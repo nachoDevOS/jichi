@@ -382,7 +382,14 @@ class GuiaController extends Controller
     public function cargarPago(CargarPagoRequest $request, GuiaMovimiento $guia, CargarPagoService $carga): RedirectResponse
     {
         $datos = $request->validated();
-        $resultado = $carga->cargar($guia, $datos['numero_transaccion'], $datos['banco'], $datos['fecha_deposito'], $request->file('comprobante'));
+        $resultado = $carga->cargar(
+            $guia,
+            $datos['numero_transaccion'],
+            $datos['entidad_bancaria_id'] ?? null,
+            $datos['banco'] ?? null,
+            $datos['fecha_deposito'],
+            $request->file('comprobante'),
+        );
 
         return back()->with($resultado['cargado'] ? 'exito' : 'aviso', $resultado['mensaje']);
     }

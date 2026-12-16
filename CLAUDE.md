@@ -344,13 +344,13 @@ El procedimiento detallado está en
 ## Verificar antes de dar algo por terminado
 
 ```sh
-php artisan test        # las 410 pruebas con servicios simulados, sin salir a la red
+php artisan test        # las 426 pruebas con servicios simulados, sin salir a la red
 npx tsc --noEmit        # tipos de TypeScript
 ./vendor/bin/pint       # formato del PHP
 npm run build           # que el frontend compile
 ```
 
-> **Las pruebas de hoy son 410** (15/12/2026, incluidas las de MAMORE, el QR con liquidación y la compatibilidad con BeniDigital). Empezaron el 13/10/2026 con 29, solo
+> **Las pruebas de hoy son 426** (16/12/2026, incluidas las de bancos de SIREB para el pago manual). Empezaron el 13/10/2026 con 29, solo
 > de la guía; el pago por QR, el webhook y el pago observado están en `tests/Feature/Pagos/`. Las
 > 92 del 12/10/2026 **nunca se commitearon y se perdieron**: la carpeta `tests/`
 > no existía. **`tests/` va en el commit, siempre.** Corren sobre SQLite en

@@ -24,7 +24,8 @@ class CargarPagoRequest extends FormRequest
     {
         return [
             'numero_transaccion' => ['required', 'string', 'max:50'],
-            'banco' => ['required', 'string', 'max:100'],
+            'entidad_bancaria_id' => ['nullable', 'uuid'],
+            'banco' => ['required_without:entidad_bancaria_id', 'nullable', 'string', 'max:100'],
             // Un DÍA de Bolivia: SIREB rechaza uno futuro. El de antes de la emisión lo decide SIREB.
             'fecha_deposito' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'comprobante' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:'.config('pescador.archivos.comprobante_pago_max_kb')],
@@ -39,7 +40,8 @@ class CargarPagoRequest extends FormRequest
         return [
             'numero_transaccion.required' => 'Indique el N° de transacción del depósito.',
             'numero_transaccion.max' => 'El N° de transacción no puede pasar de 50 caracteres.',
-            'banco.required' => 'Indique el banco donde se pagó.',
+            'entidad_bancaria_id.uuid' => 'Elija un banco válido de la lista.',
+            'banco.required_without' => 'Elija el banco de la lista o escriba el nombre en "Otro".',
             'banco.max' => 'El banco no puede pasar de 100 caracteres.',
             'fecha_deposito.required' => 'Indique la fecha del depósito que figura en la boleta.',
             'fecha_deposito.date_format' => 'La fecha del depósito no es válida.',
@@ -53,9 +55,14 @@ class CargarPagoRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $banco = $this->filled('entidad_bancaria_id') ? null : $this->input('banco');
+        if (is_string($banco)) {
+            $banco = trim($banco);
+        }
+
         $this->merge([
             'numero_transaccion' => trim((string) $this->input('numero_transaccion')),
-            'banco' => trim((string) $this->input('banco')),
+            'banco' => $banco === '' ? null : $banco,
         ]);
     }
 }

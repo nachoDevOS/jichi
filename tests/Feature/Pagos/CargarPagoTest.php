@@ -7,10 +7,13 @@ use App\Models\Carnet;
 use App\Models\PermisoFaena;
 use App\Models\User;
 use App\Services\ConfirmarPagoService;
+use App\Sireb\SirebService;
 use App\Support\ApiApp\ResumenPortal;
 use Database\Seeders\RolPermisoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\Concerns\PescadorDePrueba;
@@ -25,6 +28,8 @@ use Tests\TestCase;
 class CargarPagoTest extends TestCase
 {
     use PescadorDePrueba, RefreshDatabase, SirebFalso;
+
+    private const AVISO_BANCO = 'No se cargó el pago: ese banco ya no está habilitado en Recaudaciones. Elija otro de la lista.';
 
     private User $pescador;
 
@@ -57,10 +62,127 @@ class CargarPagoTest extends TestCase
         $this->assertSame(['boleta.pdf'], $this->pagosCargados[0]['archivos']);
         $this->assertSame(now()->toDateString(), $this->pagosCargados[0]['fecha_deposito']);
         $this->assertSame('884512', $this->pagosCargados[0]['numero_boleta']);
+        $this->assertSame(self::BANCO_UNION, $this->pagosCargados[0]['entidad_bancaria_id']);
+        $this->assertArrayNotHasKey('entidad_bancaria', $this->pagosCargados[0]);
+        Http::assertSent(fn (Request $pedido) => $pedido->method() === 'GET'
+            && str_ends_with($pedido->url(), '/api/v1/entidades-bancarias/'.self::BANCO_UNION));
 
         $faena->refresh();
         $this->assertSame('pendiente', $faena->sireb_envio['pago']['estado']);
+        $this->assertSame('Banco Unión', $faena->sireb_envio['pago']['entidad_bancaria']);
+        $this->assertSame(self::BANCO_UNION, $faena->sireb_envio['pago']['entidad_bancaria_id']);
         Storage::disk('public')->assertExists($faena->sireb_envio['comprobante']);
+    }
+
+    public function test_otro_manda_solo_el_nombre_sin_consultar_el_banco(): void
+    {
+        $faena = $this->faena();
+        $this->bancosSireb = null;
+
+        $this->cargar($faena, ['entidad_bancaria_id' => null, 'banco' => '  Cooperativa del Beni  '])
+            ->assertSessionHas('exito');
+
+        Http::assertNotSent(fn (Request $pedido) => str_contains($pedido->url(), '/entidades-bancarias'));
+        $this->assertSame('Cooperativa del Beni', $this->pagosCargados[0]['entidad_bancaria']);
+        $this->assertArrayNotHasKey('entidad_bancaria_id', $this->pagosCargados[0]);
+        $this->confirmarPagoEnSireb($faena->sireb_liquidacion_id);
+        app(ConfirmarPagoService::class)->verificar($faena);
+        $recibo = $faena->refresh()->recibo;
+        $this->assertSame('Cooperativa del Beni', $recibo->entidad_bancaria);
+        $this->assertNull($recibo->entidad_bancaria_id);
+    }
+
+    public function test_con_id_se_ignora_el_texto_aunque_supere_el_tope(): void
+    {
+        $this->cargar($this->faena(), ['entidad_bancaria_id' => self::BANCO_GANADERO, 'banco' => str_repeat('x', 101)])
+            ->assertSessionHas('exito');
+
+        $this->assertSame(self::BANCO_GANADERO, $this->pagosCargados[0]['entidad_bancaria_id']);
+        $this->assertArrayNotHasKey('entidad_bancaria', $this->pagosCargados[0]);
+    }
+
+    public function test_sin_banco_o_con_datos_invalidos_no_se_consulta_sireb(): void
+    {
+        $faena = $this->faena();
+        $antes = Http::recorded()->count();
+        $mensaje = 'Elija el banco de la lista o escriba el nombre en "Otro".';
+
+        $this->cargar($faena, ['entidad_bancaria_id' => null])->assertSessionHasErrors(['banco' => $mensaje]);
+        $this->cargar($faena, ['entidad_bancaria_id' => '', 'banco' => '   '])->assertSessionHasErrors(['banco' => $mensaje]);
+        $this->cargar($faena, ['entidad_bancaria_id' => null, 'banco' => str_repeat('x', 101)])->assertSessionHasErrors('banco');
+        $this->cargar($faena, ['entidad_bancaria_id' => 'invalido'])->assertSessionHasErrors('entidad_bancaria_id');
+
+        Http::assertSentCount($antes);
+    }
+
+    public function test_banco_inactivo_frena_antes_de_subir_el_comprobante(): void
+    {
+        $this->cargar($this->faena(), ['entidad_bancaria_id' => self::BANCO_INACTIVO])
+            ->assertSessionHas('aviso', self::AVISO_BANCO);
+
+        $this->assertSame([], $this->pagosCargados);
+        $this->assertSame([], Storage::disk('public')->allFiles('pagos'));
+    }
+
+    public function test_banco_no_encontrado_frena_antes_de_subir_el_comprobante(): void
+    {
+        $this->cargar($this->faena(), ['entidad_bancaria_id' => '01a0f40b-0000-7000-8000-00000000b099'])
+            ->assertSessionHas('aviso', self::AVISO_BANCO);
+
+        $this->assertSame([], $this->pagosCargados);
+        $this->assertSame([], Storage::disk('public')->allFiles('pagos'));
+    }
+
+    public function test_si_no_responde_la_consulta_del_banco_no_se_carga_el_pago(): void
+    {
+        $this->bancosSireb = null;
+        $this->cargar($this->faena())->assertSessionHas('aviso',
+            'No se cargó el pago: Recaudaciones no responde en este momento. Espere unos minutos y vuelva a intentarlo.');
+
+        $this->assertSame([], $this->pagosCargados);
+        $this->assertSame([], Storage::disk('public')->allFiles('pagos'));
+    }
+
+    public function test_si_el_banco_se_inactiva_al_enviar_el_422_avisa_y_se_borra_la_copia(): void
+    {
+        $faena = $this->faena();
+        $this->inactivarBancoTrasConsulta = true;
+
+        $this->cargar($faena)->assertSessionHas('aviso', self::AVISO_BANCO);
+
+        $this->assertCount(1, $this->pagosCargados);
+        $this->assertSame([], Storage::disk('public')->allFiles('pagos'));
+        $this->assertNull($faena->refresh()->sireb_envio['pago'] ?? null);
+    }
+
+    public function test_el_recibo_copia_el_nombre_y_el_id_del_pago_confirmado_en_sireb(): void
+    {
+        $faena = $this->faena();
+        $this->cargar($faena)->assertSessionHas('exito');
+
+        // Tesorería corrigió el banco antes de confirmar el pago.
+        $id = $faena->sireb_liquidacion_id;
+        $this->confirmarPagoEnSireb($id, banco: 'Banco Ganadero');
+        $this->liquidaciones[$id]['pago']['entidad_bancaria_id'] = self::BANCO_GANADERO;
+        app(ConfirmarPagoService::class)->verificar($faena);
+
+        $recibo = $faena->refresh()->recibo;
+        $this->assertSame('Banco Ganadero', $recibo->entidad_bancaria);
+        $this->assertSame(self::BANCO_GANADERO, $recibo->entidad_bancaria_id);
+    }
+
+    public function test_el_recibo_de_un_pago_qr_queda_sin_id_de_banco(): void
+    {
+        $faena = $this->faena();
+        $id = $faena->sireb_liquidacion_id;
+        $sireb = app(SirebService::class);
+        $qr = $sireb->qrDePago($id);
+        $sireb->simularPagoQr($id, $qr['transaccion_id']);
+        app(ConfirmarPagoService::class)->verificar($faena);
+
+        $recibo = $faena->refresh()->recibo;
+        $this->assertSame('Pago por QR de prueba', $recibo->entidad_bancaria);
+        $this->assertNull($recibo->entidad_bancaria_id);
     }
 
     public function test_sin_comprobante_no_se_carga_ni_se_llama_a_sireb(): void
@@ -155,6 +277,7 @@ class CargarPagoTest extends TestCase
         $this->cargar($faena, ['fecha_deposito' => now()->subDay()->toDateString()])
             ->assertSessionHas('aviso', fn (string $m): bool => str_contains($m, 'Genere una nueva liquidación'));
 
+        Http::assertNotSent(fn (Request $pedido) => str_contains($pedido->url(), '/entidades-bancarias'));
         $this->assertSame([], $this->pagosCargados);
     }
 
@@ -194,13 +317,16 @@ class CargarPagoTest extends TestCase
 
     private function cargar(PermisoFaena $faena, array $cambios = []): TestResponse
     {
-        return $this->actingAs($this->ventanilla)->post(route('faenas.cargar-pago', $faena), [
+        $datos = [
             'numero_transaccion' => '884512',
-            'banco' => 'Banco Unión',
+            'entidad_bancaria_id' => self::BANCO_UNION,
             'fecha_deposito' => now()->toDateString(),
             'comprobante' => $this->boleta('boleta.jpg'),
             ...$cambios,
-        ]);
+        ];
+
+        return $this->actingAs($this->ventanilla)->post(route('faenas.cargar-pago', $faena),
+            array_filter($datos, fn ($valor) => $valor !== null));
     }
 
     private function boleta(string $nombre, string $tipo = 'image/jpeg'): UploadedFile
