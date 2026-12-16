@@ -12,9 +12,36 @@ BASE = open(f'{RAIZ}/docs/diagramas/flujo-pescador.html', encoding='utf-8').read
 TOKENS = BASE[BASE.index('<link'):BASE.index('* { box-sizing')]
 
 ESTILO = """
-:root { --rec: #6b4fa0; --rec-soft: #efe9f8; --sis: #5a6679; --sis-soft: #eef1f5; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --rec: #b49ae0; --rec-soft: #251d33; --sis: #9aa4b3; --sis-soft: #1f2630; } }
-:root[data-theme="dark"] { --rec: #b49ae0; --rec-soft: #251d33; --sis: #9aa4b3; --sis-soft: #1f2630; }
+:root {
+    /* Paleta del sistema: los ríos del Beni y el dorado institucional (resources/css/app.css). */
+    --rio-profundo: oklch(0.26 0.05 222); --rio: oklch(0.44 0.085 200); --rio-claro: oklch(0.74 0.105 188);
+    --dorado: oklch(0.75 0.107 86);
+    --bg: oklch(0.948 0.012 200); --ink: oklch(0.22 0.025 225); --muted: oklch(0.5 0.022 220);
+    --line: oklch(0.9 0.014 205); --edge: oklch(0.36 0.04 215);
+    --navy: oklch(0.46 0.075 251); --navy-soft: oklch(0.95 0.018 251);
+    --sis: var(--rio); --sis-soft: oklch(0.96 0.022 195);
+    --gold: oklch(0.7 0.11 86); --gold-soft: oklch(0.96 0.035 86); --gold-ink: oklch(0.47 0.09 86);
+    --ok: oklch(0.48 0.115 152); --ok-soft: oklch(0.95 0.035 152);
+    --rec: #6b4fa0; --rec-soft: #efe9f8;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: oklch(0.15 0.01 220); --surface: oklch(0.2 0.014 220); --ink: oklch(0.93 0.01 200); --muted: oklch(0.7 0.02 210);
+    --line: oklch(0.3 0.02 215); --edge: oklch(0.78 0.03 205);
+    --navy: oklch(0.74 0.08 251); --navy-soft: oklch(0.26 0.035 251);
+    --sis: oklch(0.76 0.1 195); --sis-soft: oklch(0.26 0.04 205);
+    --gold: oklch(0.8 0.11 86); --gold-soft: oklch(0.28 0.04 86); --gold-ink: oklch(0.84 0.1 86);
+    --ok: oklch(0.76 0.12 152); --ok-soft: oklch(0.26 0.04 152);
+    --rec: #b49ae0; --rec-soft: #251d33;
+} }
+:root[data-theme="dark"] {
+    --bg: oklch(0.15 0.01 220); --surface: oklch(0.2 0.014 220); --ink: oklch(0.93 0.01 200); --muted: oklch(0.7 0.02 210);
+    --line: oklch(0.3 0.02 215); --edge: oklch(0.78 0.03 205);
+    --navy: oklch(0.74 0.08 251); --navy-soft: oklch(0.26 0.035 251);
+    --sis: oklch(0.76 0.1 195); --sis-soft: oklch(0.26 0.04 205);
+    --gold: oklch(0.8 0.11 86); --gold-soft: oklch(0.28 0.04 86); --gold-ink: oklch(0.84 0.1 86);
+    --ok: oklch(0.76 0.12 152); --ok-soft: oklch(0.26 0.04 152);
+    --rec: #b49ae0; --rec-soft: #251d33;
+}
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
        font-size: 15px; line-height: 1.55; margin: 0; padding: 0 16px 64px; }
@@ -23,23 +50,31 @@ body { background: var(--bg); color: var(--ink); font-family: 'Instrument Sans',
 h1, h2, h3 { margin: 0; line-height: 1.2; text-wrap: balance; }
 p { margin: 0; max-width: 72ch; }
 code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.86em; }
-.portada { background: var(--navy); color: var(--on-navy); padding: 28px 28px 24px; border-radius: 0 0 14px 14px; display: grid; gap: 10px; }
+.portada { position: relative; overflow: hidden; color: #fff; padding: 30px 30px 64px; border-radius: 0 0 18px 18px; display: grid; gap: 10px;
+           background: radial-gradient(circle at 88% 0%, color-mix(in srgb, var(--dorado) 38%, transparent), transparent 42%),
+                       linear-gradient(135deg, var(--rio), var(--rio-profundo) 72%);
+           box-shadow: 0 12px 30px rgba(10, 40, 50, 0.25); }
+.portada > * { position: relative; }
+.portada .olas { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 56px; }
+.portada .olas path:first-child { fill: rgba(255, 255, 255, 0.07); } .portada .olas path:last-child { fill: color-mix(in srgb, var(--rio-claro) 30%, transparent); }
+.portada .inst { color: var(--dorado); }
 .portada .inst { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; }
-.portada h1 { font-size: 2rem; font-weight: 700; }
+.portada h1 { font-size: 2.2rem; font-weight: 700; }
 .portada p { opacity: 0.9; }
-.ficha { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 0.82rem; border-top: 1px solid color-mix(in srgb, var(--on-navy) 25%, transparent); padding-top: 12px; margin-top: 4px; }
+.ficha { display: flex; flex-wrap: wrap; gap: 8px 10px; font-size: 0.8rem; margin-top: 6px; }
+.ficha span { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; padding: 4px 12px; }
 .ficha b { font-weight: 600; opacity: 0.75; margin-right: 6px; }
-.titulo { display: grid; gap: 4px; border-left: 4px solid var(--navy); padding-left: 14px; }
-.titulo .ojo { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.titulo { display: grid; gap: 4px; border-left: 5px solid var(--sis); padding-left: 14px; }
+.titulo .ojo { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-ink); }
 .titulo h2 { font-size: 1.35rem; font-weight: 650; }
 .titulo p { color: var(--muted); font-size: 0.92rem; }
 section { display: grid; gap: 16px; }
-figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--sis); border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(10, 40, 50, 0.08); }
 .lienzo { overflow-x: auto; padding: 20px 16px; }
 .lienzo svg { display: block; width: 100%; height: auto; min-width: 760px; max-width: 900px; margin-inline: auto; }
 figcaption { border-top: 1px solid var(--line); padding: 12px 16px; font-size: 0.86rem; color: var(--muted); }
 dl.glosario { display: grid; gap: 10px; margin: 0; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-dl.glosario div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+dl.glosario div { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 10px; padding: 12px 14px; }
 dl.glosario dt { font-weight: 650; }
 dl.glosario dd { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
 footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--line); padding-top: 14px; }
@@ -48,18 +83,18 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
 .caja { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
 .c-bien { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.6; }
 .c-mal { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.4; }
-.term { fill: url(#grad-term); stroke: var(--navy); }
-.g1 { stop-color: color-mix(in srgb, var(--navy) 78%, white); } .g2 { stop-color: var(--navy); }
+.term { fill: url(#grad-term); stroke: var(--rio-profundo); }
+.g1 { stop-color: var(--rio); } .g2 { stop-color: var(--rio-profundo); }
 .b1 { stop-color: #fff; stop-opacity: 0.55; } .b2 { stop-color: #fff; stop-opacity: 0; }
-.sombra { flood-color: #0f1f36; flood-opacity: 0.16; }
+.sombra { flood-color: #0a2832; flood-opacity: 0.16; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sombra { flood-color: #000; flood-opacity: 0.55; } }
 :root[data-theme="dark"] .sombra { flood-color: #000; flood-opacity: 0.55; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .b1 { stop-opacity: 0.06; } }
 :root[data-theme="dark"] .b1 { stop-opacity: 0.06; }
 .caja, .c-bien, .c-mal, .term, .con, .num, polygon { filter: url(#relieve); }
 .brillo { fill: url(#brillo); pointer-events: none; }
-.con { fill: var(--surface); stroke: var(--navy); stroke-width: 2; }
-.con-t { fill: var(--navy); font-size: 15px; font-weight: 700; font-family: 'Instrument Sans', system-ui, sans-serif; }
+.con { fill: var(--surface); stroke: var(--sis); stroke-width: 2.2; }
+.con-t { fill: var(--sis); font-size: 15px; font-weight: 700; font-family: 'Instrument Sans', system-ui, sans-serif; }
 .r-persona { fill: var(--gold-soft); stroke: var(--gold); stroke-width: 1.4; }
 .r-ventanilla { fill: var(--navy-soft); stroke: var(--navy); stroke-width: 1.4; }
 .r-sistema { fill: var(--sis-soft); stroke: var(--sis); stroke-width: 1.4; }
@@ -69,8 +104,8 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
 .tag { font-size: 9.5px; font-weight: 700; letter-spacing: 0.09em; font-family: 'Instrument Sans', system-ui, sans-serif; }
 .tt { fill: var(--ink); font-size: 13.5px; font-weight: 650; font-family: 'Instrument Sans', system-ui, sans-serif; }
 .tx { fill: var(--ink); font-size: 12.5px; font-family: 'Instrument Sans', system-ui, sans-serif; }
-.tt-on { fill: var(--on-navy); font-size: 13.5px; font-weight: 650; font-family: 'Instrument Sans', system-ui, sans-serif; }
-.tx-on { fill: var(--on-navy); font-size: 12.5px; font-family: 'Instrument Sans', system-ui, sans-serif; opacity: 0.9; }
+.tt-on { fill: #fff; font-size: 13.5px; font-weight: 650; font-family: 'Instrument Sans', system-ui, sans-serif; }
+.tx-on { fill: #fff; font-size: 12.5px; font-family: 'Instrument Sans', system-ui, sans-serif; opacity: 0.9; }
 .num { fill: var(--ink); }
 .num-t { fill: var(--surface); font-size: 10.5px; font-weight: 700; font-family: 'Instrument Sans', system-ui, sans-serif; }
 .e { stroke: var(--edge); stroke-width: 1.4; fill: none; }
@@ -78,8 +113,51 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
 .lab { fill: var(--edge); font-size: 11.5px; font-weight: 700; font-family: 'Instrument Sans', system-ui, sans-serif; }
 .lab-si { fill: var(--ok); } .lab-no { fill: var(--bad); }
 
+/* Efectos: el agua corre por las flechas, las cajas aparecen al llegar y se levantan al pasar el mouse. */
+.flujo { fill: none; stroke: var(--rio-claro); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 3 15; opacity: 0.85; animation: fluir 1.1s linear infinite; }
+@keyframes fluir { to { stroke-dashoffset: -18; } }
+.nodo { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform 0.3s cubic-bezier(.2, .9, .3, 1.3), filter 0.3s ease, opacity 0.3s ease; }
+.arista { transition: opacity 0.3s ease; }
+.anim .nodo { opacity: 0; transform: translateY(14px); }
+.anim .visto .nodo { opacity: 1; transform: none; transition: opacity 0.55s ease calc(var(--i) * 45ms), transform 0.55s ease calc(var(--i) * 45ms), filter 0.3s ease; }
+.anim .listo .nodo { transition: transform 0.3s cubic-bezier(.2, .9, .3, 1.3), filter 0.3s ease, opacity 0.3s ease; }
+/* Al pasar el mouse por un paso: se agranda y brilla; sus flechas y los pasos vecinos quedan; el resto se apaga. */
+svg .nodo.foco, .anim .visto .nodo.foco { transform: translateY(-4px) scale(1.12); filter: drop-shadow(0 0 12px color-mix(in srgb, var(--rio-claro) 85%, transparent)) drop-shadow(0 14px 18px rgba(10, 40, 50, 0.3)); }
+svg.enfoque .nodo:not(.foco):not(.vecino) { opacity: 0.5; filter: saturate(0.6); }
+svg.enfoque .nodo.vecino { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--dorado) 70%, transparent)); }
+svg.enfoque .arista:not(.on) { opacity: 0.35; }
+svg.enfoque .arista.on .e { stroke: var(--gold); stroke-width: 2.6; }
+svg.enfoque .arista.on .flujo { stroke: #fff; stroke-width: 2.4; animation-duration: 0.6s; }
+svg.enfoque .arista.on .lab { font-size: 14px; }
+.portada .olas path { animation: ola 14s linear infinite; }
+.portada .olas path:last-child { animation-duration: 9s; animation-direction: reverse; }
+@keyframes ola { to { transform: translateX(-1000px); } }
+.portada h1 { background: linear-gradient(90deg, #fff 0%, #fff 40%, var(--dorado) 50%, #fff 60%, #fff 100%); background-size: 250% 100%;
+              -webkit-background-clip: text; background-clip: text; color: transparent; animation: brillo 6s ease-in-out infinite; }
+@keyframes brillo { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+.progreso { position: fixed; top: 0; left: 0; height: 4px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); z-index: 20;
+            background: linear-gradient(90deg, var(--dorado), var(--rio-claro)); }
+.menu { position: sticky; top: 10px; z-index: 10; justify-self: center; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 6px;
+        border-radius: 999px; background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid var(--line);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 20px rgba(10, 40, 50, 0.12); }
+.menu a { text-decoration: none; color: var(--ink); font-size: 0.82rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; transition: background 0.2s, color 0.2s; }
+.menu a:hover { background: var(--sis-soft); }
+.menu a.activo { background: linear-gradient(135deg, var(--rio), var(--rio-profundo)); color: #fff; }
+.fase { scroll-margin-top: 70px; }
+figure { transition: box-shadow 0.3s ease; } figure:hover { box-shadow: 0 14px 34px rgba(10, 40, 50, 0.14); }
+dl.glosario div { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+dl.glosario div:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(10, 40, 50, 0.12); }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .anim .nodo { opacity: 1; transform: none; }
+}
+
 @media print {
     body { background: #fff; padding: 0; }
+    .menu, .progreso, .flujo { display: none; }
+    .anim .nodo { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .portada h1 { color: #fff; background: none; }
+    .portada { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .fase { break-before: page; }
     figure { break-inside: avoid; }
     .lienzo { overflow: visible; }
@@ -158,7 +236,7 @@ class Lienzo:
             d = f'M{sx} {sy:.1f} V{B["top"] - 2:.1f}'
         else:                                                   # baja, dobla y entra por arriba
             d = f'M{sx} {sy:.1f} V{B["top"] - 18:.1f} H{B["cx"]} V{B["top"] - 2:.1f}'
-        out = [f'<path class="e" d="{d}" marker-end="url(#fl)"/>']
+        out = [f'<path class="e" d="{d}" marker-end="url(#fl)"/>', f'<path class="flujo" d="{d}"/>']
         if rotulo:
             clase = 'lab' + (' lab-si' if tono == 'si' else ' lab-no' if tono == 'no' else '')
             if desde == 'abajo':
@@ -217,9 +295,13 @@ class Lienzo:
              '<linearGradient id="grad-term" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g1"/><stop offset="1" class="g2"/></linearGradient>'
              '<linearGradient id="brillo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="b1"/><stop offset="1" class="b2"/></linearGradient></defs>']
         for f in self.flechas:
+            s.append(f'<g class="arista" data-de="{f[0]}" data-a="{f[1]}">')
             s += self.flecha(*f)
+            s.append('</g>')
         for nd in self.n.values():
+            s.append(f'<g class="nodo" data-id="{nd["id"]}" style="--i:{len(s) % 40}">')
             s += self.nodo(nd)
+            s.append('</g>')
         s.append('</svg>')
         return '\n'.join(s)
 
@@ -375,12 +457,21 @@ GLOSARIO = {
 }
 
 
+def ola(y, a):
+    """Ola de dos períodos (0 a 2000): al correrla 1000 queda igual y el movimiento no salta."""
+    d = f'M0 {y}'
+    for x in range(0, 2000, 500):
+        d += f' C {x + 160} {y - a}, {x + 340} {y + a}, {x + 500} {y}'
+    return f'<path d="{d} V56 H0 Z"/>'
+
+
 def pagina(titulo, bajada, fases, nota):
     gl = ''.join(f'<div><dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd></div>' for k, v in GLOSARIO.items())
     cuerpo = ''
-    for i, (fase, nombre, texto, svg) in enumerate(fases):
+    menu = ''.join(f'<a href="#fase-{i}">{html.escape(f[0])} · {html.escape(f[1].split(" (")[0])}</a>' for i, f in enumerate(fases, 1))
+    for i, (fase, nombre, texto, svg) in enumerate(fases, 1):
         cuerpo += f"""
-    <section class="fase">
+    <section class="fase" id="fase-{i}">
         <div class="titulo"><span class="ojo">{fase} de {len(fases)}</span><h2>{nombre}</h2><p>{texto}</p></div>
         <figure><div class="lienzo">
 {svg}
@@ -395,17 +486,19 @@ def pagina(titulo, bajada, fases, nota):
 {TOKENS}{ESTILO}</style>
 </head>
 <body>
+<div class="progreso" aria-hidden="true"></div>
 <main class="hoja">
     <header class="portada">
         <span class="inst">Gobierno Autónomo Departamental del Beni · SEDAG</span>
         <h1>{titulo}</h1>
         <p>{bajada}</p>
         <div class="ficha"><span><b>Sistema</b>El Pescador</span><span><b>Documento</b>Diagrama de flujo del proceso</span><span><b>Dirigido a</b>Mesa de ayuda y personal de ventanilla</span><span><b>Fecha</b>16/12/2026</span></div>
+        <svg class="olas" viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true">{ola(26, 22)}{ola(40, 16)}</svg>
     </header>
-
+    <nav class="menu" aria-label="Fases">{menu}<a href="#glosario">Glosario</a></nav>
 {cuerpo}
 
-    <section>
+    <section id="glosario" class="fase">
         <div class="titulo"><span class="ojo">Términos</span><h2>Glosario</h2></div>
         <dl class="glosario">{gl}</dl>
         <p>{nota}</p>
@@ -413,6 +506,52 @@ def pagina(titulo, bajada, fases, nota):
 
     <footer>Sistema El Pescador · SEDAG · GAD Beni. El detalle de las reglas y los casos de prueba están en <code>flujo-pescador.html</code> y <code>flujo-comercializador.html</code>.</footer>
 </main>
+<script>
+// Efectos: sin JavaScript la página se ve igual, solo sin animar.
+(() => {{
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!quieto && 'IntersectionObserver' in window) {{
+        document.documentElement.classList.add('anim');
+        const io = new IntersectionObserver(es => es.forEach(e => {{ if (e.isIntersecting) {{ e.target.classList.add('visto'); io.unobserve(e.target); }} }}), {{ threshold: 0.08 }});
+        document.querySelectorAll('figure').forEach(f => io.observe(f));
+    }}
+    // Tras la entrada, los pasos dejan de tener demora: el resaltado al pasar el mouse tiene que ser inmediato.
+    new MutationObserver(ms => ms.forEach(m => {{ if (m.target.classList.contains('visto') && !m.target.classList.contains('listo')) setTimeout(() => m.target.classList.add('listo'), 2600); }}))
+        .observe(document.body, {{ subtree: true, attributes: true, attributeFilter: ['class'] }});
+    document.querySelectorAll('.lienzo svg').forEach(svg => {{
+        const limpiar = () => {{ svg.classList.remove('enfoque'); svg.querySelectorAll('.foco, .vecino, .on').forEach(e => e.classList.remove('foco', 'vecino', 'on')); }};
+        svg.querySelectorAll('.nodo').forEach(n => {{
+            n.addEventListener('mouseenter', () => {{
+                limpiar();
+                const id = n.dataset.id;
+                svg.classList.add('enfoque');
+                n.classList.add('foco');
+                n.parentNode.appendChild(n);  // al frente, para que el agrandado no quede tapado
+                svg.querySelectorAll('.arista').forEach(a => {{
+                    if (a.dataset.de !== id && a.dataset.a !== id) return;
+                    a.classList.add('on');
+                    const otro = a.dataset.de === id ? a.dataset.a : a.dataset.de;
+                    svg.querySelector(`.nodo[data-id="${{otro}}"]`)?.classList.add('vecino');
+                }});
+            }});
+        }});
+        // Mover el paso al frente puede tragarse su mouseleave: se apaga mirando sobre qué está el mouse.
+        svg.addEventListener('mouseover', e => {{ if (!e.target.closest('.nodo')) limpiar(); }});
+        svg.addEventListener('mouseleave', limpiar);
+    }});
+    const barra = document.querySelector('.progreso'), enlaces = [...document.querySelectorAll('.menu a')];
+    const secciones = enlaces.map(a => document.querySelector(a.getAttribute('href')));
+    const alMover = () => {{
+        const max = document.documentElement.scrollHeight - innerHeight;
+        barra.style.transform = `scaleX(${{max > 0 ? scrollY / max : 0}})`;
+        let actual = 0;
+        secciones.forEach((s, i) => {{ if (s.getBoundingClientRect().top < innerHeight * 0.4) actual = i; }});
+        enlaces.forEach((a, i) => a.classList.toggle('activo', i === actual));
+    }};
+    addEventListener('scroll', alMover, {{ passive: true }});
+    alMover();
+}})();
+</script>
 </body>
 </html>
 """
