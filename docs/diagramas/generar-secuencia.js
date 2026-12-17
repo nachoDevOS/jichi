@@ -90,6 +90,18 @@ ${cuerpo}
     <footer>Sistema El Pescador · SEDAG · GAD Beni. Los mismos trámites, paso a paso, están en <code>paso-a-paso-${doc.archivo}.html</code>.</footer>
 </main>
 <script>
+// Onda al hacer clic, para que en el proyector se vea dónde se apretó. Solo con mouse.
+if (matchMedia('(pointer: fine)').matches) {
+    addEventListener('pointerdown', (e) => {
+        const o = document.createElement('div');
+        o.className = 'onda-clic';
+        o.setAttribute('aria-hidden', 'true');
+        o.style.left = e.clientX + 'px';
+        o.style.top = e.clientY + 'px';
+        document.body.append(o);
+        o.addEventListener('animationend', () => o.remove());
+    });
+}
 (() => {
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
         document.documentElement.classList.add('anim');
