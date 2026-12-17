@@ -85,6 +85,8 @@
     --gold: oklch(0.7 0.11 86); --gold-soft: oklch(0.96 0.035 86); --gold-ink: oklch(0.47 0.09 86);
     --ok: oklch(0.48 0.115 152); --ok-soft: oklch(0.95 0.035 152);
     --rec: #6b4fa0; --rec-soft: #efe9f8;
+    --qr: oklch(0.55 0.15 245); --qr-soft: oklch(0.95 0.03 245);
+    --dep: oklch(0.6 0.15 52); --dep-soft: oklch(0.95 0.035 60);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
     --bg: oklch(0.15 0.01 220); --surface: oklch(0.2 0.014 220); --ink: oklch(0.93 0.01 200); --muted: oklch(0.7 0.02 210);
@@ -94,6 +96,8 @@
     --gold: oklch(0.8 0.11 86); --gold-soft: oklch(0.28 0.04 86); --gold-ink: oklch(0.84 0.1 86);
     --ok: oklch(0.76 0.12 152); --ok-soft: oklch(0.26 0.04 152);
     --rec: #b49ae0; --rec-soft: #251d33;
+    --qr: oklch(0.76 0.12 245); --qr-soft: oklch(0.27 0.05 245);
+    --dep: oklch(0.79 0.13 60); --dep-soft: oklch(0.29 0.05 55);
 } }
 :root[data-theme="dark"] {
     --bg: oklch(0.15 0.01 220); --surface: oklch(0.2 0.014 220); --ink: oklch(0.93 0.01 200); --muted: oklch(0.7 0.02 210);
@@ -103,6 +107,8 @@
     --gold: oklch(0.8 0.11 86); --gold-soft: oklch(0.28 0.04 86); --gold-ink: oklch(0.84 0.1 86);
     --ok: oklch(0.76 0.12 152); --ok-soft: oklch(0.26 0.04 152);
     --rec: #b49ae0; --rec-soft: #251d33;
+    --qr: oklch(0.76 0.12 245); --qr-soft: oklch(0.27 0.05 245);
+    --dep: oklch(0.79 0.13 60); --dep-soft: oklch(0.29 0.05 55);
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
@@ -174,6 +180,14 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
 .ah { fill: var(--edge); }
 .lab { fill: var(--edge); font-size: 11.5px; font-weight: 700; font-family: 'Instrument Sans', system-ui, sans-serif; }
 .lab-si { fill: var(--ok); } .lab-no { fill: var(--bad); }
+/* Los dos caminos del pago, cada uno con su color: QR azul, depósito terracota. */
+.via-qr { fill: var(--qr-soft); stroke: var(--qr); stroke-width: 1.8; } .via-dep { fill: var(--dep-soft); stroke: var(--dep); stroke-width: 1.8; }
+.e-qr { stroke: var(--qr); stroke-width: 2.2; } .e-dep { stroke: var(--dep); stroke-width: 2.2; }
+.lab-qr { fill: var(--qr); font-weight: 700; } .lab-dep { fill: var(--dep); font-weight: 700; }
+.leyenda-pago { display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: center; padding: 0 16px 16px; margin: 0; color: var(--muted); font-size: 0.85rem; }
+.leyenda-pago span { display: inline-flex; align-items: center; gap: 8px; }
+.leyenda-pago i { width: 16px; height: 16px; border-radius: 4px; border: 2px solid; }
+.leyenda-pago .qr { background: var(--qr-soft); border-color: var(--qr); } .leyenda-pago .dep { background: var(--dep-soft); border-color: var(--dep); }
 
 /* Efectos: el agua corre por las flechas, las cajas aparecen al llegar y se levantan al pasar el mouse. */
 .flujo { fill: none; stroke: var(--rio-claro); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 3 15; opacity: 0.85; animation: fluir 1.1s linear infinite; }
@@ -199,10 +213,10 @@ svg.enfoque .arista.on .lab { font-size: 14px; }
 @keyframes brillo { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
 .progreso { position: fixed; top: 0; left: 0; height: 4px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); z-index: 20;
             background: linear-gradient(90deg, var(--dorado), var(--rio-claro)); }
-.menu { position: sticky; top: 10px; z-index: 10; justify-self: center; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 6px;
+.menu { position: sticky; top: 10px; z-index: 10; justify-self: center; display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; padding: 3px;
         border-radius: 999px; background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid var(--line);
-        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 20px rgba(10, 40, 50, 0.12); }
-.menu a { text-decoration: none; color: var(--ink); font-size: 0.82rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; transition: background 0.2s, color 0.2s; }
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 14px rgba(10, 40, 50, 0.1); }
+.menu a { text-decoration: none; color: var(--ink); font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; transition: background 0.2s, color 0.2s; }
 .menu a:hover { background: var(--sis-soft); }
 .menu a.activo { background: linear-gradient(135deg, var(--rio), var(--rio-profundo)); color: #fff; }
 .fase { scroll-margin-top: 70px; }
@@ -232,8 +246,8 @@ dl.glosario div:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgb
     <header class="portada">
         <span class="inst">Gobierno Autónomo Departamental del Beni · SEDAG</span>
         <h1>Proceso del comercializador</h1>
-        <p>Pasos que sigue un comercializador para trasladar pescado: el carnet del año y una Guía Única de Transporte por cada traslado. Cada documento se paga en Recaudaciones, por QR o por depósito, y vale recién cuando el pago está confirmado.</p>
-        <div class="ficha"><span><b>Sistema</b>El Pescador</span><span><b>Documento</b>Diagrama de flujo del proceso</span><span><b>Dirigido a</b>Mesa de ayuda y personal de ventanilla</span><span><b>Fecha</b>16/12/2026</span></div>
+        <p>Pasos que sigue un comercializador para trasladar pescado: el carnet del año y una Guía Única de Transporte por cada traslado. Cada documento se paga en Paititi (Recaudaciones), por QR o por depósito, y vale recién cuando el pago está confirmado.</p>
+        <div class="ficha"><span><b>Sistema</b>El Pescador</span><span><b>Documento</b>Diagrama de flujo del proceso</span><span><b>Dirigido a</b>Mesa de ayuda y personal de ventanilla</span><span><b>Fecha</b>17/12/2026</span></div>
         <svg class="olas" viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 C 160 4, 340 48, 500 26 C 660 4, 840 48, 1000 26 C 1160 4, 1340 48, 1500 26 C 1660 4, 1840 48, 2000 26 V56 H0 Z"/><path d="M0 40 C 160 24, 340 56, 500 40 C 660 24, 840 56, 1000 40 C 1160 24, 1340 56, 1500 40 C 1660 24, 1840 56, 2000 40 V56 H0 Z"/></svg>
     </header>
     <nav class="menu" aria-label="Fases"><a href="#fase-1">Fase 1 · Registro y Carnet de comercializador</a><a href="#fase-2">Fase 2 · Guía Única de Transporte</a><a href="#glosario">Glosario</a></nav>
@@ -241,511 +255,547 @@ dl.glosario div:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgb
     <section class="fase" id="fase-1">
         <div class="titulo"><span class="ojo">Fase 1 de 2</span><h2>Registro y Carnet de comercializador</h2><p>El comercializador no necesita autorización de pesca: le alcanza su carnet del año.</p></div>
         <figure><div class="lienzo">
-<svg viewBox="0 0 950 1544" role="img" aria-label="Fase 1 del comercializador: registro y carnet, con pago por QR o por depósito.">
+<svg viewBox="0 0 950 1690" role="img" aria-label="Fase 1 del comercializador: registro y carnet, con pago por QR o por depósito.">
 <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker><filter id="relieve" x="-10%" y="-15%" width="120%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" class="sombra"/></filter><linearGradient id="grad-term" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g1"/><stop offset="1" class="g2"/></linearGradient><linearGradient id="brillo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="b1"/><stop offset="1" class="b2"/></linearGradient></defs>
-<g class="arista" data-de="ini" data-a="reg">
+<g class="arista" data-de="ini" data-a="lle">
 <path class="e" d="M450 74.0 V118.0" marker-end="url(#fl)"/>
 <path class="flujo" d="M450 74.0 V118.0"/>
 </g>
+<g class="arista" data-de="lle" data-a="reg">
+<path class="e" d="M450 189.0 V233.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 189.0 V233.0"/>
+</g>
 <g class="arista" data-de="reg" data-a="datos">
-<path class="e" d="M602.0 176.0 H640.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M602.0 176.0 H640.0"/>
-<text class="lab lab-no" x="612.0" y="169.0" text-anchor="start">No</text>
+<path class="e" d="M602.0 291.0 H640.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M602.0 291.0 H640.0"/>
+<text class="lab lab-no" x="612.0" y="284.0" text-anchor="start">No</text>
 </g>
 <g class="arista" data-de="reg" data-a="car">
-<path class="e" d="M450 232.0 V276.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 232.0 V276.0"/>
-<text class="lab lab-si" x="458" y="248.0">Sí</text>
+<path class="e" d="M450 347.0 V391.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 347.0 V391.0"/>
+<text class="lab lab-si" x="458" y="363.0">Sí</text>
 </g>
 <g class="arista" data-de="datos" data-a="car">
-<path class="e" d="M778 219.2 V260.0 H450 V276.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M778 219.2 V260.0 H450 V276.0"/>
+<path class="e" d="M778 334.2 V375.0 H450 V391.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M778 334.2 V375.0 H450 V391.0"/>
 </g>
 <g class="arista" data-de="car" data-a="dos">
-<path class="e" d="M450 364.5 V408.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 364.5 V408.5"/>
+<path class="e" d="M450 479.5 V523.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 479.5 V523.5"/>
 </g>
 <g class="arista" data-de="dos" data-a="dos-no">
-<path class="e" d="M602.0 474.0 H640.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M602.0 474.0 H640.0"/>
-<text class="lab lab-no" x="612.0" y="467.0" text-anchor="start">Sí</text>
+<path class="e" d="M602.0 589.0 H640.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M602.0 589.0 H640.0"/>
+<text class="lab lab-no" x="612.0" y="582.0" text-anchor="start">Sí</text>
 </g>
 <g class="arista" data-de="dos" data-a="cob">
-<path class="e" d="M450 537.5 V581.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 537.5 V581.5"/>
-<text class="lab lab-si" x="458" y="553.5">No</text>
-</g>
-<g class="arista" data-de="cob" data-a="c-como">
 <path class="e" d="M450 652.5 V696.5" marker-end="url(#fl)"/>
 <path class="flujo" d="M450 652.5 V696.5"/>
+<text class="lab lab-si" x="458" y="668.5">No</text>
+</g>
+<g class="arista" data-de="cob" data-a="c-como">
+<path class="e" d="M450 767.5 V811.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 767.5 V811.5"/>
 </g>
 <g class="arista" data-de="c-como" data-a="c-qr">
-<path class="e" d="M298.0 754.5 H170 V854.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M298.0 754.5 H170 V854.5"/>
-<text class="lab" x="288.0" y="747.5" text-anchor="end">QR</text>
+<path class="e e-qr" d="M298.0 869.5 H170 V969.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M298.0 869.5 H170 V969.5"/>
+<text class="lab lab-qr" x="288.0" y="862.5" text-anchor="end">QR</text>
 </g>
 <g class="arista" data-de="c-como" data-a="c-dep">
-<path class="e" d="M602.0 754.5 H778 V854.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M602.0 754.5 H778 V854.5"/>
-<text class="lab" x="612.0" y="747.5" text-anchor="start">Depósito</text>
+<path class="e e-dep" d="M602.0 869.5 H778 V969.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M602.0 869.5 H778 V969.5"/>
+<text class="lab lab-dep" x="612.0" y="862.5" text-anchor="start">Depósito</text>
 </g>
 <g class="arista" data-de="c-dep" data-a="c-carga">
-<path class="e" d="M778 925.5 V969.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M778 925.5 V969.5"/>
+<path class="e e-dep" d="M778 1040.5 V1084.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M778 1040.5 V1084.5"/>
 </g>
 <g class="arista" data-de="c-carga" data-a="c-rev">
-<path class="e" d="M778 1058.0 V1102.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M778 1058.0 V1102.0"/>
+<path class="e e-dep" d="M778 1173.0 V1217.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M778 1173.0 V1217.0"/>
 </g>
 <g class="arista" data-de="c-qr" data-a="c-conf">
-<path class="e" d="M170 925.5 V1201.0 H450 V1217.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M170 925.5 V1201.0 H450 V1217.0"/>
+<path class="e e-qr" d="M170 1040.5 V1320.8 H450 V1336.8" marker-end="url(#fl)"/>
+<path class="flujo" d="M170 1040.5 V1320.8 H450 V1336.8"/>
 </g>
 <g class="arista" data-de="c-rev" data-a="c-conf">
-<path class="e" d="M778 1173.0 V1201.0 H450 V1217.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M778 1173.0 V1201.0 H450 V1217.0"/>
+<path class="e e-dep" d="M778 1288.0 V1320.8 H450 V1336.8" marker-end="url(#fl)"/>
+<path class="flujo" d="M778 1288.0 V1320.8 H450 V1336.8"/>
 </g>
 <g class="arista" data-de="c-conf" data-a="c-pend">
-<path class="e" d="M602.0 1275.0 H640.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M602.0 1275.0 H640.0"/>
-<text class="lab lab-no" x="612.0" y="1268.0" text-anchor="start">No</text>
+<path class="e" d="M602.0 1394.8 H640.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M602.0 1394.8 H640.0"/>
+<text class="lab lab-no" x="612.0" y="1387.8" text-anchor="start">No</text>
 </g>
 <g class="arista" data-de="c-pend" data-a="c-como">
-<path class="e" d="M914.0 1275.0 H932 V684.5 H450 V696.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M914.0 1275.0 H932 V684.5 H450 V696.5"/>
+<path class="e" d="M914.0 1394.8 H932 V799.5 H450 V811.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M914.0 1394.8 H932 V799.5 H450 V811.5"/>
 </g>
 <g class="arista" data-de="c-conf" data-a="ok">
-<path class="e" d="M450 1331.0 V1375.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 1331.0 V1375.0"/>
-<text class="lab lab-si" x="458" y="1347.0">Sí</text>
+<path class="e" d="M450 1450.8 V1499.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 1450.8 V1499.5"/>
+<text class="lab lab-si" x="458" y="1466.8">Sí</text>
 </g>
 <g class="arista" data-de="ok" data-a="A">
-<path class="e" d="M450 1446.0 V1490.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 1446.0 V1490.0"/>
+<path class="e" d="M450 1570.5 V1614.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 1570.5 V1614.5"/>
 </g>
-<g class="nodo" data-id="ini" style="--i:2">
+<g class="nodo" data-id="ini" style="--i:6">
 <rect class="term" x="314.0" y="16.0" width="272" height="58.0" rx="29.0"/>
 <text class="tt-on" x="450" y="41.0" text-anchor="middle">Inicio</text>
-<text class="tx-on" x="450" y="59.0" text-anchor="middle">El comercializador llega a ventanilla</text>
+<text class="tx-on" x="450" y="59.0" text-anchor="middle">El funcionario entra al sistema con Ibare</text>
 </g>
-<g class="nodo" data-id="reg" style="--i:7">
-<polygon class="r-ventanilla" points="450,120.0 602.0,176.0 450,232.0 298.0,176.0"/>
-<text class="tag g-ventanilla" x="450" y="160.5" text-anchor="middle">VENTANILLA SEDAG</text>
-<text class="tt" x="450" y="178.5" text-anchor="middle">¿Ya está registrado</text>
-<text class="tt" x="450" y="195.5" text-anchor="middle">en el sistema?</text>
-<circle class="num" cx="342.0" cy="136.0" r="11"/>
-<text class="num-t" x="342.0" y="139.8" text-anchor="middle">1</text>
+<g class="nodo" data-id="lle" style="--i:11">
+<rect class="caja" x="314.0" y="120.0" width="272" height="69.0" rx="4"/>
+<rect class="brillo" x="315.0" y="121.0" width="270" height="34.5" rx="3"/>
+<rect class="b-persona" x="315.0" y="121.0" width="5" height="67.0"/>
+<text class="tag g-persona" x="332.0" y="138.0">COMERCIALIZADOR</text>
+<text class="tt" x="332.0" y="157.0">El comercializador llega a ventanilla</text>
+<text class="tx" x="332.0" y="174.5">con su C.I.</text>
+<circle class="num" cx="314.0" cy="120.0" r="11"/>
+<text class="num-t" x="314.0" y="123.8" text-anchor="middle">1</text>
 </g>
-<g class="nodo" data-id="datos" style="--i:15">
-<rect class="caja" x="642.0" y="132.8" width="272" height="86.5" rx="4"/>
-<rect class="brillo" x="643.0" y="133.8" width="270" height="43.2" rx="3"/>
-<rect class="b-ventanilla" x="643.0" y="133.8" width="5" height="84.5"/>
-<text class="tag g-ventanilla" x="660.0" y="150.8">VENTANILLA SEDAG</text>
-<text class="tt" x="660.0" y="169.8">Registra sus datos</text>
-<text class="tx" x="660.0" y="187.2">C.I., nombres, domicilio</text>
-<text class="tx" x="660.0" y="204.8">y teléfono</text>
-<circle class="num" cx="642.0" cy="132.8" r="11"/>
-<text class="num-t" x="642.0" y="136.6" text-anchor="middle">2</text>
+<g class="nodo" data-id="reg" style="--i:21">
+<polygon class="r-ventanilla" points="450,235.0 602.0,291.0 450,347.0 298.0,291.0"/>
+<text class="tag g-ventanilla" x="450" y="275.5" text-anchor="middle">FUNCIONARIO DE VENTANILLA</text>
+<text class="tt" x="450" y="293.5" text-anchor="middle">¿Ya está registrado</text>
+<text class="tt" x="450" y="310.5" text-anchor="middle">en el sistema?</text>
+<circle class="num" cx="342.0" cy="251.0" r="11"/>
+<text class="num-t" x="342.0" y="254.8" text-anchor="middle">2</text>
 </g>
-<g class="nodo" data-id="car" style="--i:26">
-<rect class="caja" x="314.0" y="278.0" width="272" height="86.5" rx="4"/>
-<rect class="brillo" x="315.0" y="279.0" width="270" height="43.2" rx="3"/>
-<rect class="b-ventanilla" x="315.0" y="279.0" width="5" height="84.5"/>
-<text class="tag g-ventanilla" x="332.0" y="296.0">VENTANILLA SEDAG</text>
-<text class="tt" x="332.0" y="315.0">Registra el Carnet de comercializador</text>
-<text class="tx" x="332.0" y="332.5">con la asociación que lo avala</text>
-<text class="tx" x="332.0" y="350.0">y su fotografía</text>
-<circle class="num" cx="314.0" cy="278.0" r="11"/>
-<text class="num-t" x="314.0" y="281.8" text-anchor="middle">3</text>
+<g class="nodo" data-id="datos" style="--i:29">
+<rect class="caja" x="642.0" y="247.8" width="272" height="86.5" rx="4"/>
+<rect class="brillo" x="643.0" y="248.8" width="270" height="43.2" rx="3"/>
+<rect class="b-ventanilla" x="643.0" y="248.8" width="5" height="84.5"/>
+<text class="tag g-ventanilla" x="660.0" y="265.8">FUNCIONARIO DE VENTANILLA</text>
+<text class="tt" x="660.0" y="284.8">Registra sus datos</text>
+<text class="tx" x="660.0" y="302.2">C.I., nombres, domicilio</text>
+<text class="tx" x="660.0" y="319.8">y teléfono</text>
+<circle class="num" cx="642.0" cy="247.8" r="11"/>
+<text class="num-t" x="642.0" y="251.6" text-anchor="middle">3</text>
 </g>
-<g class="nodo" data-id="dos" style="--i:37">
-<polygon class="r-sistema" points="450,410.5 602.0,474.0 450,537.5 298.0,474.0"/>
-<text class="tag g-sistema" x="450" y="450.0" text-anchor="middle">SISTEMA</text>
-<text class="tt" x="450" y="468.0" text-anchor="middle">¿Ya tiene un carnet</text>
-<text class="tt" x="450" y="485.0" text-anchor="middle">de comercializador</text>
-<text class="tt" x="450" y="502.0" text-anchor="middle">vigente?</text>
-<circle class="num" cx="342.0" cy="426.5" r="11"/>
-<text class="num-t" x="342.0" y="430.3" text-anchor="middle">4</text>
+<g class="nodo" data-id="car" style="--i:0">
+<rect class="caja" x="314.0" y="393.0" width="272" height="86.5" rx="4"/>
+<rect class="brillo" x="315.0" y="394.0" width="270" height="43.2" rx="3"/>
+<rect class="b-ventanilla" x="315.0" y="394.0" width="5" height="84.5"/>
+<text class="tag g-ventanilla" x="332.0" y="411.0">FUNCIONARIO DE VENTANILLA</text>
+<text class="tt" x="332.0" y="430.0">Registra el Carnet de comercializador</text>
+<text class="tx" x="332.0" y="447.5">con la asociación que lo avala</text>
+<text class="tx" x="332.0" y="465.0">y su fotografía</text>
+<circle class="num" cx="314.0" cy="393.0" r="11"/>
+<text class="num-t" x="314.0" y="396.8" text-anchor="middle">4</text>
 </g>
-<g class="nodo" data-id="dos-no" style="--i:6">
-<rect class="c-mal" x="642.0" y="439.5" width="272" height="69.0" rx="4"/>
-<rect class="brillo" x="643.0" y="440.5" width="270" height="34.5" rx="3"/>
-<text class="tag lab-no" x="660.0" y="457.5">EL SISTEMA NO DEJA SEGUIR</text>
-<text class="tt" x="660.0" y="476.5">No se registra otro</text>
-<text class="tx" x="660.0" y="494.0">Ya tiene uno que vale</text>
-<circle class="num" cx="642.0" cy="439.5" r="11"/>
-<text class="num-t" x="642.0" y="443.3" text-anchor="middle">5</text>
+<g class="nodo" data-id="dos" style="--i:11">
+<polygon class="r-sistema" points="450,525.5 602.0,589.0 450,652.5 298.0,589.0"/>
+<text class="tag g-sistema" x="450" y="565.0" text-anchor="middle">SISTEMA</text>
+<text class="tt" x="450" y="583.0" text-anchor="middle">¿Ya tiene un carnet</text>
+<text class="tt" x="450" y="600.0" text-anchor="middle">de comercializador</text>
+<text class="tt" x="450" y="617.0" text-anchor="middle">al día?</text>
+<circle class="num" cx="342.0" cy="541.5" r="11"/>
+<text class="num-t" x="342.0" y="545.3" text-anchor="middle">5</text>
 </g>
-<g class="nodo" data-id="cob" style="--i:15">
-<rect class="caja" x="314.0" y="583.5" width="272" height="69.0" rx="4"/>
-<rect class="brillo" x="315.0" y="584.5" width="270" height="34.5" rx="3"/>
-<rect class="b-sistema" x="315.0" y="584.5" width="5" height="67.0"/>
-<text class="tag g-sistema" x="332.0" y="601.5">SISTEMA</text>
-<text class="tt" x="332.0" y="620.5">Genera el cobro</text>
-<text class="tx" x="332.0" y="638.0">y entrega el código de pago</text>
-<circle class="num" cx="314.0" cy="583.5" r="11"/>
-<text class="num-t" x="314.0" y="587.3" text-anchor="middle">6</text>
+<g class="nodo" data-id="dos-no" style="--i:20">
+<rect class="c-mal" x="642.0" y="554.5" width="272" height="69.0" rx="4"/>
+<rect class="brillo" x="643.0" y="555.5" width="270" height="34.5" rx="3"/>
+<text class="tag lab-no" x="660.0" y="572.5">EL SISTEMA NO DEJA SEGUIR</text>
+<text class="tt" x="660.0" y="591.5">No se registra otro</text>
+<text class="tx" x="660.0" y="609.0">Ya tiene uno que vale</text>
+<circle class="num" cx="642.0" cy="554.5" r="11"/>
+<text class="num-t" x="642.0" y="558.3" text-anchor="middle">6</text>
 </g>
-<g class="nodo" data-id="c-como" style="--i:25">
-<polygon class="r-persona" points="450,698.5 602.0,754.5 450,810.5 298.0,754.5"/>
-<text class="tag g-persona" x="450" y="747.5" text-anchor="middle">COMERCIALIZADOR</text>
-<text class="tt" x="450" y="765.5" text-anchor="middle">¿Cómo paga?</text>
-<circle class="num" cx="342.0" cy="714.5" r="11"/>
-<text class="num-t" x="342.0" y="718.3" text-anchor="middle">7</text>
+<g class="nodo" data-id="cob" style="--i:29">
+<rect class="caja" x="314.0" y="698.5" width="272" height="69.0" rx="4"/>
+<rect class="brillo" x="315.0" y="699.5" width="270" height="34.5" rx="3"/>
+<rect class="b-sistema" x="315.0" y="699.5" width="5" height="67.0"/>
+<text class="tag g-sistema" x="332.0" y="716.5">SISTEMA</text>
+<text class="tt" x="332.0" y="735.5">Registra el trámite</text>
+<text class="tx" x="332.0" y="753.0">y le da el código para pagar</text>
+<circle class="num" cx="314.0" cy="698.5" r="11"/>
+<text class="num-t" x="314.0" y="702.3" text-anchor="middle">7</text>
 </g>
-<g class="nodo" data-id="c-qr" style="--i:32">
-<rect class="caja" x="34.0" y="856.5" width="272" height="69.0" rx="4"/>
-<rect class="brillo" x="35.0" y="857.5" width="270" height="34.5" rx="3"/>
-<rect class="b-persona" x="35.0" y="857.5" width="5" height="67.0"/>
-<text class="tag g-persona" x="52.0" y="874.5">COMERCIALIZADOR</text>
-<text class="tt" x="52.0" y="893.5">Paga con QR</text>
-<text class="tx" x="52.0" y="911.0">desde la app de su banco</text>
-<circle class="num" cx="34.0" cy="856.5" r="11"/>
-<text class="num-t" x="34.0" y="860.3" text-anchor="middle">8</text>
+<g class="nodo" data-id="c-como" style="--i:39">
+<polygon class="r-persona" points="450,813.5 602.0,869.5 450,925.5 298.0,869.5"/>
+<text class="tag g-persona" x="450" y="862.5" text-anchor="middle">COMERCIALIZADOR</text>
+<text class="tt" x="450" y="880.5" text-anchor="middle">¿Cómo paga?</text>
+<circle class="num" cx="342.0" cy="829.5" r="11"/>
+<text class="num-t" x="342.0" y="833.3" text-anchor="middle">8</text>
 </g>
-<g class="nodo" data-id="c-dep" style="--i:2">
-<rect class="caja" x="642.0" y="856.5" width="272" height="69.0" rx="4"/>
-<rect class="brillo" x="643.0" y="857.5" width="270" height="34.5" rx="3"/>
-<rect class="b-persona" x="643.0" y="857.5" width="5" height="67.0"/>
-<text class="tag g-persona" x="660.0" y="874.5">COMERCIALIZADOR</text>
-<text class="tt" x="660.0" y="893.5">Deposita en el banco</text>
-<text class="tx" x="660.0" y="911.0">con el código de pago</text>
-<circle class="num" cx="642.0" cy="856.5" r="11"/>
-<text class="num-t" x="642.0" y="860.3" text-anchor="middle">9</text>
+<g class="nodo" data-id="c-qr" style="--i:6">
+<rect class="caja via-qr" x="34.0" y="971.5" width="272" height="69.0" rx="4"/>
+<rect class="brillo" x="35.0" y="972.5" width="270" height="34.5" rx="3"/>
+<rect class="b-persona" x="35.0" y="972.5" width="5" height="67.0"/>
+<text class="tag g-persona" x="52.0" y="989.5">COMERCIALIZADOR</text>
+<text class="tt" x="52.0" y="1008.5">Paga con QR</text>
+<text class="tx" x="52.0" y="1026.0">desde la app de su banco</text>
+<circle class="num" cx="34.0" cy="971.5" r="11"/>
+<text class="num-t" x="34.0" y="975.3" text-anchor="middle">9</text>
 </g>
-<g class="nodo" data-id="c-carga" style="--i:12">
-<rect class="caja" x="642.0" y="971.5" width="272" height="86.5" rx="4"/>
-<rect class="brillo" x="643.0" y="972.5" width="270" height="43.2" rx="3"/>
-<rect class="b-ventanilla" x="643.0" y="972.5" width="5" height="84.5"/>
-<text class="tag g-ventanilla" x="660.0" y="989.5">VENTANILLA SEDAG</text>
-<text class="tt" x="660.0" y="1008.5">Carga la boleta en el sistema</text>
-<text class="tx" x="660.0" y="1026.0">banco, N° de transacción,</text>
-<text class="tx" x="660.0" y="1043.5">fecha y foto de la boleta</text>
+<g class="nodo" data-id="c-dep" style="--i:16">
+<rect class="caja via-dep" x="642.0" y="971.5" width="272" height="69.0" rx="4"/>
+<rect class="brillo" x="643.0" y="972.5" width="270" height="34.5" rx="3"/>
+<rect class="b-persona" x="643.0" y="972.5" width="5" height="67.0"/>
+<text class="tag g-persona" x="660.0" y="989.5">COMERCIALIZADOR</text>
+<text class="tt" x="660.0" y="1008.5">Paga con depósito</text>
+<text class="tx" x="660.0" y="1026.0">en el banco, con el código de pago</text>
 <circle class="num" cx="642.0" cy="971.5" r="11"/>
 <text class="num-t" x="642.0" y="975.3" text-anchor="middle">10</text>
 </g>
-<g class="nodo" data-id="c-rev" style="--i:23">
-<rect class="caja" x="642.0" y="1104.0" width="272" height="69.0" rx="4"/>
-<rect class="brillo" x="643.0" y="1105.0" width="270" height="34.5" rx="3"/>
-<rect class="b-recaudaciones" x="643.0" y="1105.0" width="5" height="67.0"/>
-<text class="tag g-recaudaciones" x="660.0" y="1122.0">RECAUDACIONES (SIREB)</text>
-<text class="tt" x="660.0" y="1141.0">Revisa y valida la boleta</text>
-<text class="tx" x="660.0" y="1158.5">contra el banco</text>
-<circle class="num" cx="642.0" cy="1104.0" r="11"/>
-<text class="num-t" x="642.0" y="1107.8" text-anchor="middle">11</text>
+<g class="nodo" data-id="c-carga" style="--i:26">
+<rect class="caja via-dep" x="642.0" y="1086.5" width="272" height="86.5" rx="4"/>
+<rect class="brillo" x="643.0" y="1087.5" width="270" height="43.2" rx="3"/>
+<rect class="b-ventanilla" x="643.0" y="1087.5" width="5" height="84.5"/>
+<text class="tag g-ventanilla" x="660.0" y="1104.5">FUNCIONARIO DE VENTANILLA</text>
+<text class="tt" x="660.0" y="1123.5">Carga la boleta en el sistema</text>
+<text class="tx" x="660.0" y="1141.0">banco, N° de transacción,</text>
+<text class="tx" x="660.0" y="1158.5">fecha y foto de la boleta</text>
+<circle class="num" cx="642.0" cy="1086.5" r="11"/>
+<text class="num-t" x="642.0" y="1090.3" text-anchor="middle">11</text>
 </g>
-<g class="nodo" data-id="c-conf" style="--i:33">
-<polygon class="r-recaudaciones" points="450,1219.0 602.0,1275.0 450,1331.0 298.0,1275.0"/>
-<text class="tag g-recaudaciones" x="450" y="1259.5" text-anchor="middle">RECAUDACIONES (SIREB)</text>
-<text class="tt" x="450" y="1277.5" text-anchor="middle">¿Pago</text>
-<text class="tt" x="450" y="1294.5" text-anchor="middle">confirmado?</text>
-<circle class="num" cx="342.0" cy="1235.0" r="11"/>
-<text class="num-t" x="342.0" y="1238.8" text-anchor="middle">12</text>
+<g class="nodo" data-id="c-rev" style="--i:37">
+<rect class="caja via-dep" x="642.0" y="1219.0" width="272" height="69.0" rx="4"/>
+<rect class="brillo" x="643.0" y="1220.0" width="270" height="34.5" rx="3"/>
+<rect class="b-recaudaciones" x="643.0" y="1220.0" width="5" height="67.0"/>
+<text class="tag g-recaudaciones" x="660.0" y="1237.0">PAITITI (RECAUDACIONES)</text>
+<text class="tt" x="660.0" y="1256.0">Revisa y valida la boleta</text>
+<text class="tx" x="660.0" y="1273.5">contra el banco</text>
+<circle class="num" cx="642.0" cy="1219.0" r="11"/>
+<text class="num-t" x="642.0" y="1222.8" text-anchor="middle">12</text>
 </g>
-<g class="nodo" data-id="c-pend" style="--i:1">
-<rect class="caja" x="642.0" y="1231.8" width="272" height="86.5" rx="4"/>
-<rect class="brillo" x="643.0" y="1232.8" width="270" height="43.2" rx="3"/>
-<rect class="b-sistema" x="643.0" y="1232.8" width="5" height="84.5"/>
-<text class="tag g-sistema" x="660.0" y="1249.8">SISTEMA</text>
-<text class="tt" x="660.0" y="1268.8">Queda PENDIENTE</text>
-<text class="tx" x="660.0" y="1286.2">Si pasan 5 días sin pagar,</text>
-<text class="tx" x="660.0" y="1303.8">se genera un nuevo código</text>
-<circle class="num" cx="642.0" cy="1231.8" r="11"/>
-<text class="num-t" x="642.0" y="1235.5" text-anchor="middle">13</text>
+<g class="nodo" data-id="c-conf" style="--i:7">
+<polygon class="r-recaudaciones" points="450,1338.8 602.0,1394.8 450,1450.8 298.0,1394.8"/>
+<text class="tag g-recaudaciones" x="450" y="1379.2" text-anchor="middle">PAITITI (RECAUDACIONES)</text>
+<text class="tt" x="450" y="1397.2" text-anchor="middle">¿Pago</text>
+<text class="tt" x="450" y="1414.2" text-anchor="middle">confirmado?</text>
+<circle class="num" cx="342.0" cy="1354.8" r="11"/>
+<text class="num-t" x="342.0" y="1358.5" text-anchor="middle">13</text>
 </g>
-<g class="nodo" data-id="ok" style="--i:12">
-<rect class="c-bien" x="314.0" y="1377.0" width="272" height="69.0" rx="4"/>
-<rect class="brillo" x="315.0" y="1378.0" width="270" height="34.5" rx="3"/>
-<text class="tag lab-si" x="332.0" y="1395.0">RESULTADO</text>
-<text class="tt" x="332.0" y="1414.0">Carnet APROBADO</text>
-<text class="tx" x="332.0" y="1431.5">Se imprime: credencial del año</text>
-<circle class="num" cx="314.0" cy="1377.0" r="11"/>
-<text class="num-t" x="314.0" y="1380.8" text-anchor="middle">14</text>
+<g class="nodo" data-id="c-pend" style="--i:15">
+<rect class="caja" x="642.0" y="1334.0" width="272" height="121.5" rx="4"/>
+<rect class="brillo" x="643.0" y="1335.0" width="270" height="60.8" rx="3"/>
+<rect class="b-sistema" x="643.0" y="1335.0" width="5" height="119.5"/>
+<text class="tag g-sistema" x="660.0" y="1352.0">SISTEMA</text>
+<text class="tt" x="660.0" y="1371.0">Queda PENDIENTE</text>
+<text class="tx" x="660.0" y="1388.5">Puede pagar con QR desde</text>
+<text class="tx" x="660.0" y="1406.0">el portal o la app</text>
+<text class="tx" x="660.0" y="1423.5">A los 5 días sin pagar, el</text>
+<text class="tx" x="660.0" y="1441.0">funcionario le da otro código</text>
+<circle class="num" cx="642.0" cy="1334.0" r="11"/>
+<text class="num-t" x="642.0" y="1337.8" text-anchor="middle">14</text>
 </g>
-<g class="nodo" data-id="A" style="--i:21">
-<circle class="con" cx="450" cy="1510.0" r="18"/>
-<text class="con-t" x="450" y="1515.5" text-anchor="middle">A</text>
+<g class="nodo" data-id="ok" style="--i:28">
+<rect class="c-bien" x="314.0" y="1501.5" width="272" height="69.0" rx="4"/>
+<rect class="brillo" x="315.0" y="1502.5" width="270" height="34.5" rx="3"/>
+<text class="tag lab-si" x="332.0" y="1519.5">RESULTADO</text>
+<text class="tt" x="332.0" y="1538.5">Carnet APROBADO</text>
+<text class="tx" x="332.0" y="1556.0">Se imprime: credencial del año</text>
+<circle class="num" cx="314.0" cy="1501.5" r="11"/>
+<text class="num-t" x="314.0" y="1505.3" text-anchor="middle">15</text>
+</g>
+<g class="nodo" data-id="A" style="--i:37">
+<rect class="term" x="314.0" y="1616.5" width="272" height="58.0" rx="29.0"/>
+<text class="tt-on" x="450" y="1641.5" text-anchor="middle">Sigue en la Fase 2</text>
+<text class="tx-on" x="450" y="1659.5" text-anchor="middle">Guía de transporte</text>
 </g>
 </svg>
-        </div></figure>
+        </div><p class="leyenda-pago"><span><i class="qr"></i>Camino del pago con QR</span><span><i class="dep"></i>Camino del pago con depósito</span></p></figure>
     </section>
     <section class="fase" id="fase-2">
-        <div class="titulo"><span class="ojo">Fase 2 de 2</span><h2>Guía Única de Transporte (cada traslado)</h2><p>Una guía por traslado. Descuenta los kilos al pescador que vendió, apenas se registra.</p></div>
+        <div class="titulo"><span class="ojo">Fase 2 de 2</span><h2>Guía Única de Transporte (cada traslado)</h2><p>Una guía por traslado. Se pide en ventanilla, el portal web o la app; lo pedido por el portal o la app se paga solo con QR. Descuenta los kilos al pescador que vendió, apenas se registra.</p></div>
         <figure><div class="lienzo">
-<svg viewBox="0 0 950 1867" role="img" aria-label="Fase 2 del comercializador: guía de transporte con los controles sobre el pescador, pago por QR o por depósito, y control en ruta.">
+<svg viewBox="0 0 950 2047" role="img" aria-label="Fase 2 del comercializador: guía de transporte con los controles sobre el pescador, pago por QR o por depósito, y control en ruta.">
 <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 z"/></marker><filter id="relieve" x="-10%" y="-15%" width="120%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" class="sombra"/></filter><linearGradient id="grad-term" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g1"/><stop offset="1" class="g2"/></linearGradient><linearGradient id="brillo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="b1"/><stop offset="1" class="b2"/></linearGradient></defs>
 <g class="arista" data-de="A" data-a="pide">
-<path class="e" d="M450 52.0 V96.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 52.0 V96.0"/>
+<path class="e" d="M450 74.0 V118.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 74.0 V118.0"/>
 </g>
 <g class="arista" data-de="pide" data-a="aut">
-<path class="e" d="M450 184.5 V228.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 184.5 V228.5"/>
+<path class="e" d="M450 206.5 V250.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 206.5 V250.5"/>
 </g>
 <g class="arista" data-de="aut" data-a="aut-no">
-<path class="e" d="M602.0 294.0 H640.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M602.0 294.0 H640.0"/>
-<text class="lab lab-no" x="612.0" y="287.0" text-anchor="start">No</text>
+<path class="e" d="M602.0 316.0 H640.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M602.0 316.0 H640.0"/>
+<text class="lab lab-no" x="612.0" y="309.0" text-anchor="start">No</text>
 </g>
 <g class="arista" data-de="aut" data-a="fae">
-<path class="e" d="M450 357.5 V401.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 357.5 V401.5"/>
-<text class="lab lab-si" x="458" y="373.5">Sí</text>
+<path class="e" d="M450 379.5 V423.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 379.5 V423.5"/>
+<text class="lab lab-si" x="458" y="395.5">Sí</text>
 </g>
 <g class="arista" data-de="fae" data-a="fae-no">
-<path class="e" d="M602.0 467.0 H640.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M602.0 467.0 H640.0"/>
-<text class="lab lab-no" x="612.0" y="460.0" text-anchor="start">No</text>
+<path class="e" d="M602.0 489.0 H640.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M602.0 489.0 H640.0"/>
+<text class="lab lab-no" x="612.0" y="482.0" text-anchor="start">No</text>
 </g>
 <g class="arista" data-de="fae" data-a="kg">
-<path class="e" d="M450 530.5 V574.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 530.5 V574.5"/>
-<text class="lab lab-si" x="458" y="546.5">Sí</text>
+<path class="e" d="M450 552.5 V596.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 552.5 V596.5"/>
+<text class="lab lab-si" x="458" y="568.5">Sí</text>
 </g>
 <g class="arista" data-de="kg" data-a="kg-no">
-<path class="e" d="M602.0 632.5 H640.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M602.0 632.5 H640.0"/>
-<text class="lab lab-no" x="612.0" y="625.5" text-anchor="start">No</text>
+<path class="e" d="M602.0 654.5 H640.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M602.0 654.5 H640.0"/>
+<text class="lab lab-no" x="612.0" y="647.5" text-anchor="start">No</text>
 </g>
 <g class="arista" data-de="kg" data-a="cob">
-<path class="e" d="M450 688.5 V732.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 688.5 V732.5"/>
-<text class="lab lab-si" x="458" y="704.5">Sí</text>
+<path class="e" d="M450 710.5 V754.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 710.5 V754.5"/>
+<text class="lab lab-si" x="458" y="726.5">Sí</text>
 </g>
-<g class="arista" data-de="cob" data-a="g-como">
-<path class="e" d="M450 821.0 V865.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 821.0 V865.0"/>
+<g class="arista" data-de="cob" data-a="g-dnd">
+<path class="e" d="M450 843.0 V887.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 843.0 V887.0"/>
+</g>
+<g class="arista" data-de="g-dnd" data-a="g-como">
+<path class="e" d="M450 1001.0 V1045.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 1001.0 V1045.0"/>
+<text class="lab" x="458" y="1017.0">Ventanilla</text>
 </g>
 <g class="arista" data-de="g-como" data-a="g-qr">
-<path class="e" d="M298.0 923.0 H170 V1023.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M298.0 923.0 H170 V1023.0"/>
-<text class="lab" x="288.0" y="916.0" text-anchor="end">QR</text>
+<path class="e e-qr" d="M298.0 1103.0 H170 V1203.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M298.0 1103.0 H170 V1203.0"/>
+<text class="lab lab-qr" x="288.0" y="1096.0" text-anchor="end">QR</text>
 </g>
 <g class="arista" data-de="g-como" data-a="g-dep">
-<path class="e" d="M602.0 923.0 H778 V1023.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M602.0 923.0 H778 V1023.0"/>
-<text class="lab" x="612.0" y="916.0" text-anchor="start">Depósito</text>
+<path class="e e-dep" d="M602.0 1103.0 H778 V1203.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M602.0 1103.0 H778 V1203.0"/>
+<text class="lab lab-dep" x="612.0" y="1096.0" text-anchor="start">Depósito</text>
+</g>
+<g class="arista" data-de="g-dnd" data-a="g-qr">
+<path class="e e-qr" d="M298.0 945.0 H170 V1203.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M298.0 945.0 H170 V1203.0"/>
+<text class="lab lab-qr" x="288.0" y="938.0" text-anchor="end">Portal o app: solo QR</text>
 </g>
 <g class="arista" data-de="g-dep" data-a="g-carga">
-<path class="e" d="M778 1094.0 V1138.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M778 1094.0 V1138.0"/>
+<path class="e e-dep" d="M778 1274.0 V1318.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M778 1274.0 V1318.0"/>
 </g>
 <g class="arista" data-de="g-carga" data-a="g-rev">
-<path class="e" d="M778 1226.5 V1270.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M778 1226.5 V1270.5"/>
+<path class="e e-dep" d="M778 1406.5 V1450.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M778 1406.5 V1450.5"/>
 </g>
 <g class="arista" data-de="g-qr" data-a="g-conf">
-<path class="e" d="M170 1094.0 V1369.5 H450 V1385.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M170 1094.0 V1369.5 H450 V1385.5"/>
+<path class="e e-qr" d="M170 1274.0 V1549.5 H450 V1565.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M170 1274.0 V1549.5 H450 V1565.5"/>
 </g>
 <g class="arista" data-de="g-rev" data-a="g-conf">
-<path class="e" d="M778 1341.5 V1369.5 H450 V1385.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M778 1341.5 V1369.5 H450 V1385.5"/>
+<path class="e e-dep" d="M778 1521.5 V1549.5 H450 V1565.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M778 1521.5 V1549.5 H450 V1565.5"/>
 </g>
 <g class="arista" data-de="g-conf" data-a="g-pend">
-<path class="e" d="M602.0 1443.5 H640.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M602.0 1443.5 H640.0"/>
-<text class="lab lab-no" x="612.0" y="1436.5" text-anchor="start">No</text>
+<path class="e" d="M602.0 1623.5 H640.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M602.0 1623.5 H640.0"/>
+<text class="lab lab-no" x="612.0" y="1616.5" text-anchor="start">No</text>
 </g>
-<g class="arista" data-de="g-pend" data-a="g-como">
-<path class="e" d="M914.0 1443.5 H932 V853.0 H450 V865.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M914.0 1443.5 H932 V853.0 H450 V865.0"/>
+<g class="arista" data-de="g-pend" data-a="g-dnd">
+<path class="e" d="M914.0 1623.5 H932 V875.0 H450 V887.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M914.0 1623.5 H932 V875.0 H450 V887.0"/>
 </g>
 <g class="arista" data-de="g-conf" data-a="ok">
-<path class="e" d="M450 1499.5 V1543.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 1499.5 V1543.5"/>
-<text class="lab lab-si" x="458" y="1515.5">Sí</text>
+<path class="e" d="M450 1679.5 V1723.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 1679.5 V1723.5"/>
+<text class="lab lab-si" x="458" y="1695.5">Sí</text>
 </g>
 <g class="arista" data-de="ok" data-a="ctl">
-<path class="e" d="M450 1614.5 V1658.5" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 1614.5 V1658.5"/>
+<path class="e" d="M450 1794.5 V1838.5" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 1794.5 V1838.5"/>
 </g>
 <g class="arista" data-de="ctl" data-a="fin">
-<path class="e" d="M450 1747.0 V1791.0" marker-end="url(#fl)"/>
-<path class="flujo" d="M450 1747.0 V1791.0"/>
+<path class="e" d="M450 1927.0 V1971.0" marker-end="url(#fl)"/>
+<path class="flujo" d="M450 1927.0 V1971.0"/>
 </g>
-<g class="nodo" data-id="A" style="--i:12">
-<circle class="con" cx="450" cy="34.0" r="18"/>
-<text class="con-t" x="450" y="39.5" text-anchor="middle">A</text>
+<g class="nodo" data-id="A" style="--i:22">
+<rect class="term" x="314.0" y="16.0" width="272" height="58.0" rx="29.0"/>
+<text class="tt-on" x="450" y="41.0" text-anchor="middle">Viene de la Fase 1</text>
+<text class="tx-on" x="450" y="59.0" text-anchor="middle">Carnet aprobado</text>
 </g>
-<g class="nodo" data-id="pide" style="--i:16">
-<rect class="caja" x="314.0" y="98.0" width="272" height="86.5" rx="4"/>
-<rect class="brillo" x="315.0" y="99.0" width="270" height="43.2" rx="3"/>
-<rect class="b-persona" x="315.0" y="99.0" width="5" height="84.5"/>
-<text class="tag g-persona" x="332.0" y="116.0">COMERCIALIZADOR</text>
-<text class="tt" x="332.0" y="135.0">Compra pescado y pide la Guía</text>
-<text class="tx" x="332.0" y="152.5">en ventanilla, por internet o en la app:</text>
-<text class="tx" x="332.0" y="170.0">pescador, productos, kilos, ruta, vehículo</text>
-<circle class="num" cx="314.0" cy="98.0" r="11"/>
-<text class="num-t" x="314.0" y="101.8" text-anchor="middle">15</text>
+<g class="nodo" data-id="pide" style="--i:27">
+<rect class="caja" x="314.0" y="120.0" width="272" height="86.5" rx="4"/>
+<rect class="brillo" x="315.0" y="121.0" width="270" height="43.2" rx="3"/>
+<rect class="b-persona" x="315.0" y="121.0" width="5" height="84.5"/>
+<text class="tag g-persona" x="332.0" y="138.0">COMERCIALIZADOR</text>
+<text class="tt" x="332.0" y="157.0">Compra pescado y pide la Guía</text>
+<text class="tx" x="332.0" y="174.5">en ventanilla, el portal web o la app:</text>
+<text class="tx" x="332.0" y="192.0">pescador, productos, kilos, ruta, vehículo</text>
+<circle class="num" cx="314.0" cy="120.0" r="11"/>
+<text class="num-t" x="314.0" y="123.8" text-anchor="middle">16</text>
 </g>
-<g class="nodo" data-id="aut" style="--i:27">
-<polygon class="r-sistema" points="450,230.5 602.0,294.0 450,357.5 298.0,294.0"/>
-<text class="tag g-sistema" x="450" y="270.0" text-anchor="middle">SISTEMA</text>
-<text class="tt" x="450" y="288.0" text-anchor="middle">¿El pescador tiene</text>
-<text class="tt" x="450" y="305.0" text-anchor="middle">su autorización</text>
-<text class="tt" x="450" y="322.0" text-anchor="middle">aprobada y vigente?</text>
-<circle class="num" cx="342.0" cy="246.5" r="11"/>
-<text class="num-t" x="342.0" y="250.3" text-anchor="middle">16</text>
+<g class="nodo" data-id="aut" style="--i:38">
+<polygon class="r-sistema" points="450,252.5 602.0,316.0 450,379.5 298.0,316.0"/>
+<text class="tag g-sistema" x="450" y="292.0" text-anchor="middle">SISTEMA</text>
+<text class="tt" x="450" y="310.0" text-anchor="middle">¿El pescador tiene</text>
+<text class="tt" x="450" y="327.0" text-anchor="middle">su autorización</text>
+<text class="tt" x="450" y="344.0" text-anchor="middle">pagada y al día?</text>
+<circle class="num" cx="342.0" cy="268.5" r="11"/>
+<text class="num-t" x="342.0" y="272.3" text-anchor="middle">17</text>
 </g>
-<g class="nodo" data-id="aut-no" style="--i:36">
-<rect class="c-mal" x="642.0" y="250.8" width="272" height="86.5" rx="4"/>
-<rect class="brillo" x="643.0" y="251.8" width="270" height="43.2" rx="3"/>
-<text class="tag lab-no" x="660.0" y="268.8">EL SISTEMA NO DEJA SEGUIR</text>
-<text class="tt" x="660.0" y="287.8">No se puede hacer la guía</text>
-<text class="tx" x="660.0" y="305.2">El pescador no está</text>
-<text class="tx" x="660.0" y="322.8">habilitado para vender</text>
-<circle class="num" cx="642.0" cy="250.8" r="11"/>
-<text class="num-t" x="642.0" y="254.6" text-anchor="middle">17</text>
+<g class="nodo" data-id="aut-no" style="--i:7">
+<rect class="c-mal" x="642.0" y="272.8" width="272" height="86.5" rx="4"/>
+<rect class="brillo" x="643.0" y="273.8" width="270" height="43.2" rx="3"/>
+<text class="tag lab-no" x="660.0" y="290.8">EL SISTEMA NO DEJA SEGUIR</text>
+<text class="tt" x="660.0" y="309.8">No se puede hacer la guía</text>
+<text class="tx" x="660.0" y="327.2">El pescador no está</text>
+<text class="tx" x="660.0" y="344.8">habilitado para vender</text>
+<circle class="num" cx="642.0" cy="272.8" r="11"/>
+<text class="num-t" x="642.0" y="276.6" text-anchor="middle">18</text>
 </g>
-<g class="nodo" data-id="fae" style="--i:6">
-<polygon class="r-sistema" points="450,403.5 602.0,467.0 450,530.5 298.0,467.0"/>
-<text class="tag g-sistema" x="450" y="443.0" text-anchor="middle">SISTEMA</text>
-<text class="tt" x="450" y="461.0" text-anchor="middle">¿El pescador pagó</text>
-<text class="tt" x="450" y="478.0" text-anchor="middle">al menos un permiso</text>
-<text class="tt" x="450" y="495.0" text-anchor="middle">de faena?</text>
-<circle class="num" cx="342.0" cy="419.5" r="11"/>
-<text class="num-t" x="342.0" y="423.3" text-anchor="middle">18</text>
+<g class="nodo" data-id="fae" style="--i:17">
+<polygon class="r-sistema" points="450,425.5 602.0,489.0 450,552.5 298.0,489.0"/>
+<text class="tag g-sistema" x="450" y="465.0" text-anchor="middle">SISTEMA</text>
+<text class="tt" x="450" y="483.0" text-anchor="middle">¿El pescador pagó</text>
+<text class="tt" x="450" y="500.0" text-anchor="middle">al menos un permiso</text>
+<text class="tt" x="450" y="517.0" text-anchor="middle">de faena?</text>
+<circle class="num" cx="342.0" cy="441.5" r="11"/>
+<text class="num-t" x="342.0" y="445.3" text-anchor="middle">19</text>
 </g>
-<g class="nodo" data-id="fae-no" style="--i:15">
-<rect class="c-mal" x="642.0" y="423.8" width="272" height="86.5" rx="4"/>
-<rect class="brillo" x="643.0" y="424.8" width="270" height="43.2" rx="3"/>
-<text class="tag lab-no" x="660.0" y="441.8">EL SISTEMA NO DEJA SEGUIR</text>
-<text class="tt" x="660.0" y="460.8">No se puede hacer la guía</text>
-<text class="tx" x="660.0" y="478.2">El pescador nunca pagó</text>
-<text class="tx" x="660.0" y="495.8">un permiso de faena</text>
-<circle class="num" cx="642.0" cy="423.8" r="11"/>
-<text class="num-t" x="642.0" y="427.6" text-anchor="middle">19</text>
+<g class="nodo" data-id="fae-no" style="--i:26">
+<rect class="c-mal" x="642.0" y="445.8" width="272" height="86.5" rx="4"/>
+<rect class="brillo" x="643.0" y="446.8" width="270" height="43.2" rx="3"/>
+<text class="tag lab-no" x="660.0" y="463.8">EL SISTEMA NO DEJA SEGUIR</text>
+<text class="tt" x="660.0" y="482.8">No se puede hacer la guía</text>
+<text class="tx" x="660.0" y="500.2">El pescador nunca pagó</text>
+<text class="tx" x="660.0" y="517.8">un permiso de faena</text>
+<circle class="num" cx="642.0" cy="445.8" r="11"/>
+<text class="num-t" x="642.0" y="449.6" text-anchor="middle">20</text>
 </g>
-<g class="nodo" data-id="kg" style="--i:25">
-<polygon class="r-sistema" points="450,576.5 602.0,632.5 450,688.5 298.0,632.5"/>
-<text class="tag g-sistema" x="450" y="617.0" text-anchor="middle">SISTEMA</text>
-<text class="tt" x="450" y="635.0" text-anchor="middle">¿Le alcanzan</text>
-<text class="tt" x="450" y="652.0" text-anchor="middle">los kilos al pescador?</text>
-<circle class="num" cx="342.0" cy="592.5" r="11"/>
-<text class="num-t" x="342.0" y="596.3" text-anchor="middle">20</text>
+<g class="nodo" data-id="kg" style="--i:36">
+<polygon class="r-sistema" points="450,598.5 602.0,654.5 450,710.5 298.0,654.5"/>
+<text class="tag g-sistema" x="450" y="639.0" text-anchor="middle">SISTEMA</text>
+<text class="tt" x="450" y="657.0" text-anchor="middle">¿Le alcanzan</text>
+<text class="tt" x="450" y="674.0" text-anchor="middle">los kilos al pescador?</text>
+<circle class="num" cx="342.0" cy="614.5" r="11"/>
+<text class="num-t" x="342.0" y="618.3" text-anchor="middle">21</text>
 </g>
-<g class="nodo" data-id="kg-no" style="--i:33">
-<rect class="c-mal" x="642.0" y="589.2" width="272" height="86.5" rx="4"/>
-<rect class="brillo" x="643.0" y="590.2" width="270" height="43.2" rx="3"/>
-<text class="tag lab-no" x="660.0" y="607.2">EL SISTEMA NO DEJA SEGUIR</text>
-<text class="tt" x="660.0" y="626.2">No se puede hacer la guía</text>
-<text class="tx" x="660.0" y="643.8">Se informa cuántos kilos</text>
-<text class="tx" x="660.0" y="661.2">le quedan al pescador</text>
-<circle class="num" cx="642.0" cy="589.2" r="11"/>
-<text class="num-t" x="642.0" y="593.0" text-anchor="middle">21</text>
+<g class="nodo" data-id="kg-no" style="--i:4">
+<rect class="c-mal" x="642.0" y="611.2" width="272" height="86.5" rx="4"/>
+<rect class="brillo" x="643.0" y="612.2" width="270" height="43.2" rx="3"/>
+<text class="tag lab-no" x="660.0" y="629.2">EL SISTEMA NO DEJA SEGUIR</text>
+<text class="tt" x="660.0" y="648.2">No se puede hacer la guía</text>
+<text class="tx" x="660.0" y="665.8">Se informa cuántos kilos</text>
+<text class="tx" x="660.0" y="683.2">le quedan al pescador</text>
+<circle class="num" cx="642.0" cy="611.2" r="11"/>
+<text class="num-t" x="642.0" y="615.0" text-anchor="middle">22</text>
 </g>
-<g class="nodo" data-id="cob" style="--i:3">
-<rect class="caja" x="314.0" y="734.5" width="272" height="86.5" rx="4"/>
-<rect class="brillo" x="315.0" y="735.5" width="270" height="43.2" rx="3"/>
-<rect class="b-sistema" x="315.0" y="735.5" width="5" height="84.5"/>
-<text class="tag g-sistema" x="332.0" y="752.5">SISTEMA</text>
-<text class="tt" x="332.0" y="771.5">Registra la guía y descuenta los kilos</text>
-<text class="tx" x="332.0" y="789.0">Genera el cobro: kilos × precio</text>
-<text class="tx" x="332.0" y="806.5">de cada producto</text>
-<circle class="num" cx="314.0" cy="734.5" r="11"/>
-<text class="num-t" x="314.0" y="738.3" text-anchor="middle">22</text>
+<g class="nodo" data-id="cob" style="--i:14">
+<rect class="caja" x="314.0" y="756.5" width="272" height="86.5" rx="4"/>
+<rect class="brillo" x="315.0" y="757.5" width="270" height="43.2" rx="3"/>
+<rect class="b-sistema" x="315.0" y="757.5" width="5" height="84.5"/>
+<text class="tag g-sistema" x="332.0" y="774.5">SISTEMA</text>
+<text class="tt" x="332.0" y="793.5">Registra la guía y descuenta los kilos</text>
+<text class="tx" x="332.0" y="811.0">Calcula cuánto pagar por los kilos</text>
+<text class="tx" x="332.0" y="828.5">y le da el código para pagar</text>
+<circle class="num" cx="314.0" cy="756.5" r="11"/>
+<text class="num-t" x="314.0" y="760.3" text-anchor="middle">23</text>
 </g>
-<g class="nodo" data-id="g-como" style="--i:14">
-<polygon class="r-persona" points="450,867.0 602.0,923.0 450,979.0 298.0,923.0"/>
-<text class="tag g-persona" x="450" y="916.0" text-anchor="middle">COMERCIALIZADOR</text>
-<text class="tt" x="450" y="934.0" text-anchor="middle">¿Cómo paga?</text>
-<circle class="num" cx="342.0" cy="883.0" r="11"/>
-<text class="num-t" x="342.0" y="886.8" text-anchor="middle">23</text>
+<g class="nodo" data-id="g-dnd" style="--i:25">
+<polygon class="r-persona" points="450,889.0 602.0,945.0 450,1001.0 298.0,945.0"/>
+<text class="tag g-persona" x="450" y="938.0" text-anchor="middle">COMERCIALIZADOR</text>
+<text class="tt" x="450" y="956.0" text-anchor="middle">¿Dónde lo pidió?</text>
+<circle class="num" cx="342.0" cy="905.0" r="11"/>
+<text class="num-t" x="342.0" y="908.8" text-anchor="middle">24</text>
 </g>
-<g class="nodo" data-id="g-qr" style="--i:21">
-<rect class="caja" x="34.0" y="1025.0" width="272" height="69.0" rx="4"/>
-<rect class="brillo" x="35.0" y="1026.0" width="270" height="34.5" rx="3"/>
-<rect class="b-persona" x="35.0" y="1026.0" width="5" height="67.0"/>
-<text class="tag g-persona" x="52.0" y="1043.0">COMERCIALIZADOR</text>
-<text class="tt" x="52.0" y="1062.0">Paga con QR</text>
-<text class="tx" x="52.0" y="1079.5">desde la app de su banco</text>
-<circle class="num" cx="34.0" cy="1025.0" r="11"/>
-<text class="num-t" x="34.0" y="1028.8" text-anchor="middle">24</text>
+<g class="nodo" data-id="g-como" style="--i:32">
+<polygon class="r-persona" points="450,1047.0 602.0,1103.0 450,1159.0 298.0,1103.0"/>
+<text class="tag g-persona" x="450" y="1087.5" text-anchor="middle">COMERCIALIZADOR</text>
+<text class="tt" x="450" y="1105.5" text-anchor="middle">En ventanilla:</text>
+<text class="tt" x="450" y="1122.5" text-anchor="middle">¿cómo paga?</text>
+<circle class="num" cx="342.0" cy="1063.0" r="11"/>
+<text class="num-t" x="342.0" y="1066.8" text-anchor="middle">25</text>
 </g>
-<g class="nodo" data-id="g-dep" style="--i:31">
-<rect class="caja" x="642.0" y="1025.0" width="272" height="69.0" rx="4"/>
-<rect class="brillo" x="643.0" y="1026.0" width="270" height="34.5" rx="3"/>
-<rect class="b-persona" x="643.0" y="1026.0" width="5" height="67.0"/>
-<text class="tag g-persona" x="660.0" y="1043.0">COMERCIALIZADOR</text>
-<text class="tt" x="660.0" y="1062.0">Deposita en el banco</text>
-<text class="tx" x="660.0" y="1079.5">con el código de pago</text>
-<circle class="num" cx="642.0" cy="1025.0" r="11"/>
-<text class="num-t" x="642.0" y="1028.8" text-anchor="middle">25</text>
+<g class="nodo" data-id="g-qr" style="--i:0">
+<rect class="caja via-qr" x="34.0" y="1205.0" width="272" height="69.0" rx="4"/>
+<rect class="brillo" x="35.0" y="1206.0" width="270" height="34.5" rx="3"/>
+<rect class="b-persona" x="35.0" y="1206.0" width="5" height="67.0"/>
+<text class="tag g-persona" x="52.0" y="1223.0">COMERCIALIZADOR</text>
+<text class="tt" x="52.0" y="1242.0">Paga con QR</text>
+<text class="tx" x="52.0" y="1259.5">desde la app de su banco</text>
+<circle class="num" cx="34.0" cy="1205.0" r="11"/>
+<text class="num-t" x="34.0" y="1208.8" text-anchor="middle">26</text>
 </g>
-<g class="nodo" data-id="g-carga" style="--i:1">
-<rect class="caja" x="642.0" y="1140.0" width="272" height="86.5" rx="4"/>
-<rect class="brillo" x="643.0" y="1141.0" width="270" height="43.2" rx="3"/>
-<rect class="b-ventanilla" x="643.0" y="1141.0" width="5" height="84.5"/>
-<text class="tag g-ventanilla" x="660.0" y="1158.0">VENTANILLA SEDAG</text>
-<text class="tt" x="660.0" y="1177.0">Carga la boleta en el sistema</text>
-<text class="tx" x="660.0" y="1194.5">banco, N° de transacción,</text>
-<text class="tx" x="660.0" y="1212.0">fecha y foto de la boleta</text>
-<circle class="num" cx="642.0" cy="1140.0" r="11"/>
-<text class="num-t" x="642.0" y="1143.8" text-anchor="middle">26</text>
+<g class="nodo" data-id="g-dep" style="--i:10">
+<rect class="caja via-dep" x="642.0" y="1205.0" width="272" height="69.0" rx="4"/>
+<rect class="brillo" x="643.0" y="1206.0" width="270" height="34.5" rx="3"/>
+<rect class="b-persona" x="643.0" y="1206.0" width="5" height="67.0"/>
+<text class="tag g-persona" x="660.0" y="1223.0">COMERCIALIZADOR</text>
+<text class="tt" x="660.0" y="1242.0">Paga con depósito</text>
+<text class="tx" x="660.0" y="1259.5">en el banco, con el código de pago</text>
+<circle class="num" cx="642.0" cy="1205.0" r="11"/>
+<text class="num-t" x="642.0" y="1208.8" text-anchor="middle">27</text>
 </g>
-<g class="nodo" data-id="g-rev" style="--i:12">
-<rect class="caja" x="642.0" y="1272.5" width="272" height="69.0" rx="4"/>
-<rect class="brillo" x="643.0" y="1273.5" width="270" height="34.5" rx="3"/>
-<rect class="b-recaudaciones" x="643.0" y="1273.5" width="5" height="67.0"/>
-<text class="tag g-recaudaciones" x="660.0" y="1290.5">RECAUDACIONES (SIREB)</text>
-<text class="tt" x="660.0" y="1309.5">Revisa y valida la boleta</text>
-<text class="tx" x="660.0" y="1327.0">contra el banco</text>
-<circle class="num" cx="642.0" cy="1272.5" r="11"/>
-<text class="num-t" x="642.0" y="1276.3" text-anchor="middle">27</text>
+<g class="nodo" data-id="g-carga" style="--i:20">
+<rect class="caja via-dep" x="642.0" y="1320.0" width="272" height="86.5" rx="4"/>
+<rect class="brillo" x="643.0" y="1321.0" width="270" height="43.2" rx="3"/>
+<rect class="b-ventanilla" x="643.0" y="1321.0" width="5" height="84.5"/>
+<text class="tag g-ventanilla" x="660.0" y="1338.0">FUNCIONARIO DE VENTANILLA</text>
+<text class="tt" x="660.0" y="1357.0">Carga la boleta en el sistema</text>
+<text class="tx" x="660.0" y="1374.5">banco, N° de transacción,</text>
+<text class="tx" x="660.0" y="1392.0">fecha y foto de la boleta</text>
+<circle class="num" cx="642.0" cy="1320.0" r="11"/>
+<text class="num-t" x="642.0" y="1323.8" text-anchor="middle">28</text>
 </g>
-<g class="nodo" data-id="g-conf" style="--i:22">
-<polygon class="r-recaudaciones" points="450,1387.5 602.0,1443.5 450,1499.5 298.0,1443.5"/>
-<text class="tag g-recaudaciones" x="450" y="1428.0" text-anchor="middle">RECAUDACIONES (SIREB)</text>
-<text class="tt" x="450" y="1446.0" text-anchor="middle">¿Pago</text>
-<text class="tt" x="450" y="1463.0" text-anchor="middle">confirmado?</text>
-<circle class="num" cx="342.0" cy="1403.5" r="11"/>
-<text class="num-t" x="342.0" y="1407.3" text-anchor="middle">28</text>
+<g class="nodo" data-id="g-rev" style="--i:31">
+<rect class="caja via-dep" x="642.0" y="1452.5" width="272" height="69.0" rx="4"/>
+<rect class="brillo" x="643.0" y="1453.5" width="270" height="34.5" rx="3"/>
+<rect class="b-recaudaciones" x="643.0" y="1453.5" width="5" height="67.0"/>
+<text class="tag g-recaudaciones" x="660.0" y="1470.5">PAITITI (RECAUDACIONES)</text>
+<text class="tt" x="660.0" y="1489.5">Revisa y valida la boleta</text>
+<text class="tx" x="660.0" y="1507.0">contra el banco</text>
+<circle class="num" cx="642.0" cy="1452.5" r="11"/>
+<text class="num-t" x="642.0" y="1456.3" text-anchor="middle">29</text>
 </g>
-<g class="nodo" data-id="g-pend" style="--i:30">
-<rect class="caja" x="642.0" y="1391.5" width="272" height="104.0" rx="4"/>
-<rect class="brillo" x="643.0" y="1392.5" width="270" height="52.0" rx="3"/>
-<rect class="b-sistema" x="643.0" y="1392.5" width="5" height="102.0"/>
-<text class="tag g-sistema" x="660.0" y="1409.5">SISTEMA</text>
-<text class="tt" x="660.0" y="1428.5">Queda PENDIENTE</text>
-<text class="tx" x="660.0" y="1446.0">Si no se paga, ventanilla la</text>
-<text class="tx" x="660.0" y="1463.5">elimina y los kilos vuelven</text>
-<text class="tx" x="660.0" y="1481.0">al pescador</text>
-<circle class="num" cx="642.0" cy="1391.5" r="11"/>
-<text class="num-t" x="642.0" y="1395.3" text-anchor="middle">29</text>
+<g class="nodo" data-id="g-conf" style="--i:1">
+<polygon class="r-recaudaciones" points="450,1567.5 602.0,1623.5 450,1679.5 298.0,1623.5"/>
+<text class="tag g-recaudaciones" x="450" y="1608.0" text-anchor="middle">PAITITI (RECAUDACIONES)</text>
+<text class="tt" x="450" y="1626.0" text-anchor="middle">¿Pago</text>
+<text class="tt" x="450" y="1643.0" text-anchor="middle">confirmado?</text>
+<circle class="num" cx="342.0" cy="1583.5" r="11"/>
+<text class="num-t" x="342.0" y="1587.3" text-anchor="middle">30</text>
 </g>
-<g class="nodo" data-id="ok" style="--i:2">
-<rect class="c-bien" x="314.0" y="1545.5" width="272" height="69.0" rx="4"/>
-<rect class="brillo" x="315.0" y="1546.5" width="270" height="34.5" rx="3"/>
-<text class="tag lab-si" x="332.0" y="1563.5">RESULTADO</text>
-<text class="tt" x="332.0" y="1582.5">Guía APROBADA: vale 5 días</text>
-<text class="tx" x="332.0" y="1600.0">Viaja con la guía impresa</text>
-<circle class="num" cx="314.0" cy="1545.5" r="11"/>
-<text class="num-t" x="314.0" y="1549.3" text-anchor="middle">30</text>
+<g class="nodo" data-id="g-pend" style="--i:9">
+<rect class="caja" x="642.0" y="1571.5" width="272" height="104.0" rx="4"/>
+<rect class="brillo" x="643.0" y="1572.5" width="270" height="52.0" rx="3"/>
+<rect class="b-sistema" x="643.0" y="1572.5" width="5" height="102.0"/>
+<text class="tag g-sistema" x="660.0" y="1589.5">SISTEMA</text>
+<text class="tt" x="660.0" y="1608.5">Queda PENDIENTE</text>
+<text class="tx" x="660.0" y="1626.0">Si no se paga, el funcionario</text>
+<text class="tx" x="660.0" y="1643.5">la elimina y los kilos</text>
+<text class="tx" x="660.0" y="1661.0">vuelven al pescador</text>
+<circle class="num" cx="642.0" cy="1571.5" r="11"/>
+<text class="num-t" x="642.0" y="1575.3" text-anchor="middle">31</text>
 </g>
-<g class="nodo" data-id="ctl" style="--i:11">
-<rect class="caja" x="314.0" y="1660.5" width="272" height="86.5" rx="4"/>
-<rect class="brillo" x="315.0" y="1661.5" width="270" height="43.2" rx="3"/>
-<rect class="b-sistema" x="315.0" y="1661.5" width="5" height="84.5"/>
-<text class="tag g-sistema" x="332.0" y="1678.5">SISTEMA</text>
-<text class="tt" x="332.0" y="1697.5">En el control escanean el QR</text>
-<text class="tx" x="332.0" y="1715.0">y el sistema muestra si la guía</text>
-<text class="tx" x="332.0" y="1732.5">vale hoy</text>
-<circle class="num" cx="314.0" cy="1660.5" r="11"/>
-<text class="num-t" x="314.0" y="1664.3" text-anchor="middle">31</text>
+<g class="nodo" data-id="ok" style="--i:21">
+<rect class="c-bien" x="314.0" y="1725.5" width="272" height="69.0" rx="4"/>
+<rect class="brillo" x="315.0" y="1726.5" width="270" height="34.5" rx="3"/>
+<text class="tag lab-si" x="332.0" y="1743.5">RESULTADO</text>
+<text class="tt" x="332.0" y="1762.5">Guía APROBADA: vale 5 días</text>
+<text class="tx" x="332.0" y="1780.0">Viaja con la guía impresa</text>
+<circle class="num" cx="314.0" cy="1725.5" r="11"/>
+<text class="num-t" x="314.0" y="1729.3" text-anchor="middle">32</text>
 </g>
-<g class="nodo" data-id="fin" style="--i:22">
-<rect class="term" x="314.0" y="1793.0" width="272" height="58.0" rx="29.0"/>
-<text class="tt-on" x="450" y="1818.0" text-anchor="middle">Fin del traslado</text>
-<text class="tx-on" x="450" y="1836.0" text-anchor="middle">Para otro traslado, una nueva guía</text>
+<g class="nodo" data-id="ctl" style="--i:30">
+<rect class="caja" x="314.0" y="1840.5" width="272" height="86.5" rx="4"/>
+<rect class="brillo" x="315.0" y="1841.5" width="270" height="43.2" rx="3"/>
+<rect class="b-sistema" x="315.0" y="1841.5" width="5" height="84.5"/>
+<text class="tag g-sistema" x="332.0" y="1858.5">SISTEMA</text>
+<text class="tt" x="332.0" y="1877.5">En el control escanean el QR</text>
+<text class="tx" x="332.0" y="1895.0">y el sistema muestra si la guía</text>
+<text class="tx" x="332.0" y="1912.5">vale hoy</text>
+<circle class="num" cx="314.0" cy="1840.5" r="11"/>
+<text class="num-t" x="314.0" y="1844.3" text-anchor="middle">33</text>
+</g>
+<g class="nodo" data-id="fin" style="--i:1">
+<rect class="term" x="314.0" y="1973.0" width="272" height="58.0" rx="29.0"/>
+<text class="tt-on" x="450" y="1998.0" text-anchor="middle">Fin del traslado</text>
+<text class="tx-on" x="450" y="2016.0" text-anchor="middle">Para otro traslado, una nueva guía</text>
 </g>
 </svg>
-        </div></figure>
+        </div><p class="leyenda-pago"><span><i class="qr"></i>Camino del pago con QR</span><span><i class="dep"></i>Camino del pago con depósito</span></p></figure>
     </section>
 
     <section id="glosario" class="fase">
         <div class="titulo"><span class="ojo">Términos</span><h2>Glosario</h2></div>
-        <dl class="glosario"><div><dt>Autorización de Pesca</dt><dd>Permiso anual que fija cuántos kilos de pescado puede vender el pescador.</dd></div><div><dt>Carnet</dt><dd>Credencial anual. Hay de pescador y de comercializador.</dd></div><div><dt>Permiso de faena</dt><dd>Permiso de cada salida a pescar. Vale 30 días.</dd></div><div><dt>Guía Única de Transporte</dt><dd>Permiso de cada traslado de pescado. Vale 5 días y descuenta los kilos al pescador que vendió.</dd></div><div><dt>Recaudaciones (SIREB)</dt><dd>La oficina que cobra. Cuando confirma el pago, el trámite queda aprobado solo.</dd></div><div><dt>Pago por QR</dt><dd>Se escanea el código con la app del banco y se confirma al momento.</dd></div><div><dt>Pago por depósito</dt><dd>Se deposita en el banco con el código de pago; ventanilla carga la boleta y Recaudaciones la valida.</dd></div><div><dt>Pendiente / Aprobado</dt><dd>Pendiente: registrado y sin pagar. Aprobado: pagado; recién ahí vale y se imprime.</dd></div></dl>
+        <dl class="glosario"><div><dt>Ibare</dt><dd>La cuenta del Gobierno Departamental con la que el funcionario entra al sistema.</dd></div><div><dt>Autorización de Pesca</dt><dd>Permiso anual que dice cuántos kilos tiene disponibles el pescador.</dd></div><div><dt>Carnet</dt><dd>Credencial anual. Hay de pescador y de comercializador.</dd></div><div><dt>Permiso de faena</dt><dd>Permiso de cada salida a pescar. Vale 30 días.</dd></div><div><dt>Guía Única de Transporte</dt><dd>Permiso de cada traslado de pescado. Vale 5 días y descuenta los kilos al pescador que vendió.</dd></div><div><dt>Paititi (Recaudaciones)</dt><dd>Donde se cobra. Cuando confirma el pago, el trámite queda aprobado solo.</dd></div><div><dt>Portal web y app</dt><dd>Donde el pescador o comercializador entra con su C.I.: pide permisos de faena y guías, y paga con QR lo que tenga pendiente.</dd></div><div><dt>Pago por QR</dt><dd>Se escanea el código con la app del banco y se confirma al momento. Sirve en ventanilla, el portal web y la app.</dd></div><div><dt>Pago por depósito</dt><dd>Solo en ventanilla: se deposita en el banco con el código de pago, el funcionario carga la boleta y Paititi (Recaudaciones) la valida.</dd></div><div><dt>Pendiente / Aprobado</dt><dd>Pendiente: registrado y sin pagar. Aprobado: pagado; recién ahí vale y se imprime.</dd></div></dl>
         <p>Antes de registrar la guía, el sistema controla al pescador que vendió: autorización aprobada y vigente, al menos un permiso de faena pagado y kilos suficientes.</p>
     </section>
 

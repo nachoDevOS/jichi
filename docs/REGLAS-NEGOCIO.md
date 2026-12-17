@@ -282,9 +282,14 @@ dentro de una transacción deshecha con `rollBack()`.
   web y la app**, y no toca las guías ya registradas. En todos los casos del cuadro
   la autorización está aprobada y en fecha:
 
-''' + '
-'.join('  '+l for l in TABLA.split('
-')) + '''
+  | Faenas del pescador | ¿Se le puede comprar? | Por qué |
+  | --- | --- | --- |
+  | Ninguna | ❌ No | Nunca sacó faena |
+  | 1 pendiente (sin pagar) | ❌ No | No llegó a pagarla |
+  | 1 aprobada, vigente | ✅ Sí | La pagó |
+  | 1 aprobada, ya vencida | ✅ Sí | La pagó; que venciera no importa |
+  | 1 revocada | ✅ Sí | Estuvo aprobada antes de revocarse |
+  | 1 pendiente + 1 vencida | ✅ Sí | Alcanza con la vencida |
 
   Lo decide `AprovechamientoPesq::motivoSinGuia()` («nunca pagó un permiso de
   faena») con `Beneficiario::pagoAlgunaFaena()` y `EstadoFaena::pagados()` (aprobado

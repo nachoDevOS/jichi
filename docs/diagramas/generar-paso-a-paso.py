@@ -23,6 +23,8 @@ ESTILO = """
     --gold: oklch(0.7 0.11 86); --gold-soft: oklch(0.96 0.035 86); --gold-ink: oklch(0.47 0.09 86);
     --ok: oklch(0.48 0.115 152); --ok-soft: oklch(0.95 0.035 152);
     --rec: #6b4fa0; --rec-soft: #efe9f8;
+    --qr: oklch(0.55 0.15 245); --qr-soft: oklch(0.95 0.03 245);
+    --dep: oklch(0.6 0.15 52); --dep-soft: oklch(0.95 0.035 60);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
     --bg: oklch(0.15 0.01 220); --surface: oklch(0.2 0.014 220); --ink: oklch(0.93 0.01 200); --muted: oklch(0.7 0.02 210);
@@ -32,6 +34,8 @@ ESTILO = """
     --gold: oklch(0.8 0.11 86); --gold-soft: oklch(0.28 0.04 86); --gold-ink: oklch(0.84 0.1 86);
     --ok: oklch(0.76 0.12 152); --ok-soft: oklch(0.26 0.04 152);
     --rec: #b49ae0; --rec-soft: #251d33;
+    --qr: oklch(0.76 0.12 245); --qr-soft: oklch(0.27 0.05 245);
+    --dep: oklch(0.79 0.13 60); --dep-soft: oklch(0.29 0.05 55);
 } }
 :root[data-theme="dark"] {
     --bg: oklch(0.15 0.01 220); --surface: oklch(0.2 0.014 220); --ink: oklch(0.93 0.01 200); --muted: oklch(0.7 0.02 210);
@@ -41,6 +45,8 @@ ESTILO = """
     --gold: oklch(0.8 0.11 86); --gold-soft: oklch(0.28 0.04 86); --gold-ink: oklch(0.84 0.1 86);
     --ok: oklch(0.76 0.12 152); --ok-soft: oklch(0.26 0.04 152);
     --rec: #b49ae0; --rec-soft: #251d33;
+    --qr: oklch(0.76 0.12 245); --qr-soft: oklch(0.27 0.05 245);
+    --dep: oklch(0.79 0.13 60); --dep-soft: oklch(0.29 0.05 55);
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
@@ -112,6 +118,14 @@ footer { color: var(--muted); font-size: 0.82rem; border-top: 1px solid var(--li
 .ah { fill: var(--edge); }
 .lab { fill: var(--edge); font-size: 11.5px; font-weight: 700; font-family: 'Instrument Sans', system-ui, sans-serif; }
 .lab-si { fill: var(--ok); } .lab-no { fill: var(--bad); }
+/* Los dos caminos del pago, cada uno con su color: QR azul, depósito terracota. */
+.via-qr { fill: var(--qr-soft); stroke: var(--qr); stroke-width: 1.8; } .via-dep { fill: var(--dep-soft); stroke: var(--dep); stroke-width: 1.8; }
+.e-qr { stroke: var(--qr); stroke-width: 2.2; } .e-dep { stroke: var(--dep); stroke-width: 2.2; }
+.lab-qr { fill: var(--qr); font-weight: 700; } .lab-dep { fill: var(--dep); font-weight: 700; }
+.leyenda-pago { display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: center; padding: 0 16px 16px; margin: 0; color: var(--muted); font-size: 0.85rem; }
+.leyenda-pago span { display: inline-flex; align-items: center; gap: 8px; }
+.leyenda-pago i { width: 16px; height: 16px; border-radius: 4px; border: 2px solid; }
+.leyenda-pago .qr { background: var(--qr-soft); border-color: var(--qr); } .leyenda-pago .dep { background: var(--dep-soft); border-color: var(--dep); }
 
 /* Efectos: el agua corre por las flechas, las cajas aparecen al llegar y se levantan al pasar el mouse. */
 .flujo { fill: none; stroke: var(--rio-claro); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 3 15; opacity: 0.85; animation: fluir 1.1s linear infinite; }
@@ -137,10 +151,10 @@ svg.enfoque .arista.on .lab { font-size: 14px; }
 @keyframes brillo { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
 .progreso { position: fixed; top: 0; left: 0; height: 4px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); z-index: 20;
             background: linear-gradient(90deg, var(--dorado), var(--rio-claro)); }
-.menu { position: sticky; top: 10px; z-index: 10; justify-self: center; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 6px;
+.menu { position: sticky; top: 10px; z-index: 10; justify-self: center; display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; padding: 3px;
         border-radius: 999px; background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid var(--line);
-        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 20px rgba(10, 40, 50, 0.12); }
-.menu a { text-decoration: none; color: var(--ink); font-size: 0.82rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; transition: background 0.2s, color 0.2s; }
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 4px 14px rgba(10, 40, 50, 0.1); }
+.menu a { text-decoration: none; color: var(--ink); font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; transition: background 0.2s, color 0.2s; }
 .menu a:hover { background: var(--sis-soft); }
 .menu a.activo { background: linear-gradient(135deg, var(--rio), var(--rio-profundo)); color: #fff; }
 .fase { scroll-margin-top: 70px; }
@@ -166,9 +180,9 @@ dl.glosario div:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgb
 
 ACTORES = {
     'persona': None,  # lo pone cada diagrama: PESCADOR o COMERCIALIZADOR
-    'ventanilla': 'VENTANILLA SEDAG',
+    'ventanilla': 'FUNCIONARIO DE VENTANILLA',
     'sistema': 'SISTEMA',
-    'recaudaciones': 'RECAUDACIONES (SIREB)',
+    'recaudaciones': 'PAITITI (RECAUDACIONES)',
 }
 
 COL = {'l': 170, 'c': 450, 'r': 778}   # centros de columna
@@ -236,9 +250,10 @@ class Lienzo:
             d = f'M{sx} {sy:.1f} V{B["top"] - 2:.1f}'
         else:                                                   # baja, dobla y entra por arriba
             d = f'M{sx} {sy:.1f} V{B["top"] - 18:.1f} H{B["cx"]} V{B["top"] - 2:.1f}'
-        out = [f'<path class="e" d="{d}" marker-end="url(#fl)"/>', f'<path class="flujo" d="{d}"/>']
+        via = f' e-{tono}' if tono in ('qr', 'dep') else ''
+        out = [f'<path class="e{via}" d="{d}" marker-end="url(#fl)"/>', f'<path class="flujo" d="{d}"/>']
         if rotulo:
-            clase = 'lab' + (' lab-si' if tono == 'si' else ' lab-no' if tono == 'no' else '')
+            clase = 'lab' + {'si': ' lab-si', 'no': ' lab-no', 'qr': ' lab-qr', 'dep': ' lab-dep'}.get(tono, '')
             if desde == 'abajo':
                 out.append(f'<text class="{clase}" x="{sx + 8}" y="{sy + 16:.1f}">{html.escape(rotulo)}</text>')
             else:
@@ -271,7 +286,7 @@ class Lienzo:
                 out.append(f'<text class="tt" x="{cx}" y="{y + 18 + i * 17:.1f}" text-anchor="middle">{html.escape(linea)}</text>')
             nx, ny = cx - w / 2 + 44, top + 16
         else:
-            clase = {'bien': 'c-bien', 'mal': 'c-mal'}.get(t, 'caja')
+            clase = {'bien': 'c-bien', 'mal': 'c-mal'}.get(t, 'caja') + (f' via-{nd["via"]}' if nd.get('via') else '')
             out.append(f'<rect class="{clase}" x="{left}" y="{top:.1f}" width="{w}" height="{h:.1f}" rx="4"/>')
             out.append(f'<rect class="brillo" x="{left + 1}" y="{top + 1:.1f}" width="{w - 2}" height="{h / 2:.1f}" rx="3"/>')
             if t == 'accion':
@@ -306,39 +321,46 @@ class Lienzo:
         return '\n'.join(s)
 
 
-def N(id, tipo, texto, actor='sistema', col='c'):
-    return {'id': id, 'tipo': tipo, 'texto': texto, 'actor': actor, 'col': col}
+def N(id, tipo, texto, actor='sistema', col='c', via=None):
+    return {'id': id, 'tipo': tipo, 'texto': texto, 'actor': actor, 'col': col, 'via': via}
 
 
-def pago(L, previo, p, pendiente, siguiente_id):
-    """El pago, con sus dos caminos: QR (izquierda) y depósito con boleta (derecha)."""
-    L.fila(N(p + 'como', 'pregunta', ['¿Cómo paga?'], 'persona'))
-    L.une(previo, p + 'como')
-    L.fila(N(p + 'qr', 'accion', ['Paga con QR', 'desde la app de su banco'], 'persona', 'l'),
-           N(p + 'dep', 'accion', ['Deposita en el banco', 'con el código de pago'], 'persona', 'r'))
-    L.une(p + 'como', p + 'qr', 'QR', 'izq')
-    L.une(p + 'como', p + 'dep', 'Depósito', 'der')
-    L.fila(N(p + 'carga', 'accion', ['Carga la boleta en el sistema', 'banco, N° de transacción,', 'fecha y foto de la boleta'], 'ventanilla', 'r'))
-    L.une(p + 'dep', p + 'carga')
-    L.fila(N(p + 'rev', 'accion', ['Revisa y valida la boleta', 'contra el banco'], 'recaudaciones', 'r'))
-    L.une(p + 'carga', p + 'rev')
+def pago(L, previo, p, pendiente, siguiente_id, donde=False):
+    """El pago: QR (izquierda) o depósito con boleta (derecha). Con `donde`, lo pedido por el portal o la app va solo a QR."""
+    if donde:
+        L.fila(N(p + 'dnd', 'pregunta', ['¿Dónde lo pidió?'], 'persona'))
+        L.une(previo, p + 'dnd')
+    L.fila(N(p + 'como', 'pregunta', ['En ventanilla:', '¿cómo paga?'] if donde else ['¿Cómo paga?'], 'persona'))
+    L.une(p + 'dnd', p + 'como', 'Ventanilla') if donde else L.une(previo, p + 'como')
+    L.fila(N(p + 'qr', 'accion', ['Paga con QR', 'desde la app de su banco'], 'persona', 'l', 'qr'),
+           N(p + 'dep', 'accion', ['Paga con depósito', 'en el banco, con el código de pago'], 'persona', 'r', 'dep'))
+    L.une(p + 'como', p + 'qr', 'QR', 'izq', 'qr')
+    L.une(p + 'como', p + 'dep', 'Depósito', 'der', 'dep')
+    if donde:
+        L.une(p + 'dnd', p + 'qr', 'Portal o app: solo QR', 'izq', 'qr')
+    L.fila(N(p + 'carga', 'accion', ['Carga la boleta en el sistema', 'banco, N° de transacción,', 'fecha y foto de la boleta'], 'ventanilla', 'r', 'dep'))
+    L.une(p + 'dep', p + 'carga', tono='dep')
+    L.fila(N(p + 'rev', 'accion', ['Revisa y valida la boleta', 'contra el banco'], 'recaudaciones', 'r', 'dep'))
+    L.une(p + 'carga', p + 'rev', tono='dep')
     L.fila(N(p + 'conf', 'pregunta', ['¿Pago', 'confirmado?'], 'recaudaciones'),
            N(p + 'pend', 'accion', pendiente, 'sistema', 'r'))
-    L.une(p + 'qr', p + 'conf')
-    L.une(p + 'rev', p + 'conf')
+    L.une(p + 'qr', p + 'conf', tono='qr')
+    L.une(p + 'rev', p + 'conf', tono='dep')
     L.une(p + 'conf', p + 'pend', 'No', 'der', 'no')
-    L.une(p + 'pend', p + 'como', desde='vuelve')
+    L.une(p + 'pend', p + ('dnd' if donde else 'como'), desde='vuelve')
     L.une(p + 'conf', siguiente_id, 'Sí', tono='si')
 
 
-PENDIENTE = ['Queda PENDIENTE', 'Si pasan 5 días sin pagar,', 'se genera un nuevo código']
+PENDIENTE = ['Queda PENDIENTE', 'Puede pagar con QR desde', 'el portal o la app', 'A los 5 días sin pagar, el', 'funcionario le da otro código']
 
 
 def registro(L, persona_txt):
-    L.fila(N('ini', 'inicio', [f'Inicio', f'El {persona_txt} llega a ventanilla']))
+    L.fila(N('ini', 'inicio', ['Inicio', 'El funcionario entra al sistema con Ibare']))
+    L.fila(N('lle', 'accion', [f'El {persona_txt} llega a ventanilla', 'con su C.I.'], 'persona'))
     L.fila(N('reg', 'pregunta', ['¿Ya está registrado', 'en el sistema?'], 'ventanilla'),
            N('datos', 'accion', ['Registra sus datos', 'C.I., nombres, domicilio', 'y teléfono'], 'ventanilla', 'r'))
-    L.une('ini', 'reg')
+    L.une('ini', 'lle')
+    L.une('lle', 'reg')
     L.une('reg', 'datos', 'No', 'der', 'no')
 
 
@@ -347,54 +369,50 @@ def fases_pescador():
 
     L = Lienzo('PESCADOR', numero)
     registro(L, 'pescador')
-    L.fila(N('aut', 'accion', ['Registra la Autorización de Pesca', 'kilos del año según la escala', 'y tipo de embarcación'], 'ventanilla'))
+    L.fila(N('aut', 'accion', ['Registra la Autorización de Pesca', 'kilos disponibles para pescar', 'y tipo de embarcación'], 'ventanilla'))
     L.une('reg', 'aut', 'Sí', tono='si')
     L.une('datos', 'aut')
-    L.fila(N('dos', 'pregunta', ['¿Ya tiene otra', 'en trámite o vigente?'], 'sistema'),
-           N('dos-no', 'mal', ['No se registra otra', 'Solo puede tener una a la vez'], 'sistema', 'r'))
-    L.une('aut', 'dos')
-    L.une('dos', 'dos-no', 'Sí', 'der', 'no')
-    L.fila(N('cob', 'accion', ['Genera el cobro', 'y entrega el código de pago'], 'sistema'))
-    L.une('dos', 'cob', 'No', tono='si')
+    L.fila(N('cob', 'accion', ['Registra el trámite', 'y le da el código para pagar'], 'sistema'))
+    L.une('aut', 'cob')
     pago(L, 'cob', 'a-', PENDIENTE, 'ok')
     L.fila(N('ok', 'bien', ['Autorización APROBADA', 'Se imprime junto con su recibo']))
-    L.fila(N('A', 'conector', ['A']))
+    L.fila(N('A', 'fin', ['Sigue en la Fase 2', 'Carnet de pescador']))
     L.une('ok', 'A')
-    fases.append(('Fase 1', 'Registro y Autorización de Pesca', 'El pescador queda registrado y obtiene su autorización del año, que fija cuántos kilos puede vender.', L.svg('Fase 1 del pescador: registro y autorización de pesca, con pago por QR o por depósito.')))
+    fases.append(('Fase 1', 'Registro y Autorización de Pesca', 'El pescador queda registrado y obtiene su autorización del año, que dice cuántos kilos tiene disponibles para pescar.', L.svg('Fase 1 del pescador: registro y autorización de pesca, con pago por QR o por depósito.')))
 
     L = Lienzo('PESCADOR', L.numero)
-    L.fila(N('A', 'conector', ['A']))
+    L.fila(N('A', 'inicio', ['Viene de la Fase 1', 'Autorización aprobada']))
     L.fila(N('car', 'accion', ['Registra el Carnet de pescador', 'con la asociación que lo avala', 'y su fotografía'], 'ventanilla'))
     L.une('A', 'car')
-    L.fila(N('dos', 'pregunta', ['¿Ya tiene un carnet', 'de pescador vigente?'], 'sistema'),
+    L.fila(N('dos', 'pregunta', ['¿Ya tiene un carnet', 'de pescador al día?'], 'sistema'),
            N('dos-no', 'mal', ['No se registra otro', 'Ya tiene uno que vale'], 'sistema', 'r'))
     L.une('car', 'dos')
     L.une('dos', 'dos-no', 'Sí', 'der', 'no')
-    L.fila(N('cob', 'accion', ['Genera el cobro', 'y entrega el código de pago'], 'sistema'))
+    L.fila(N('cob', 'accion', ['Registra el trámite', 'y le da el código para pagar'], 'sistema'))
     L.une('dos', 'cob', 'No', tono='si')
     pago(L, 'cob', 'c-', PENDIENTE, 'ok')
     L.fila(N('ok', 'bien', ['Carnet APROBADO', 'Se imprime: credencial del año']))
-    L.fila(N('B', 'conector', ['B']))
+    L.fila(N('B', 'fin', ['Sigue en la Fase 3', 'Permiso de faena']))
     L.une('ok', 'B')
     fases.append(('Fase 2', 'Carnet de pescador', 'Solo se registra cuando la autorización ya está aprobada. Es su credencial del año.', L.svg('Fase 2 del pescador: carnet, con pago por QR o por depósito.')))
 
     L = Lienzo('PESCADOR', L.numero)
-    L.fila(N('B', 'conector', ['B']))
-    L.fila(N('pide', 'accion', ['Pide un Permiso de faena', 'antes de cada salida: en ventanilla,', 'por internet o en la app'], 'persona'))
+    L.fila(N('B', 'inicio', ['Viene de la Fase 2', 'Carnet aprobado']))
+    L.fila(N('pide', 'accion', ['Pide un Permiso de faena', 'antes de cada salida: en ventanilla,', 'el portal web o la app'], 'persona'))
     L.une('B', 'pide')
-    L.fila(N('otro', 'pregunta', ['Por internet: ¿tiene', 'otro sin pagar', 'o vigente?'], 'sistema'),
+    L.fila(N('otro', 'pregunta', ['Portal o app: ¿tiene', 'otro sin pagar', 'o al día?'], 'sistema'),
            N('otro-no', 'mal', ['No puede pedir otro', 'Primero paga el anterior', 'o espera a que venza'], 'sistema', 'r'))
     L.une('pide', 'otro')
     L.une('otro', 'otro-no', 'Sí', 'der', 'no')
-    L.fila(N('cob', 'accion', ['Genera el cobro', 'y entrega el código de pago'], 'sistema'))
+    L.fila(N('cob', 'accion', ['Registra el trámite', 'y le da el código para pagar'], 'sistema'))
     L.une('otro', 'cob', 'No', tono='si')
-    pago(L, 'cob', 'f-', PENDIENTE, 'ok')
+    pago(L, 'cob', 'f-', PENDIENTE, 'ok', donde=True)
     L.fila(N('ok', 'bien', ['Permiso APROBADO: vale 30 días', 'Sale a pescar con el permiso impreso']))
     L.fila(N('vende', 'accion', ['Vende su pescado', 'La guía del comercializador que le', 'compra descuenta esos kilos'], 'persona'))
     L.une('ok', 'vende')
     L.fila(N('fin', 'fin', ['Fin', 'Para otra salida, un nuevo permiso']))
     L.une('vende', 'fin')
-    fases.append(('Fase 3', 'Permiso de faena (cada salida a pescar)', 'Un permiso por salida. No descuenta kilos: los descuenta la guía del comercializador que le compra.', L.svg('Fase 3 del pescador: permiso de faena, con pago por QR o por depósito, y venta del pescado.')))
+    fases.append(('Fase 3', 'Permiso de faena (cada salida a pescar)', 'Un permiso por salida. Se pide en ventanilla, el portal web o la app; lo pedido por el portal o la app se paga solo con QR. No descuenta kilos: los descuenta la guía del comercializador que le compra.', L.svg('Fase 3 del pescador: permiso de faena, con pago por QR o por depósito, y venta del pescado.')))
     return fases
 
 
@@ -405,23 +423,23 @@ def fases_comercializador():
     L.fila(N('car', 'accion', ['Registra el Carnet de comercializador', 'con la asociación que lo avala', 'y su fotografía'], 'ventanilla'))
     L.une('reg', 'car', 'Sí', tono='si')
     L.une('datos', 'car')
-    L.fila(N('dos', 'pregunta', ['¿Ya tiene un carnet', 'de comercializador', 'vigente?'], 'sistema'),
+    L.fila(N('dos', 'pregunta', ['¿Ya tiene un carnet', 'de comercializador', 'al día?'], 'sistema'),
            N('dos-no', 'mal', ['No se registra otro', 'Ya tiene uno que vale'], 'sistema', 'r'))
     L.une('car', 'dos')
     L.une('dos', 'dos-no', 'Sí', 'der', 'no')
-    L.fila(N('cob', 'accion', ['Genera el cobro', 'y entrega el código de pago'], 'sistema'))
+    L.fila(N('cob', 'accion', ['Registra el trámite', 'y le da el código para pagar'], 'sistema'))
     L.une('dos', 'cob', 'No', tono='si')
     pago(L, 'cob', 'c-', PENDIENTE, 'ok')
     L.fila(N('ok', 'bien', ['Carnet APROBADO', 'Se imprime: credencial del año']))
-    L.fila(N('A', 'conector', ['A']))
+    L.fila(N('A', 'fin', ['Sigue en la Fase 2', 'Guía de transporte']))
     L.une('ok', 'A')
     fases.append(('Fase 1', 'Registro y Carnet de comercializador', 'El comercializador no necesita autorización de pesca: le alcanza su carnet del año.', L.svg('Fase 1 del comercializador: registro y carnet, con pago por QR o por depósito.')))
 
     L = Lienzo('COMERCIALIZADOR', L.numero)
-    L.fila(N('A', 'conector', ['A']))
-    L.fila(N('pide', 'accion', ['Compra pescado y pide la Guía', 'en ventanilla, por internet o en la app:', 'pescador, productos, kilos, ruta, vehículo'], 'persona'))
+    L.fila(N('A', 'inicio', ['Viene de la Fase 1', 'Carnet aprobado']))
+    L.fila(N('pide', 'accion', ['Compra pescado y pide la Guía', 'en ventanilla, el portal web o la app:', 'pescador, productos, kilos, ruta, vehículo'], 'persona'))
     L.une('A', 'pide')
-    L.fila(N('aut', 'pregunta', ['¿El pescador tiene', 'su autorización', 'aprobada y vigente?'], 'sistema'),
+    L.fila(N('aut', 'pregunta', ['¿El pescador tiene', 'su autorización', 'pagada y al día?'], 'sistema'),
            N('aut-no', 'mal', ['No se puede hacer la guía', 'El pescador no está', 'habilitado para vender'], 'sistema', 'r'))
     L.une('pide', 'aut')
     L.une('aut', 'aut-no', 'No', 'der', 'no')
@@ -433,26 +451,28 @@ def fases_comercializador():
            N('kg-no', 'mal', ['No se puede hacer la guía', 'Se informa cuántos kilos', 'le quedan al pescador'], 'sistema', 'r'))
     L.une('fae', 'kg', 'Sí', tono='si')
     L.une('kg', 'kg-no', 'No', 'der', 'no')
-    L.fila(N('cob', 'accion', ['Registra la guía y descuenta los kilos', 'Genera el cobro: kilos × precio', 'de cada producto'], 'sistema'))
+    L.fila(N('cob', 'accion', ['Registra la guía y descuenta los kilos', 'Calcula cuánto pagar por los kilos', 'y le da el código para pagar'], 'sistema'))
     L.une('kg', 'cob', 'Sí', tono='si')
-    pago(L, 'cob', 'g-', ['Queda PENDIENTE', 'Si no se paga, ventanilla la', 'elimina y los kilos vuelven', 'al pescador'], 'ok')
+    pago(L, 'cob', 'g-', ['Queda PENDIENTE', 'Si no se paga, el funcionario', 'la elimina y los kilos', 'vuelven al pescador'], 'ok', donde=True)
     L.fila(N('ok', 'bien', ['Guía APROBADA: vale 5 días', 'Viaja con la guía impresa']))
     L.fila(N('ctl', 'accion', ['En el control escanean el QR', 'y el sistema muestra si la guía', 'vale hoy'], 'sistema'))
     L.une('ok', 'ctl')
     L.fila(N('fin', 'fin', ['Fin del traslado', 'Para otro traslado, una nueva guía']))
     L.une('ctl', 'fin')
-    fases.append(('Fase 2', 'Guía Única de Transporte (cada traslado)', 'Una guía por traslado. Descuenta los kilos al pescador que vendió, apenas se registra.', L.svg('Fase 2 del comercializador: guía de transporte con los controles sobre el pescador, pago por QR o por depósito, y control en ruta.')))
+    fases.append(('Fase 2', 'Guía Única de Transporte (cada traslado)', 'Una guía por traslado. Se pide en ventanilla, el portal web o la app; lo pedido por el portal o la app se paga solo con QR. Descuenta los kilos al pescador que vendió, apenas se registra.', L.svg('Fase 2 del comercializador: guía de transporte con los controles sobre el pescador, pago por QR o por depósito, y control en ruta.')))
     return fases
 
 
 GLOSARIO = {
-    'Autorización de Pesca': 'Permiso anual que fija cuántos kilos de pescado puede vender el pescador.',
+    'Ibare': 'La cuenta del Gobierno Departamental con la que el funcionario entra al sistema.',
+    'Autorización de Pesca': 'Permiso anual que dice cuántos kilos tiene disponibles el pescador.',
     'Carnet': 'Credencial anual. Hay de pescador y de comercializador.',
     'Permiso de faena': 'Permiso de cada salida a pescar. Vale 30 días.',
     'Guía Única de Transporte': 'Permiso de cada traslado de pescado. Vale 5 días y descuenta los kilos al pescador que vendió.',
-    'Recaudaciones (SIREB)': 'La oficina que cobra. Cuando confirma el pago, el trámite queda aprobado solo.',
-    'Pago por QR': 'Se escanea el código con la app del banco y se confirma al momento.',
-    'Pago por depósito': 'Se deposita en el banco con el código de pago; ventanilla carga la boleta y Recaudaciones la valida.',
+    'Paititi (Recaudaciones)': 'Donde se cobra. Cuando confirma el pago, el trámite queda aprobado solo.',
+    'Portal web y app': 'Donde el pescador o comercializador entra con su C.I.: pide permisos de faena y guías, y paga con QR lo que tenga pendiente.',
+    'Pago por QR': 'Se escanea el código con la app del banco y se confirma al momento. Sirve en ventanilla, el portal web y la app.',
+    'Pago por depósito': 'Solo en ventanilla: se deposita en el banco con el código de pago, el funcionario carga la boleta y Paititi (Recaudaciones) la valida.',
     'Pendiente / Aprobado': 'Pendiente: registrado y sin pagar. Aprobado: pagado; recién ahí vale y se imprime.',
 }
 
@@ -475,7 +495,7 @@ def pagina(titulo, bajada, fases, nota):
         <div class="titulo"><span class="ojo">{fase} de {len(fases)}</span><h2>{nombre}</h2><p>{texto}</p></div>
         <figure><div class="lienzo">
 {svg}
-        </div></figure>
+        </div><p class="leyenda-pago"><span><i class="qr"></i>Camino del pago con QR</span><span><i class="dep"></i>Camino del pago con depósito</span></p></figure>
     </section>"""
     return f"""<!DOCTYPE html>
 <html lang="es">
@@ -492,7 +512,7 @@ def pagina(titulo, bajada, fases, nota):
         <span class="inst">Gobierno Autónomo Departamental del Beni · SEDAG</span>
         <h1>{titulo}</h1>
         <p>{bajada}</p>
-        <div class="ficha"><span><b>Sistema</b>El Pescador</span><span><b>Documento</b>Diagrama de flujo del proceso</span><span><b>Dirigido a</b>Mesa de ayuda y personal de ventanilla</span><span><b>Fecha</b>16/12/2026</span></div>
+        <div class="ficha"><span><b>Sistema</b>El Pescador</span><span><b>Documento</b>Diagrama de flujo del proceso</span><span><b>Dirigido a</b>Mesa de ayuda y personal de ventanilla</span><span><b>Fecha</b>17/12/2026</span></div>
         <svg class="olas" viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true">{ola(26, 22)}{ola(40, 16)}</svg>
     </header>
     <nav class="menu" aria-label="Fases">{menu}<a href="#glosario">Glosario</a></nav>
@@ -559,13 +579,13 @@ def pagina(titulo, bajada, fases, nota):
 
 open(f'{RAIZ}/docs/diagramas/paso-a-paso-pescador.html', 'w', encoding='utf-8', newline='\n').write(pagina(
     'Proceso del pescador',
-    'Pasos que sigue un pescador para trabajar: la Autorización de Pesca del año, el carnet y un permiso de faena por cada salida. Cada documento se paga en Recaudaciones, por QR o por depósito, y vale recién cuando el pago está confirmado.',
+    'Pasos que sigue un pescador para trabajar: la Autorización de Pesca del año, el carnet y un permiso de faena por cada salida. Cada documento se paga en Paititi (Recaudaciones), por QR o por depósito, y vale recién cuando el pago está confirmado.',
     fases_pescador(),
     'El carnet de pescador se registra solo con la autorización ya aprobada. Los kilos del pescador los descuenta la guía del comercializador que le compra, no el permiso de faena.'))
 
 open(f'{RAIZ}/docs/diagramas/paso-a-paso-comercializador.html', 'w', encoding='utf-8', newline='\n').write(pagina(
     'Proceso del comercializador',
-    'Pasos que sigue un comercializador para trasladar pescado: el carnet del año y una Guía Única de Transporte por cada traslado. Cada documento se paga en Recaudaciones, por QR o por depósito, y vale recién cuando el pago está confirmado.',
+    'Pasos que sigue un comercializador para trasladar pescado: el carnet del año y una Guía Única de Transporte por cada traslado. Cada documento se paga en Paititi (Recaudaciones), por QR o por depósito, y vale recién cuando el pago está confirmado.',
     fases_comercializador(),
     'Antes de registrar la guía, el sistema controla al pescador que vendió: autorización aprobada y vigente, al menos un permiso de faena pagado y kilos suficientes.'))
 print('ok')
