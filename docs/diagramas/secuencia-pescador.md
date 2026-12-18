@@ -74,7 +74,7 @@ sequenceDiagram
 
 ---
 
-## 2. Carnet de pescador (uno por año)
+## 2. Carnet de pescador
 
 Se saca en ventanilla, solo con la autorización ya pagada.
 

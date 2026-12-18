@@ -18,7 +18,7 @@ arriba hacia abajo y en orden. Es material de capacitación: acompaña a
 
 ---
 
-## 1. Carnet de comercializador (uno por año)
+## 1. Carnet de comercializador
 
 Se saca en ventanilla. El comercializador no necesita autorización de pesca.
 
