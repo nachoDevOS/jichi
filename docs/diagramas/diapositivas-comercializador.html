@@ -60,11 +60,20 @@
   .role span{ display:block; font-size:14px; color:var(--muted); line-height:1.4; margin-top:4px; }
   .role.ext{ border-top-color:var(--sys); }
   .role.pago{ border-top-color:var(--accent2); }
+  .role svg{ display:block; width:38px; height:38px; margin-bottom:8px; color:var(--accent); }
+  .role.ext svg{ color:var(--sys); }
+  .role.pago svg{ color:var(--accent2); }
   .legend{ display:flex; gap:22px; flex-wrap:wrap; margin-top:26px; font-size:15px; color:var(--muted); }
   .legend i{ display:inline-block; width:26px; height:16px; border-radius:5px; vertical-align:-3px; margin-right:6px; border:2px solid; }
 
   /* ===== diagramas ===== */
   .flow{ position:relative; width:1180px; height:540px; font-size:16px; margin-top:20px; }
+  /* lámina ancha: la escena se corre y los rótulos, opacos, quedan encima */
+  .flow.ancha{ overflow:hidden; }
+  .flow.ancha .escena{ position:absolute; left:0; top:0; height:100%; transform-origin:0 0; transition:transform .7s ease; }
+  .flow.ancha .lane em{ z-index:3; background:#eaf1f2 !important; transition:transform .7s ease; }
+  .flow.ancha .lane:nth-child(even) em{ background:#ddebeb !important; }
+  .flow .vista-total{ position:absolute; width:0; height:0; }
   .flow svg.edges{ position:absolute; inset:0; overflow:visible; pointer-events:none; }
   .node{ position:absolute; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center;
          padding:8px 12px; border-radius:12px; background:var(--card); border:2px solid var(--line);
@@ -128,6 +137,10 @@
   .flow.lanes .lane:last-of-type{ border-bottom:1px solid var(--line); }
   .flow.lanes .lane em{ left:0; top:0; bottom:0; width:130px; display:flex; flex-direction:column; justify-content:center; padding:0 12px; box-sizing:border-box;
          border-right:3px solid var(--accent); background:rgba(8,97,106,.07); color:var(--text); font-size:13px; letter-spacing:.06em; line-height:1.25; }
+  .flow.lanes .lane em svg{ width:32px; height:32px; flex:none; margin-bottom:6px; color:var(--accent); }
+  /* franja baja: el ícono al costado, si no el nombre no entra */
+  .flow.lanes .lane em.corta{ flex-direction:row; align-items:center; justify-content:flex-start; gap:6px; padding-right:6px; }
+  .flow.lanes .lane em.corta svg{ width:24px; height:24px; margin:0; }
   .flow.lanes .node{ padding:6px 10px; }
   .flow.lanes .node b{ font-size:14px; }
   .flow.lanes .node span{ font-size:11.5px; margin-top:2px; }
@@ -205,35 +218,19 @@
   </section>
 
   <section id="carnet">
-    <span class="kicker">Trámite 1 · ventanilla · el pedido</span>
+    <span class="kicker">Trámite 1 · ventanilla · el pedido y el pago</span>
     <h2>Carnet de comercializador (uno por año)</h2>
     <div class="flow" data-flow="carnet"></div>
-    <p class="foot">No necesita autorización. Si no paga en 5 días, sigue <b>pendiente</b> y el funcionario le da otro código. También puede pagarlo con QR desde el portal web o la app.</p>
-    <aside class="notes">Llega con su cédula y el funcionario lo busca. Si no está registrado como beneficiario, lo registra: cédula, nombres y apellidos, fecha de nacimiento, nacionalidad, domicilio y teléfono (la foto es opcional y se imprime en el carnet). Registra el carnet con la asociación que lo avala, la cédula y la carta de la asociación. El sistema controla que no tenga ya un carnet de comercializador al día. Después, el pago con QR o con depósito.</aside>
-  </section>
-
-  <section id="carnet-pago">
-    <span class="kicker">Trámite 1 · ventanilla · el pago</span>
-    <h2>El pago del carnet</h2>
-    <div class="flow" data-flow="carnetPago"></div>
-    <p class="foot">Con QR, Paititi lo confirma solo. El depósito lo revisa una persona de Recaudaciones; mientras tanto el trámite sigue <b>pendiente</b>.</p>
-    <aside class="notes">Puede pagar de dos formas. Con QR: el funcionario le muestra el QR desde la ficha del trámite, lo escanea con la app de su banco y Paititi confirma el pago solo, sin que nadie lo revise. Con depósito: deposita en el banco con el código de liquidación y lleva la boleta; el funcionario la carga (banco, N° de transacción, fecha y comprobante en foto o PDF) y El Pescador la envía a Paititi, donde la revisa una persona de Recaudaciones. Si la observa, el trámite sigue pendiente y la vuelven a revisar. Con el pago confirmado, El Pescador aprueba solo y emite el recibo, y el funcionario entrega los papeles impresos.</aside>
+    <p class="foot">No necesita autorización. Si no paga en 5 días, sigue <b>pendiente</b> y el funcionario le da otro código. También puede pagarlo con QR desde el portal web o la app. Con QR, Paititi confirma el pago solo; el depósito lo revisa una persona de Recaudaciones.</p>
+    <aside class="notes">El funcionario ya entró a El Pescador con su cuenta de Ibare. Llega con su cédula y el funcionario lo busca. Si no está registrado como beneficiario, lo registra: cédula, nombres y apellidos, fecha de nacimiento, nacionalidad, domicilio y teléfono (la foto es opcional y se imprime en el carnet). El funcionario elige la actividad y la asociación que certifica al titular: es obligatoria y va impresa en el carnet. Si la asociación no está en la lista, primero se registra en Parámetros › Asociaciones y recién ahí se elige. Después adjunta los respaldos: la cédula del titular y el documento de la asociación, en foto o PDF. El sistema controla que no tenga ya un carnet de comercializador al día. Puede pagar de dos formas. Con QR: el funcionario le muestra el QR desde la ficha del trámite, lo escanea con la app de su banco y Paititi confirma el pago solo, sin que nadie lo revise. Con depósito: deposita en el banco con el código de liquidación y lleva la boleta; el funcionario la carga (banco, N° de transacción, fecha y comprobante en foto o PDF) y El Pescador la envía a Paititi, donde la revisa una persona de Recaudaciones. Si la observa, el trámite sigue pendiente y la vuelven a revisar. Con el pago confirmado, El Pescador aprueba solo y emite el recibo, y el funcionario entrega los papeles impresos.</aside>
   </section>
 
   <section id="guia-ventanilla">
-    <span class="kicker">Trámite 2 · ventanilla · el pedido</span>
+    <span class="kicker">Trámite 2 · ventanilla · el pedido y el pago</span>
     <h2>Guía Única de Transporte en ventanilla</h2>
     <div class="flow" data-flow="guiaVentanilla"></div>
-    <p class="foot">Habilitado: autorización al día, <b>al menos un permiso de faena pagado</b> y kilos que alcancen. Dura 5 días. Si no la paga, el funcionario la elimina y los kilos vuelven al pescador.</p>
-    <aside class="notes">Lo primero que mira el sistema es que tenga su carnet de comercializador vigente: si no, primero lo saca. El comercializador dice a quién le compró (por el código de la autorización o la cédula del pescador), qué productos, en qué condición y cuántos kilos, el origen y el destino, y el transporte: medio, tipo, nombre, placa y capacidad. El sistema controla su carnet y al pescador que vendió. Si algo falla, no se hace la guía y el sistema dice por qué; si faltan kilos, dice cuántos le quedan al pescador. Si todo está bien, registra la guía y le resta los kilos al pescador en ese momento. El cobro es kilos por el precio de cada producto. Los 5 días son el valor de inicio: se cambian en Administración › Vigencias.</aside>
-  </section>
-
-  <section id="guia-ventanilla-pago">
-    <span class="kicker">Trámite 2 · ventanilla · el pago</span>
-    <h2>El pago de la guía</h2>
-    <div class="flow" data-flow="guiaVentanillaPago"></div>
-    <p class="foot">Con QR, Paititi lo confirma solo. El depósito lo revisa una persona de Recaudaciones; mientras tanto el trámite sigue <b>pendiente</b>.</p>
-    <aside class="notes">Puede pagar de dos formas. Con QR: el funcionario le muestra el QR desde la ficha del trámite, lo escanea con la app de su banco y Paititi confirma el pago solo, sin que nadie lo revise. Con depósito: deposita en el banco con el código de liquidación y lleva la boleta; el funcionario la carga (banco, N° de transacción, fecha y comprobante en foto o PDF) y El Pescador la envía a Paititi, donde la revisa una persona de Recaudaciones. Si la observa, el trámite sigue pendiente y la vuelven a revisar. Con el pago confirmado, El Pescador aprueba solo y emite el recibo, y el funcionario entrega los papeles impresos.</aside>
+    <p class="foot">Habilitado: autorización al día, <b>al menos un permiso de faena pagado</b> y kilos que alcancen. Dura 5 días. Si no la paga, el funcionario la elimina y los kilos vuelven al pescador. Con QR, Paititi confirma el pago solo; el depósito lo revisa una persona de Recaudaciones.</p>
+    <aside class="notes">Lo primero que mira el sistema es que tenga su carnet de comercializador vigente: si no, primero lo saca. El comercializador dice a quién le compró (por el código de la autorización o la cédula del pescador), qué productos, en qué condición y cuántos kilos, el origen y el destino, y el transporte: medio, tipo, nombre, placa y capacidad. El sistema controla su carnet y al pescador que vendió. Si algo falla, no se hace la guía y el sistema dice por qué; si faltan kilos, dice cuántos le quedan al pescador. Si todo está bien, registra la guía y le resta los kilos al pescador en ese momento. El cobro es kilos por el precio de cada producto. Los 5 días son el valor de inicio: se cambian en Administración › Vigencias. Puede pagar de dos formas. Con QR: el funcionario le muestra el QR desde la ficha del trámite, lo escanea con la app de su banco y Paititi confirma el pago solo, sin que nadie lo revise. Con depósito: deposita en el banco con el código de liquidación y lleva la boleta; el funcionario la carga (banco, N° de transacción, fecha y comprobante en foto o PDF) y El Pescador la envía a Paititi, donde la revisa una persona de Recaudaciones. Si la observa, el trámite sigue pendiente y la vuelven a revisar. Con el pago confirmado, El Pescador aprueba solo y emite el recibo, y el funcionario entrega los papeles impresos.</aside>
   </section>
 
   <section id="guia-portal">
@@ -275,6 +272,7 @@ const FLOWS = {
   recorrido: {
     lanes: [{ n:COM, h:130 }, { n:'Ventanilla<small>o portal y app</small>', h:130 }, { n:SIS, h:130 }, { n:PAI, h:150 }],
     nodes: [
+      { id:'in', ln:1, c:0, k:'start', t:'Inicia sesión', s:'El funcionario, con su cuenta de Ibare', h:76, f:1 },
       { id:'c0', ln:0, c:0, k:'start', t:'Llega a ventanilla', s:'Con su C.I.', f:1 },
       { id:'v1', ln:1, c:1, t:'Carnet de comercializador', s:'Uno por año · sin autorización', h:84, f:2 },
       { id:'q',  ln:3, c:1, cs:4, k:'sys', t:'Cada uno se paga en Paititi', s:'Con QR o depósito. Confirmado el pago, se aprueba y sale el recibo', f:3 },
@@ -285,6 +283,7 @@ const FLOWS = {
     ],
     edges: [
       { a:'c0:r', b:'v1:t', f:2 },
+      { a:'in:r', b:'v1:l', f:2 },
       { a:'v1:b', b:'q:t=', f:3, k:'alt', l:'se paga' },
       { a:'v1:r', b:'c2:l', f:4 },
       { a:'c2:r', b:'v3:l', f:5 },
@@ -294,62 +293,131 @@ const FLOWS = {
     ],
   },
 
+  // Pedido y pago en una lámina ancha: la vista sigue los pasos (ver camara()).
   carnet: {
-    cols: 5, lanes: [{ n:COM, h:80 }, { n:VENT, h:150 }, { n:SIS, h:225 }, { n:PAI, h:85 }],
+    ancho: 3090, cols: 15,
+    lanes: [{ n:COM, h:70 }, { n:VENT, h:150 }, { n:SIS, h:100 }, { n:PAI, h:158 }, { n:'Banco', h:62 }],
     nodes: [
-      { id:'a0', ln:0, c:0, k:'start', t:'Llega con su C.I.', s:'Pide el carnet', h:58, f:1 },
-      { id:'v0', ln:1, c:0, t:'Busca su C.I.', h:48, f:2 },
-      { id:'r0', ln:2, c:0, row:'u', k:'ask', t:'¿Está registrado?', s:'como beneficiario', f:3 },
-      { id:'x0', ln:2, c:0, row:'l', k:'sys', t:'Lo registra', s:'C.I., nombres, nacimiento, domicilio y teléfono', h:80, f:4 },
-      { id:'v1', ln:1, c:1, t:'Carga la solicitud', s:'Asociación, cédula y carta del aval', h:80, f:5 },
-      { id:'s2', ln:2, c:2, row:'u', k:'ask', t:'¿Ya tiene un carnet al día?', f:6 },
-      { id:'sx', ln:2, c:2, row:'l', k:'bad', t:'No se le da otro', s:'Para darle otro, hay que revocar el que tiene', h:76, f:7 },
-      { id:'g',  ln:2, c:3, al:'s2', k:'sys', t:'Registra un carnet nuevo', s:'Queda PENDIENTE de pago', h:62, f:8 },
-      { id:'q3', ln:3, c:3, k:'sys', t:'Genera la liquidación', s:'Da el código de liquidación', h:66, f:9 },
-      { id:'v4', ln:1, c:4, t:'Le entrega el código de liquidación', s:'Lo ve en la ficha del trámite', h:72, f:10 },
-      { id:'a4', ln:0, c:4, k:'ok', t:'Listo para pagar', s:'Con QR o con depósito', h:62, f:11 },
+      { id:'in', ln:1, c:0, k:'start', t:'Inicia sesión', s:'En El Pescador, con su cuenta de Ibare', h:70, f:1 },
+      { id:'a0', ln:0, c:1, k:'start', t:'Llega con su C.I.', s:'Pide el carnet', h:58, f:2 },
+      { id:'v0', ln:1, c:1, t:'Busca su C.I.', h:48, f:3 },
+      { id:'r0', ln:1, c:2, k:'ask', t:'¿Está registrado?', s:'como beneficiario', f:4 },
+      { id:'x0', ln:2, c:2, k:'sys', t:'Lo registra', s:'C.I., nombres, nacimiento, domicilio y teléfono', h:80, f:5 },
+      { id:'v1', ln:1, c:3, t:'Elige la actividad', s:'Comercializador: decide qué habilita y cuánto se cobra', h:80, f:6 },
+      { id:'ra', ln:1, c:4, k:'ask', t:'¿Está la asociación?', s:'en la lista', f:7 },
+      { id:'xa', ln:2, c:4, k:'sys', t:'Registra la asociación', s:'En Parámetros › Asociaciones', h:80, f:8 },
+      { id:'va', ln:1, c:5, t:'Elige la asociación', s:'Certifica al titular; va impresa en el carnet', h:80, f:9 },
+      { id:'vr', ln:1, c:6, t:'Adjunta los respaldos', s:'Cédula del titular y documento de la asociación (foto o PDF)', h:96, f:10 },
+      { id:'s2', ln:1, c:7, k:'ask', t:'¿Ya tiene un carnet al día?', f:11 },
+      { id:'sx', ln:2, c:7, k:'bad', t:'No se le da otro', s:'Para darle otro, hay que revocar el que tiene', h:78, f:12 },
+      { id:'g', ln:2, c:8, k:'sys', t:'Registra un carnet nuevo', s:'Queda PENDIENTE de pago', h:80, f:13 },
+      { id:'q3', ln:3, c:8, k:'sys', t:'Genera la liquidación', s:'Da el código', h:62, f:14 },
+      { id:'v4', ln:1, c:9, t:'Le entrega el código', s:'De liquidación: está en la ficha', h:72, f:15 },
+      { id:'pa', ln:0, c:9, t:'Tiene su código de liquidación', s:'Y el QR para pagar', h:62, f:16 },
+      { id:'pr', ln:1, c:10, k:'ask', t:'¿Cómo paga?', s:'QR o depósito', h:80, f:17 },
+      { id:'pv', ln:1, c:11, row:'u', t:'Le muestra el QR', s:'Desde la ficha del trámite', h:54, f:18 },
+      { id:'pe', ln:0, c:11, t:'Escanea el QR', s:'Con la app de su banco', h:58, f:19 },
+      { id:'pb', ln:4, c:13, k:'sys', t:'Paga la liquidación', h:46, f:20 },
+      { id:'pd', ln:4, c:10, k:'sys', t:'Recibe el depósito', s:'Le da la boleta', h:50, f:21 },
+      { id:'pc', ln:1, c:11, row:'l', t:'Carga la boleta', s:'Banco, N° de transacción, fecha y comprobante', h:62, f:22 },
+      { id:'ps', ln:2, c:12, k:'sys', t:'La envía a Paititi', h:48, f:23 },
+      { id:'pk', ln:3, c:12, row:'u', k:'ask', t:'¿El depósito está bien?', h:70, f:24 },
+      { id:'px', ln:3, c:12, row:'l', k:'bad', t:'Depósito observado', s:'Sigue PENDIENTE; lo revisan de nuevo', h:58, f:25 },
+      { id:'pq', ln:3, c:14, al:'pk', k:'ok', t:'Pago confirmado', h:50, f:26 },
+      { id:'pz', ln:2, c:14, k:'ok', t:'APROBADO', s:'Emite el recibo', h:56, f:27 },
+      { id:'pw', ln:1, c:14, t:'Entrega los papeles', s:'Impresos, con el recibo', h:62, f:28 },
+      { id:'pf', ln:0, c:14, k:'ok', t:'Recibe sus papeles', s:'Carnet y recibo', h:62, f:29 },
     ],
     edges: [
-      { a:'a0:b', b:'v0:t', f:2 },
-      { a:'v0:b', b:'r0:t', f:3 },
-      { a:'r0:b', b:'x0:t', f:4, l:'No' },
-      { a:'r0:r', b:'v1:l', f:5, l:'Sí' },
-      { a:'x0:r', b:'v1:b', f:5 },
-      { a:'v1:r', b:'s2:t', f:6 },
-      { a:'s2:b', b:'sx:t', f:7, l:'Sí', k:'back' },
-      { a:'s2:r', b:'g:l', f:8, l:'No' },
-      { a:'g:b', b:'q3:t', f:9 },
-      { a:'q3:r', b:'v4:l', f:10 },
-      { a:'v4:t', b:'a4:b', f:11 },
+      { a:'in:r', b:'v0:l', f:3 },
+      { a:'a0:b', b:'v0:t', f:3 },
+      { a:'v0:r', b:'r0:l', f:4 },
+      { a:'r0:b', b:'x0:t', f:5, l:'No' },
+      { a:'r0:r', b:'v1:l', f:6, l:'Sí' },
+      { a:'x0:r', b:'v1:b', f:6 },
+      { a:'v1:r', b:'ra:l', f:7 },
+      { a:'ra:b', b:'xa:t', f:8, l:'No' },
+      { a:'ra:r', b:'va:l', f:9, l:'Sí' },
+      { a:'xa:r', b:'va:b', f:9 },
+      { a:'va:r', b:'vr:l', f:10 },
+      { a:'vr:r', b:'s2:l', f:11 },
+      { a:'s2:b', b:'sx:t', f:12, l:'Sí', k:'back' },
+      { a:'s2:r', b:'g:t', f:13, l:'No' },
+      { a:'g:b', b:'q3:t', f:14 },
+      { a:'q3:r', b:'v4:b', f:15 },
+      { a:'v4:t', b:'pa:b', f:16 },
+      { a:'pa:r', b:'pr:t', f:17 },
+      { a:'pr:r', b:'pv:l', f:18, l:'QR', lx:-14 },
+      { a:'pv:t', b:'pe:b', f:19 },
+      { a:'pe:r', b:'pb:t', f:20, l:'paga' },
+      { a:'pr:b', b:'pd:t', f:21, l:'Depósito' },
+      { a:'pd:r', b:'pc:b', f:22, l:'lleva la boleta' },
+      { a:'pc:r', b:'ps:t', f:23 },
+      { a:'ps:b', b:'pk:t', f:24 },
+      { a:'pk:b', b:'px:t', f:25, l:'No', k:'back' },
+      { a:'pk:r', b:'pq:l', f:26, l:'Sí' },
+      { a:'pb:r', b:'pq:b', f:26 },
+      { a:'pq:t', b:'pz:b', f:27 },
+      { a:'pz:t', b:'pw:b', f:28 },
+      { a:'pw:t', b:'pf:b', f:29 },
     ],
   },
 
+  // Pedido y pago en una lámina ancha: la vista sigue los pasos (ver camara()).
   guiaVentanilla: {
-    cols: 5, lanes: [{ n:COM, h:80 }, { n:VENT, h:150 }, { n:SIS, h:225 }, { n:PAI, h:85 }],
+    ancho: 2306, cols: 11,
+    lanes: [{ n:COM, h:70 }, { n:VENT, h:150 }, { n:SIS, h:100 }, { n:PAI, h:158 }, { n:'Banco', h:62 }],
     nodes: [
       { id:'a0', ln:0, c:0, k:'start', t:'Llega con su C.I.', s:'Pide la guía', h:58, f:1 },
       { id:'v0', ln:1, c:0, t:'Busca su C.I.', h:48, f:2 },
-      { id:'r0', ln:2, c:0, row:'u', k:'ask', t:'¿Tiene su carnet?', s:'vigente', f:3 },
-      { id:'x0', ln:2, c:0, row:'l', k:'bad', t:'Primero, su carnet', s:'Lo saca primero (trámite 1)', h:68, f:4 },
-      { id:'v1', ln:1, c:1, t:'Carga la solicitud', s:'Pescador, productos, kilos, ruta y transporte', h:80, f:5 },
-      { id:'s3', ln:2, c:2, row:'u', k:'ask', t:'¿El pescador que vendió está habilitado?', f:6 },
-      { id:'sy', ln:2, c:3, al:'s3', dx:18, k:'bad', t:'No se hace la guía', s:'Dice por qué y cuántos kilos le quedan', h:84, f:7 },
-      { id:'g',  ln:2, c:2, row:'l', k:'sys', t:'Registra la guía', s:'Resta los kilos al pescador; queda PENDIENTE', h:80, f:8 },
-      { id:'q3', ln:3, c:3, k:'sys', t:'Genera la liquidación', s:'Kilos × precio de cada producto', h:66, f:9 },
-      { id:'v4', ln:1, c:4, t:'Le entrega el código de liquidación', s:'Lo ve en la ficha del trámite', h:72, f:10 },
-      { id:'a4', ln:0, c:4, k:'ok', t:'Listo para pagar', s:'Con QR o con depósito', h:62, f:11 },
+      { id:'r0', ln:1, c:1, k:'ask', t:'¿Tiene su carnet?', s:'vigente', f:3 },
+      { id:'x0', ln:2, c:1, k:'bad', t:'Primero, su carnet', s:'Lo saca primero (trámite 1)', h:70, f:4 },
+      { id:'v1', ln:1, c:2, t:'Carga la solicitud', s:'Pescador, productos, kilos, ruta y transporte', h:80, f:5 },
+      { id:'s3', ln:1, c:3, k:'ask', t:'¿El pescador que vendió está habilitado?', h:96, f:6 },
+      { id:'sy', ln:2, c:3, k:'bad', t:'No se hace la guía', s:'Dice por qué y cuántos kilos le quedan', h:78, f:7 },
+      { id:'g', ln:2, c:4, k:'sys', t:'Registra la guía', s:'Resta los kilos al pescador; queda PENDIENTE', h:80, f:8 },
+      { id:'q3', ln:3, c:4, k:'sys', t:'Genera la liquidación', s:'Kilos × precio de cada producto', h:62, f:9 },
+      { id:'v4', ln:1, c:5, t:'Le entrega el código', s:'De liquidación: está en la ficha', h:72, f:10 },
+      { id:'pa', ln:0, c:5, t:'Tiene su código de liquidación', s:'Y el QR para pagar', h:62, f:11 },
+      { id:'pr', ln:1, c:6, k:'ask', t:'¿Cómo paga?', s:'QR o depósito', h:80, f:12 },
+      { id:'pv', ln:1, c:7, row:'u', t:'Le muestra el QR', s:'Desde la ficha del trámite', h:54, f:13 },
+      { id:'pe', ln:0, c:7, t:'Escanea el QR', s:'Con la app de su banco', h:58, f:14 },
+      { id:'pb', ln:4, c:9, k:'sys', t:'Paga la liquidación', h:46, f:15 },
+      { id:'pd', ln:4, c:6, k:'sys', t:'Recibe el depósito', s:'Le da la boleta', h:50, f:16 },
+      { id:'pc', ln:1, c:7, row:'l', t:'Carga la boleta', s:'Banco, N° de transacción, fecha y comprobante', h:62, f:17 },
+      { id:'ps', ln:2, c:8, k:'sys', t:'La envía a Paititi', h:48, f:18 },
+      { id:'pk', ln:3, c:8, row:'u', k:'ask', t:'¿El depósito está bien?', h:70, f:19 },
+      { id:'px', ln:3, c:8, row:'l', k:'bad', t:'Depósito observado', s:'Sigue PENDIENTE; lo revisan de nuevo', h:58, f:20 },
+      { id:'pq', ln:3, c:10, al:'pk', k:'ok', t:'Pago confirmado', h:50, f:21 },
+      { id:'pz', ln:2, c:10, k:'ok', t:'APROBADA', s:'Emite el recibo', h:56, f:22 },
+      { id:'pw', ln:1, c:10, t:'Entrega los papeles', s:'Impresos, con el recibo', h:62, f:23 },
+      { id:'pf', ln:0, c:10, k:'ok', t:'Viaja con la guía', s:'Y el recibo impreso', h:62, f:24 },
     ],
     edges: [
       { a:'a0:b', b:'v0:t', f:2 },
-      { a:'v0:b', b:'r0:t', f:3 },
+      { a:'v0:r', b:'r0:l', f:3 },
       { a:'r0:b', b:'x0:t', f:4, l:'No', k:'back' },
       { a:'r0:r', b:'v1:l', f:5, l:'Sí' },
-      { a:'v1:r', b:'s3:t', f:6 },
-      { a:'s3:r', b:'sy:l', f:7, l:'No', k:'back' },
-      { a:'s3:b', b:'g:t', f:8, l:'Sí' },
-      { a:'g:r', b:'q3:t', f:9 },
-      { a:'q3:r', b:'v4:l', f:10 },
-      { a:'v4:t', b:'a4:b', f:11 },
+      { a:'v1:r', b:'s3:l', f:6 },
+      { a:'s3:b', b:'sy:t', f:7, l:'No', k:'back' },
+      { a:'s3:r', b:'g:t', f:8, l:'Sí' },
+      { a:'g:b', b:'q3:t', f:9 },
+      { a:'q3:r', b:'v4:b', f:10 },
+      { a:'v4:t', b:'pa:b', f:11 },
+      { a:'pa:r', b:'pr:t', f:12 },
+      { a:'pr:r', b:'pv:l', f:13, l:'QR', lx:-14 },
+      { a:'pv:t', b:'pe:b', f:14 },
+      { a:'pe:r', b:'pb:t', f:15, l:'paga' },
+      { a:'pr:b', b:'pd:t', f:16, l:'Depósito' },
+      { a:'pd:r', b:'pc:b', f:17, l:'lleva la boleta' },
+      { a:'pc:r', b:'ps:t', f:18 },
+      { a:'ps:b', b:'pk:t', f:19 },
+      { a:'pk:b', b:'px:t', f:20, l:'No', k:'back' },
+      { a:'pk:r', b:'pq:l', f:21, l:'Sí' },
+      { a:'pb:r', b:'pq:b', f:21 },
+      { a:'pq:t', b:'pz:b', f:22 },
+      { a:'pz:t', b:'pw:b', f:23 },
+      { a:'pw:t', b:'pf:b', f:24 },
     ],
   },
 
@@ -392,79 +460,26 @@ const FLOWS = {
     ],
   },
 
-  carnetPago: {
-    cols: 5,
-    lanes: [{ n:COM, h:75 }, { n:VENT, h:160 }, { n:SIS, h:70 }, { n:PAI, h:165 }, { n:'Banco', h:70 }],
-    nodes: [
-      { id:'a0', ln:0, c:0, k:'start', t:'Tiene su código de liquidación', h:58, f:1 },
-      { id:'r',  ln:1, c:0, k:'ask', t:'¿Cómo paga?', s:'QR o depósito', h:80, f:2 },
-      { id:'v1', ln:1, c:1, row:'u', t:'Le muestra el QR', s:'Desde la ficha del trámite', h:56, f:3 },
-      { id:'a1', ln:0, c:1, t:'Escanea el QR', s:'Con la app de su banco', h:58, f:4 },
-      { id:'bq', ln:4, c:3, k:'sys', t:'Paga la liquidación', h:50, f:5 },
-      { id:'b0', ln:4, c:0, k:'sys', t:'Recibe el depósito', s:'Le da la boleta', h:58, f:6 },
-      { id:'vc', ln:1, c:1, row:'l', t:'Carga la boleta', s:'Banco, N° de transacción, fecha y comprobante', h:66, f:7 },
-      { id:'s2', ln:2, c:2, k:'sys', t:'La envía a Paititi', h:48, f:8 },
-      { id:'pr', ln:3, c:2, row:'u', k:'ask', t:'¿El depósito está bien?', h:70, f:9 },
-      { id:'px', ln:3, c:2, row:'l', k:'bad', t:'Depósito observado', s:'Sigue PENDIENTE; lo revisan de nuevo', h:62, f:10 },
-      { id:'q',  ln:3, c:4, al:'pr', k:'ok', t:'Pago confirmado', h:50, f:11 },
-      { id:'s4', ln:2, c:4, k:'ok', t:'APROBADO', s:'Emite el recibo', h:56, f:12 },
-      { id:'v4', ln:1, c:4, t:'Entrega los papeles', s:'Impresos, con el recibo', h:62, f:13 },
-      { id:'a4', ln:0, c:4, k:'ok', t:'Recibe sus papeles', s:'Carnet y recibo', h:62, f:14 },
-    ],
-    edges: [
-      { a:'a0:b', b:'r:t', f:2 },
-      { a:'r:r', b:'v1:l', f:3, l:'QR', lx:-14 },
-      { a:'v1:t', b:'a1:b', f:4 },
-      { a:'a1:r', b:'bq:t', f:5, l:'paga' },
-      { a:'r:b', b:'b0:t', f:6, l:'Depósito' },
-      { a:'b0:r', b:'vc:b', f:7, l:'lleva la boleta' },
-      { a:'vc:r', b:'s2:t', f:8 },
-      { a:'s2:b', b:'pr:t', f:9 },
-      { a:'pr:b', b:'px:t', f:10, l:'No', k:'back' },
-      { a:'pr:r', b:'q:l', f:11, l:'Sí' },
-      { a:'bq:r', b:'q:b', f:11 },
-      { a:'q:t', b:'s4:b', f:12 },
-      { a:'s4:t', b:'v4:b', f:13 },
-      { a:'v4:t', b:'a4:b', f:14 },
-    ],
-  },
-  guiaVentanillaPago: {
-    cols: 5,
-    lanes: [{ n:COM, h:75 }, { n:VENT, h:160 }, { n:SIS, h:70 }, { n:PAI, h:165 }, { n:'Banco', h:70 }],
-    nodes: [
-      { id:'a0', ln:0, c:0, k:'start', t:'Tiene su código de liquidación', h:58, f:1 },
-      { id:'r',  ln:1, c:0, k:'ask', t:'¿Cómo paga?', s:'QR o depósito', h:80, f:2 },
-      { id:'v1', ln:1, c:1, row:'u', t:'Le muestra el QR', s:'Desde la ficha del trámite', h:56, f:3 },
-      { id:'a1', ln:0, c:1, t:'Escanea el QR', s:'Con la app de su banco', h:58, f:4 },
-      { id:'bq', ln:4, c:3, k:'sys', t:'Paga la liquidación', h:50, f:5 },
-      { id:'b0', ln:4, c:0, k:'sys', t:'Recibe el depósito', s:'Le da la boleta', h:58, f:6 },
-      { id:'vc', ln:1, c:1, row:'l', t:'Carga la boleta', s:'Banco, N° de transacción, fecha y comprobante', h:66, f:7 },
-      { id:'s2', ln:2, c:2, k:'sys', t:'La envía a Paititi', h:48, f:8 },
-      { id:'pr', ln:3, c:2, row:'u', k:'ask', t:'¿El depósito está bien?', h:70, f:9 },
-      { id:'px', ln:3, c:2, row:'l', k:'bad', t:'Depósito observado', s:'Sigue PENDIENTE; lo revisan de nuevo', h:62, f:10 },
-      { id:'q',  ln:3, c:4, al:'pr', k:'ok', t:'Pago confirmado', h:50, f:11 },
-      { id:'s4', ln:2, c:4, k:'ok', t:'APROBADA', s:'Emite el recibo', h:56, f:12 },
-      { id:'v4', ln:1, c:4, t:'Entrega los papeles', s:'Impresos, con el recibo', h:62, f:13 },
-      { id:'a4', ln:0, c:4, k:'ok', t:'Viaja con la guía', s:'Y el recibo impreso', h:62, f:14 },
-    ],
-    edges: [
-      { a:'a0:b', b:'r:t', f:2 },
-      { a:'r:r', b:'v1:l', f:3, l:'QR', lx:-14 },
-      { a:'v1:t', b:'a1:b', f:4 },
-      { a:'a1:r', b:'bq:t', f:5, l:'paga' },
-      { a:'r:b', b:'b0:t', f:6, l:'Depósito' },
-      { a:'b0:r', b:'vc:b', f:7, l:'lleva la boleta' },
-      { a:'vc:r', b:'s2:t', f:8 },
-      { a:'s2:b', b:'pr:t', f:9 },
-      { a:'pr:b', b:'px:t', f:10, l:'No', k:'back' },
-      { a:'pr:r', b:'q:l', f:11, l:'Sí' },
-      { a:'bq:r', b:'q:b', f:11 },
-      { a:'q:t', b:'s4:b', f:12 },
-      { a:'s4:t', b:'v4:b', f:13 },
-      { a:'v4:t', b:'a4:b', f:14 },
-    ],
-  }
 };
+
+// Ícono de cada actor, elegido por el nombre de la franja.
+const ICONOS = {
+  pescador: '<circle cx="6" cy="5" r="2"/><path d="M6 7v7l-2 6M6 14l2.5 6M6 9.5l4 1.5M9 12L20 3v11.5"/><path d="M20 14.5q0 2-1.6 1.4"/><path d="M12 21q1.5-1.5 3 0t3 0t3 0"/>',
+  ventanilla: '<circle cx="12" cy="6" r="2.5"/><path d="M7 14a5 5 0 0 1 10 0"/><rect x="2" y="14" width="20" height="3" rx="1"/><path d="M4 17v4M20 17v4M15 14v-3h4v3"/>',
+  camion: '<rect x="2" y="5" width="11" height="10" rx="1"/><path d="M13 8.5h4l3 3.5v3h-7z"/><circle cx="6" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/><path d="M4.5 10q2.5-2.5 5 0q-2.5 2.5-5 0zM9.5 10l1.5-1.2v2.4z"/>',
+  sistema: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/><path d="M7.5 10q3.5-3 7 0q-3.5 3-7 0zM14.5 10l2-1.5v3z"/>',
+  paititi: '<rect x="2" y="6" width="20" height="12" rx="1.5"/><circle cx="12" cy="12" r="3"/><path d="M5.5 12h1M17.5 12h1"/>',
+  celular: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18.5h2"/>',
+  banco: '<path d="M3 9l9-5 9 5z"/><path d="M6 10.5v7M10 10.5v7M14 10.5v7M18 10.5v7M3 20h18"/>',
+};
+function iconoActor(n){
+  const i = /^(Sistema )?El Pescador/.test(n) ? 'sistema' : /^Pescador/.test(n) ? 'pescador' : /^Comercia/.test(n) ? 'camion'
+    : /^Ventanilla/.test(n) ? 'ventanilla' : /^Paititi/.test(n) ? 'paititi' : /^Portal/.test(n) ? 'celular' : /^Banco/.test(n) ? 'banco' : null;
+  return i ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS[i] + '</svg>' : '';
+}
+
+// Las tarjetas de «Quién participa» llevan el mismo ícono que su franja.
+document.querySelectorAll('.role > b').forEach(b => b.insertAdjacentHTML('beforebegin', iconoActor(b.textContent)));
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const ANCHO = 1180, ALTO = 540, COL0 = 145, H = 74, HR = 84, MARGEN = 10;
@@ -509,14 +524,26 @@ function el(tag, attrs, parent){
 }
 
 function build(box, spec){
-  const cols = spec.cols || 6;
-  const COLW = (ANCHO - COL0 - 5) / cols, NODEW = COLW - 24;
+  const cols = spec.cols || 6, W = spec.ancho || ANCHO;
+  const COLW = (W - COL0 - 5) / cols, NODEW = COLW - 24;
   const byId = {};
 
   const lanes = spec.lanes.map(l => typeof l === 'string' ? { n:l } : { ...l });
   let top = 0;
   lanes.forEach(l => { l.h = l.h || ALTO / lanes.length; l.top = top; top += l.h; });
   box.classList.add('lanes');
+  // Lámina ancha: todo va en una escena que camara() corre de costado.
+  if (spec.ancho){
+    box.classList.add('ancha');
+    const esc = document.createElement('div');
+    esc.className = 'escena';
+    // Una columna de más: el último tramo de la cámara también avanza de a columnas enteras.
+    esc.style.width = W + COLW + 'px';
+    esc.dataset.colw = COLW;
+    esc.dataset.w = W;
+    box.appendChild(esc);
+    box = esc;
+  }
 
   spec.nodes.forEach(n => {
     const rombo = n.k === 'ask';
@@ -541,11 +568,11 @@ function build(box, spec){
     d.className = 'lane';
     d.style.top = l.top + 'px';
     d.style.height = l.h + 'px';
-    d.innerHTML = '<em>' + l.n + '</em>';
+    d.innerHTML = '<em' + (l.h < 70 ? ' class="corta"' : '') + '>' + iconoActor(l.n) + '<span>' + l.n + '</span></em>';
     box.appendChild(d);
   });
 
-  const svg = el('svg', { class:'edges', viewBox:'0 0 ' + ANCHO + ' ' + ALTO, width:ANCHO, height:ALTO });
+  const svg = el('svg', { class:'edges', viewBox:'0 0 ' + W + ' ' + ALTO, width:W, height:ALTO });
   box.appendChild(svg);
 
   spec.edges.forEach(e => {
@@ -610,7 +637,31 @@ function build(box, spec){
   });
 }
 
-document.querySelectorAll('.flow[data-flow]').forEach(box => build(box, FLOWS[box.dataset.flow]));
+document.querySelectorAll('.flow[data-flow]').forEach(box => {
+  build(box, FLOWS[box.dataset.flow]);
+  // Un paso más, al final: alejar la vista y mostrar el recorrido entero.
+  if (box.classList.contains('ancha')) box.insertAdjacentHTML('beforeend', '<i class="vista-total fragment"></i>');
+});
+
+// Corre la escena para que se vean las cajas del paso actual; los rótulos quedan fijos.
+function camara(box){
+  const esc = box.querySelector('.escena'), W = +esc.dataset.w, colw = +esc.dataset.colw;
+  const nodos = [...esc.querySelectorAll('.node.fragment')];
+  const f = Math.max(-1, ...nodos.filter(n => n.classList.contains('visible')).map(n => +n.dataset.fragmentIndex));
+  let dx = 0;
+  for (let k = 0; k <= f; k++){
+    const cur = nodos.filter(n => +n.dataset.fragmentIndex === k);
+    if (!cur.length) continue;
+    const izq = Math.min(...cur.map(n => n.offsetLeft)), der = Math.max(...cur.map(n => n.offsetLeft + n.offsetWidth));
+    // De a columnas enteras, para que ninguna caja quede a medias bajo los rótulos.
+    if (der > dx + ANCHO - 20) dx = Math.ceil((der - ANCHO + 20) / colw) * colw;
+    if (izq < dx + COL0) dx = Math.floor((izq - COL0 + 15) / colw) * colw;
+  }
+  dx = Math.max(0, Math.min(dx, Math.ceil((W - ANCHO) / colw) * colw));
+  const total = box.querySelector('.vista-total.visible');
+  esc.style.transform = total ? 'translateY(' + ALTO * (1 - ANCHO / W) / 2 + 'px) scale(' + ANCHO / W + ')' : 'translateX(' + -dx + 'px)';
+  esc.querySelectorAll('.lane em').forEach(e => e.style.transform = total ? '' : 'translateX(' + dx + 'px)');
+}
 </script>
 
 <script>
@@ -641,6 +692,11 @@ document.querySelectorAll('.flow[data-flow]').forEach(box => build(box, FLOWS[bo
     margin: 0.04,
     plugins: [ RevealNotes ]
   });
+
+  const camaras = s => s && s.querySelectorAll('.flow.ancha').forEach(camara);
+  ['fragmentshown', 'fragmenthidden'].forEach(t => Reveal.on(t, () => camaras(Reveal.getCurrentSlide())));
+  Reveal.on('slidechanged', ev => camaras(ev.currentSlide));
+  Reveal.on('ready', ev => camaras(ev.currentSlide));
 
   Reveal.on('fragmentshown', ev => {
     (ev.fragments || [ev.fragment]).forEach(f => {
