@@ -31,9 +31,8 @@ class CarnetImpresionController extends Controller
      */
     public function imprimir(Carnet $carnet, bool $descarga = false): Response|RedirectResponse
     {
-        // Ojo con pedir columnas sueltas: `aprovechamiento` va ENTERO porque
-        // `cupoImpreso()` lee `escala`. La que falte vuelve null sin
-        // error, y el renglón CUPO sale vacío en un carnet válido.
+        // motivoSinImpresion() consulta el estado de la autorización porque
+        // revocarla deja sin efecto el carnet de pescador.
         $carnet->load(['codigo', 'beneficiario', 'asociacion', 'aprovechamiento']);
 
         // Sin firmar, revocado o sin efecto no se imprime: el plástico diría que
@@ -54,7 +53,7 @@ class CarnetImpresionController extends Controller
      */
     public function documento(Carnet $carnet, ?string $marcaAgua = null): ArchivoPdf
     {
-        $carnet->loadMissing(['codigo', 'beneficiario', 'asociacion', 'aprovechamiento']);
+        $carnet->loadMissing(['codigo', 'beneficiario', 'asociacion']);
         $beneficiario = $carnet->beneficiario;
 
         // El QR va en las dos caras: se resuelve UNA vez, el PNG no es gratis.
@@ -193,7 +192,6 @@ class CarnetImpresionController extends Controller
     {
         $beneficiario = $carnet->beneficiario;
         $documento = trim((string) $beneficiario?->documento_identidad);
-        $kilos = $carnet->cupoImpreso();
 
         return [
             // La actividad sale del enum, nunca del nombre del tipo de carnet.
@@ -215,17 +213,11 @@ class CarnetImpresionController extends Controller
             'provincia' => $this->texto($beneficiario?->domicilio()['region'], 'Sin cargar', self::ANCHO_MEDIO, self::CUERPO_VALOR),
             'direccion' => $this->texto($beneficiario?->direccion, 'Sin cargar en la ficha', self::ANCHO_DATOS, self::CUERPO_VALOR),
 
-            /*
-             * La franja de abajo: lo que no cambia después de impreso. El cupo solo
-             * si la actividad se autoriza por volumen (lo decide el enum).
-             */
-            'franja' => array_values(array_filter([
+            // El cupo puede cambiar si se reemplaza la autorización durante la vigencia del carnet.
+            'franja' => [
                 ['rotulo' => 'REGISTRO', 'valor' => 'N° '.($carnet->registro_legible ?? '—')],
-                $kilos !== null
-                    ? ['rotulo' => 'CUPO', 'valor' => rtrim(rtrim(number_format($kilos, 2, ',', '.'), '0'), ',').' KG']
-                    : null,
                 ['rotulo' => 'VÁLIDO HASTA', 'valor' => $carnet->fecha_vencimiento?->format('d/m/Y') ?? '—'],
-            ])),
+            ],
         ];
     }
 

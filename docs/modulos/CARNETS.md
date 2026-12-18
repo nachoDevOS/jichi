@@ -26,7 +26,7 @@ horneado, las tiras blancas, el texto perfilado y el encabezado en dos pisos
 | Encabezado | Escudo (`carnet-escudo-solo.png`) + logo «BENI» (`carnet-beni.png`) a la izquierda; «SERVICIO DEPARTAMENTAL AGROPECUARIO / SEDAG - BENI / Unidad de Pesca» a la derecha; regla verde |
 | Columna de la foto | Foto **redonda** con doble aro, el C.I. debajo y el QR |
 | Columna de los datos | «CÉDULA DE <ACTIVIDAD>», el nombre en mayúscula, asociación, localidad · provincia (del domicilio, de Territorio), dirección |
-| Franja de abajo | Registro, cupo (solo si `cupoImpreso()`) y válido hasta, sobre verde claro |
+| Franja de abajo | REGISTRO y VÁLIDO HASTA sobre verde claro, para ambas actividades. Desde el 18/12/2026 se omite el CUPO porque la autorización puede cambiar. |
 
 **Dorso, verde:** escudo + logo en blanco (`carnet-beni-blanco.png`), «SEDAG -
 BENI», regla dorada, el título de la Dirección, las siete reglas y una tarjeta
@@ -149,16 +149,15 @@ previa «NO VÁLIDO» mientras está pendiente.
 | PROVINCIA | Ídem. Entera, ya no abreviada |
 | DIRECCIÓN | La ficha del beneficiario |
 | REGISTRO | `Carnet::registro_legible` — la columna `nro` con seis dígitos: `000013`. Por gestión, asignado al aprobar |
-| CUPO | `Carnet::cupoImpreso()` = `volumen_total_kg` de su autorización. **Segundo par del último renglón**, y solo si la actividad lo lleva (`TipoActor::requiereAprovechamiento()`) |
+| VÁLIDO HASTA | `carnets.fecha_vencimiento` en formato día/mes/año |
+| CUPO | Desde el 18/12/2026 no se imprime. La autorización puede reemplazarse y el total autorizado puede diferir del saldo disponible en el sistema. |
 
-**Son SEIS renglones, siempre, para cualquier actividad.** El último es
-`REGISTRO`, solo para el comercializador y partido en `REGISTRO + CUPO` para el
-pescador —38 pt útiles cada valor—. El salto entre renglones es fijo: 14 pt
-desde los 66.
+En el diseño anterior había seis renglones separados por 14 pt desde los 66.
+El último llevaba solo `REGISTRO` para el comercializador y `REGISTRO + CUPO`
+para el pescador, con 38 pt útiles por valor.
 
-> **La gestión ya no se imprime.** Compartía el último renglón con el registro;
-> hoy ese lugar es del cupo. La gestión la dice la verificación pública del QR,
-> junto con la vigencia de hoy.
+> **La gestión ya no se imprime.** Se consulta junto con la vigencia actual
+> en la verificación pública del QR.
 
 > **LLEGAR A SEIS COSTÓ SACAR DATOS DE LA COLUMNA:** la actividad se fue al
 > **título** —con «CÉDULA DE COMERCIALIZADOR» arriba, un renglón imprimía dos
@@ -174,7 +173,7 @@ desde los 66.
 > bold mide 33,2 en una caja de 32, y en el PDF salía «PROVINCIACercado» pegado.
 >
 > Volvió a pasar con «GESTIÓN», cuando todavía se imprimía: con una caja de
-> 27 pt salía «GESTIÓN2026» pegado. Hoy el segundo rótulo es «CUPO», que entra.
+> 27 pt salía «GESTIÓN2026» pegado. El rótulo «CUPO» sí entraba.
 >
 > Antes de poner un rótulo en un renglón partido, medirlo:
 > **caracteres × 0,605 × cuerpo**, y dejarle un par de puntos de margen.
@@ -402,31 +401,12 @@ y en los 230 pt útiles entran unos 35:
 
 Lo arma `CarnetImpresionController::titulo()` (`CARACTERES_TITULO`).
 
-### La actividad y el cupo SÍ van; el estado y el vencimiento no
+### Qué datos se mantienen durante la vida del carnet
 
-**Lo que se imprime tiene que ser lo que NO cambia** después de que el plástico
-sale de la impresora.
-
-Con el modelo anterior —un carnet por persona, con las actividades colgadas— el
-plástico no llevaba ni las actividades ni el cupo: una adición posterior dejaba
-vieja la lista impresa, y el documento pasaba a decir MENOS de lo que la persona
-podía hacer.
-
-Hoy el carnet es de **una** actividad, que no cambia nunca, y su cupo es el de
-**una** autorización. Las dos van impresas, y hacen falta: dos carnets de la
-misma persona son plásticos con el mismo nombre, la misma foto y el mismo
-domicilio, y sin la actividad nada los distingue a simple vista.
-
-Lo que sigue sin imprimirse:
-
-- **El ESTADO.** Un carnet se revoca o queda sin efecto DESPUÉS de impreso y la
-  tarjeta no se entera.
-- **El vencimiento.** Todos los carnets vencen el 31/12 de su gestión, y si la
-  pregunta es si HOY vale, la fecha impresa nunca fue la respuesta: un carnet
-  puede estar revocado con su fecha intacta.
-
-El estado, la gestión y la vigencia se consultan escaneando el QR del dorso, o en
-la ficha del carnet en el panel.
+La actividad queda fija y distingue los carnets de una misma persona. Por eso
+sigue en el título. La franja indica el registro y la fecha de vencimiento.
+El estado se consulta por QR o en la ficha del panel porque el carnet puede
+revocarse o quedar sin efecto antes de esa fecha.
 
 ### Las tiras van blancas y la letra negra fina, como una cédula de identidad
 
@@ -902,7 +882,7 @@ archivo.
 | `app/Support/CodigoQr.php`, `app/Support/QrVerificacion.php` | El QR de ambas caras: BaconQrCode + `gd` (ver §8), con la URL relativa + `APP_URL` |
 | `public/image/carnet-escudo-solo.png`, `carnet-beni.png`, `carnet-beni-blanco.png` | Escudo y logo «BENI» (verde para el frente, blanco para el dorso). `carnet-fondo.png` y `carnet-escudo.png` se borraron el 23/10/2026 |
 | `app/Support/TextoVertical.php` | «GOBERNACIÓN» girado de la banda (`negrita: true`) |
-| `app/Models/Carnet.php` | `puedeImprimirse()`, `registro_legible`, `cupoImpreso()` |
+| `app/Models/Carnet.php` | `motivoSinImpresion()`, `registro_legible`, `fecha_vencimiento` |
 
 ---
 

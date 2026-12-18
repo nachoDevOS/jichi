@@ -158,7 +158,7 @@
         @endif
     @endforeach
 
-    {{-- Lo que no cambia después de impreso: registro, cupo (si lleva) y vigencia. --}}
+    {{-- Registro y vigencia se mantienen aunque cambie la autorización. --}}
     <div class="abs franja">
         <table>
             <tr>

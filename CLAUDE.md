@@ -1106,20 +1106,11 @@ Los cuatro tienen que pasar.
   si su contenedor no es `position: relative`: sin contenedor posicionado se mide
   contra la página y aterriza encima de lo anterior. Por eso la carilla del
   carnet es un `.carilla` relativo aunque hoy haya una sola.
-- **Lo que se imprime en un documento tiene que ser lo que NO cambia.** Es el
-  criterio, y conviene ver cómo se aplicó en los dos sentidos, porque la
-  respuesta se dio vuelta con el cambio de modelo.
-
-  Con el carnet viejo —uno por persona, con los rubros colgados— el plástico NO
-  llevaba ni los rubros ni el cupo: una adición posterior dejaba vieja la lista
-  impresa y el documento pasaba a decir MENOS de lo que la persona podía hacer.
-  Hoy el carnet es de UNA actividad que no cambia nunca, así que **la actividad
-  y el cupo van impresos** — y hacen falta, porque sin la actividad dos carnets
-  de la misma persona son plásticos idénticos.
-
-  Lo que sigue sin imprimirse es el ESTADO: un carnet se revoca o queda sin
-  efecto después de impreso y la tarjeta no se entera. Mismo criterio que la
-  copia congelada del recibo, mirado desde el otro lado.
+- **Lo que se imprime en un documento tiene que ser lo que NO cambia.**
+  La **ACTIVIDAD** sigue impresa porque es fija y distingue los carnets de una
+  misma persona. El **CUPO** dejó de imprimirse el 18/12/2026 porque la autorización
+  puede reemplazarse durante la vigencia del carnet. El **ESTADO** se consulta
+  en el sistema porque el carnet puede revocarse o quedar sin efecto.
 
   **La lección no es «imprimir todo» ni «imprimir poco»: es preguntarse qué
   puede cambiar después de que el plástico salga de la impresora.**
